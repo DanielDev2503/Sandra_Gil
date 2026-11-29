@@ -95,7 +95,6 @@ export default function NosotrosPage() {
                 alt="Sandra Gil Velas Artesanales"
                 width={85}
                 height={85}
-                unoptimized
                 className="object-contain"
               />
             </div>

@@ -48,10 +48,6 @@ export const metadata: Metadata = {
     'Sandra Gil',
     'velas artesanales',
   ],
-  icons: {
-    icon: '/icon.jpg',
-    apple: '/icon.jpg',
-  },
   openGraph: {
     title: 'Sandra Gil | Velas Artesanales y Aromáticas en Bogotá',
     description:
@@ -63,8 +59,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/logo-sandra.png',
-        width: 800,
-        height: 800,
+        width: 1024,
+        height: 1024,
         alt: 'Sandra Gil Velas Artesanales Bogotá',
       },
     ],

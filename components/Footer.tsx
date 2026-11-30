@@ -122,12 +122,12 @@ export default function Footer() {
           <div className="space-y-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-300">Contáctanos</h2>
             <p className="text-xs text-stone-400 leading-relaxed">
-              Síguenos en Instagram y escríbenos por WhatsApp para asesoría personalizada, cotización de eventos y pedidos especiales.
+              Síguenos en Instagram y TikTok o escríbenos por WhatsApp para asesoría personalizada, cotización de eventos y pedidos especiales.
             </p>
             <div className="flex space-x-3">
               {/* Instagram */}
               <a
-                href="https://www.instagram.com/sandragilvelas"
+                href="https://www.instagram.com/sgcandle.bta"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 min-w-[44px] min-h-[44px] rounded-full bg-stone-800 text-stone-300 hover:text-white hover:bg-brand-gold transition flex items-center justify-center cursor-pointer"
@@ -138,6 +138,19 @@ export default function Footer() {
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </a>
+              {/* TikTok */}
+              <a
+                href="https://www.tiktok.com/@sgcandle.bta"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 min-w-[44px] min-h-[44px] rounded-full bg-stone-800 text-stone-300 hover:text-white hover:bg-brand-gold transition flex items-center justify-center cursor-pointer"
+                aria-label="Síguenos en TikTok"
+              >
+                <span className="sr-only">Síguenos en TikTok</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52V6.81a4.84 4.84 0 0 1-1-.12z" />
                 </svg>
               </a>
               {/* WhatsApp */}

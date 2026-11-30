@@ -94,6 +94,10 @@ const jsonLdGraph = {
       },
       image: `${siteUrl}/logo-sandra.png`,
       telephone: '+573175752029',
+      sameAs: [
+        'https://www.instagram.com/sgcandle.bta',
+        'https://www.tiktok.com/@sgcandle.bta',
+      ],
       contactPoint: {
         '@type': 'ContactPoint',
         telephone: '+573175752029',
@@ -112,6 +116,10 @@ const jsonLdGraph = {
       description:
         'Taller artesanal en Bogotá especializado en velas decorativas y aromáticas vertidas a mano con 100% cera de soya natural y flores artesanales.',
       telephone: '+573175752029',
+      sameAs: [
+        'https://www.instagram.com/sgcandle.bta',
+        'https://www.tiktok.com/@sgcandle.bta',
+      ],
       priceRange: '$$',
       currenciesAccepted: 'COP',
       paymentAccepted:

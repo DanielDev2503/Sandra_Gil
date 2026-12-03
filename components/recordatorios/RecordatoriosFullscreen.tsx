@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { ArrowLeft, MessageCircle, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageCircle, X } from 'lucide-react';
 import SkeletonImage from '@/components/SkeletonImage';
 import {
   EVENTOS,
@@ -62,7 +62,6 @@ export default function RecordatoriosFullscreen({
 
     window.addEventListener('keydown', handleKeyDown);
 
-    // Enfocar botón cerrar al abrir para navegación por teclado
     const focusTimer = window.setTimeout(() => {
       closeButtonRef.current?.focus();
     }, 30);
@@ -118,48 +117,35 @@ export default function RecordatoriosFullscreen({
             veil2={evento.theme.veil2}
           />
 
-          {/* Barra superior pegajosa: Volver + Navegación rápida de 7 eventos */}
+          {/* Barra superior pegajosa: Volver + pestañas editoriales */}
           <div
             className="sticky top-0 z-20 backdrop-blur-md border-b"
             style={{
-              backgroundColor: `${evento.theme.bg}EB`,
-              borderColor: `${evento.theme.border}33`,
+              backgroundColor: `${evento.theme.bg}ED`,
+              borderColor: `${evento.theme.border}30`,
             }}
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center gap-3">
-              <div className="flex items-center justify-between gap-3 shrink-0">
-                <button
-                  ref={closeButtonRef}
-                  type="button"
-                  onClick={onClose}
-                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full border text-xs uppercase tracking-wider font-semibold transition-colors cursor-pointer bg-white/90 hover:bg-white"
-                  style={{
-                    borderColor: `${evento.theme.border}66`,
-                    color: evento.theme.text,
-                  }}
-                >
-                  <ArrowLeft className="w-4 h-4 shrink-0" />
-                  <span>Cerrar / Volver</span>
-                </button>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-3">
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={onClose}
+                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[40px] rounded-md text-xs uppercase tracking-wider font-semibold hover:bg-black/5 focus:outline-none focus-visible:ring-2 transition-colors cursor-pointer"
+                style={{ color: evento.theme.text }}
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Volver</span>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Cerrar vista de recordatorios"
-                  className="md:hidden p-2.5 min-w-[44px] min-h-[44px] rounded-full border bg-white/90 flex items-center justify-center cursor-pointer"
-                  style={{
-                    borderColor: `${evento.theme.border}55`,
-                    color: evento.theme.text,
-                  }}
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              <span
+                aria-hidden="true"
+                className="h-5 w-px bg-stone-300/80 shrink-0"
+              />
 
-              {/* Barra horizontal desplazable con los 7 eventos */}
+              {/* Barra horizontal desplazable sin scrollbar */}
               <nav
                 aria-label="Cambiar tipo de evento"
-                className="min-w-0 flex-1 flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 pr-4 scrollbar-none"
+                className="min-w-0 flex-1 flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-none pr-2"
               >
                 {EVENTOS.map((item) => {
                   const Icon = item.icon;
@@ -170,18 +156,16 @@ export default function RecordatoriosFullscreen({
                       type="button"
                       onClick={() => onSelectEvento(item.slug)}
                       aria-current={isCurrent ? 'true' : undefined}
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                        isCurrent ? 'shadow-xs font-semibold' : 'bg-white/75 hover:bg-white'
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[40px] text-xs whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                        isCurrent ? 'font-semibold' : 'border-transparent hover:opacity-80'
                       }`}
                       style={
                         isCurrent
                           ? {
-                              backgroundColor: evento.theme.badgeBg,
                               borderColor: evento.theme.border,
                               color: evento.theme.text,
                             }
                           : {
-                              borderColor: `${evento.theme.border}33`,
                               color: evento.theme.textMuted,
                             }
                       }
@@ -191,77 +175,82 @@ export default function RecordatoriosFullscreen({
                         style={{ color: isCurrent ? evento.theme.accent : '#855E16' }}
                         aria-hidden="true"
                       />
-                      <span className="whitespace-nowrap">{item.nombre}</span>
+                      <span>{item.nombre}</span>
                     </button>
                   );
                 })}
               </nav>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Cerrar vista de recordatorios"
+                className="md:hidden shrink-0 p-2 min-w-[40px] min-h-[40px] rounded-md hover:bg-black/5 flex items-center justify-center cursor-pointer"
+                style={{ color: evento.theme.text }}
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
           </div>
 
           {/* Contenido Tematizado */}
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-            {/* Cabecera del Evento */}
-            <header className="max-w-3xl mx-auto text-center space-y-4 mb-10 sm:mb-12">
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <span
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] uppercase tracking-[0.18em] font-semibold border"
-                  style={{
-                    backgroundColor: evento.theme.badgeBg,
-                    borderColor: `${evento.theme.border}66`,
-                    color: evento.theme.text,
-                  }}
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            {/* Cabecera Editorial del Folio */}
+            <header
+              className="pb-5 sm:pb-6 mb-6 sm:mb-8 border-b flex flex-col lg:flex-row lg:items-end justify-between gap-4"
+              style={{ borderColor: `${evento.theme.border}33` }}
+            >
+              <div className="space-y-1.5 max-w-2xl">
+                <p
+                  className="inline-flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] font-semibold"
+                  style={{ color: evento.theme.textMuted }}
                 >
                   <evento.icon
                     className="w-3.5 h-3.5 shrink-0"
                     style={{ color: evento.theme.accent }}
                     aria-hidden="true"
                   />
-                  Recordatorios · {evento.nombre}
-                </span>
+                  <span>Recordatorios · {evento.nombre}</span>
+                  {evento.theme.badgeExtra && (
+                    <span>· {evento.theme.badgeExtra}</span>
+                  )}
+                </p>
 
-                {evento.theme.badgeExtra && (
-                  <span
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-semibold border bg-white/90"
-                    style={{
-                      borderColor: evento.theme.border,
-                      color: evento.theme.text,
-                    }}
-                  >
-                    <Sparkles
-                      className="w-3.5 h-3.5 shrink-0"
-                      style={{ color: evento.theme.accent }}
-                      aria-hidden="true"
-                    />
-                    {evento.theme.badgeExtra}
-                  </span>
-                )}
+                <h2
+                  id="recordatorios-dialog-title"
+                  className="text-2xl sm:text-4xl font-serif font-light tracking-tight"
+                  style={{ color: evento.theme.text }}
+                >
+                  {evento.nombre}
+                </h2>
+
+                <p
+                  className="font-serif italic text-sm sm:text-base leading-relaxed"
+                  style={{ color: evento.theme.textMuted }}
+                >
+                  &ldquo;{evento.frase}&rdquo;
+                </p>
               </div>
 
-              <h2
-                id="recordatorios-dialog-title"
-                className="text-2xl sm:text-4xl lg:text-5xl font-serif font-light tracking-tight"
-                style={{ color: evento.theme.text }}
-              >
-                {evento.nombre}
-              </h2>
-
-              <p
-                className="font-serif italic text-base sm:text-xl leading-relaxed"
-                style={{ color: evento.theme.textMuted }}
-              >
-                &ldquo;{evento.frase}&rdquo;
-              </p>
-
-              <p
-                className="text-xs sm:text-sm font-sans max-w-2xl mx-auto leading-relaxed"
-                style={{ color: evento.theme.textMuted }}
-              >
-                {evento.seoCopy} Personaliza color, aroma, etiqueta y cantidad sobre cualquiera de estos diseños base.
-              </p>
+              <div className="lg:text-right space-y-0.5 shrink-0">
+                <p
+                  className="text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: evento.theme.text }}
+                >
+                  {filteredProducts.length > 0
+                    ? `${filteredProducts.length} ${filteredProducts.length === 1 ? 'diseño disponible' : 'diseños disponibles'}`
+                    : 'Catálogo en preparación'}
+                </p>
+                <p
+                  className="text-xs font-light"
+                  style={{ color: evento.theme.textMuted }}
+                >
+                  Personalización sobre diseños base · Color, aroma, etiqueta y cantidad
+                </p>
+              </div>
             </header>
 
-            {/* Grid de Productos o Estado Vacío */}
+            {/* Grid de Productos o Panel Split de Consulta */}
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
                 {filteredProducts.map((producto) => {
@@ -272,7 +261,7 @@ export default function RecordatoriosFullscreen({
                   return (
                     <article
                       key={producto.id}
-                      className="group flex flex-col rounded-2xl overflow-hidden bg-white/95 border shadow-xs hover:shadow-md transition-shadow duration-200"
+                      className="group flex flex-col rounded-xl overflow-hidden bg-white/95 border shadow-2xs hover:shadow-md transition-shadow duration-200"
                       style={{ borderColor: `${evento.theme.border}4D` }}
                     >
                       <Link
@@ -299,7 +288,7 @@ export default function RecordatoriosFullscreen({
                       </Link>
 
                       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                           <h3
                             className="font-serif text-lg leading-snug font-medium"
                             style={{ color: evento.theme.text }}
@@ -369,50 +358,51 @@ export default function RecordatoriosFullscreen({
               </div>
             ) : (
               <div
-                className="max-w-xl mx-auto rounded-3xl p-8 sm:p-10 text-center bg-white/90 border shadow-sm space-y-5"
-                style={{ borderColor: `${evento.theme.border}55` }}
+                className="max-w-4xl rounded-xl border bg-white/85 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
+                style={{ borderColor: `${evento.theme.border}4D` }}
               >
-                <div
-                  className="w-14 h-14 mx-auto rounded-full flex items-center justify-center border"
-                  style={{
-                    backgroundColor: evento.theme.badgeBg,
-                    borderColor: `${evento.theme.border}66`,
-                  }}
-                >
-                  <evento.icon
-                    className="w-7 h-7"
-                    style={{ color: evento.theme.accent }}
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <div className="space-y-2">
+                <div className="space-y-2 max-w-xl">
                   <h3
-                    className="font-serif text-xl sm:text-2xl"
+                    className="font-serif text-lg sm:text-xl font-medium"
                     style={{ color: evento.theme.text }}
                   >
-                    Diseños base para {evento.nombre}
+                    Diseños base disponibles para {evento.nombre}
                   </h3>
                   <p
-                    className="text-sm leading-relaxed font-sans"
+                    className="text-xs sm:text-sm leading-relaxed font-sans"
                     style={{ color: evento.theme.textMuted }}
                   >
-                    Estamos preparando la colección para este evento. Escríbenos y te mostramos los diseños base que podemos adaptar a tu celebración.
+                    {evento.seoCopy} Estamos preparando la galería dedicada de este evento; escríbenos y te mostramos los diseños base que podemos adaptar a tu celebración.
                   </p>
                 </div>
 
-                <a
-                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-                    `¡Hola Sandra! Quisiera cotizar recordatorios para un evento de ${evento.nombre}. ¿Qué diseños base tienen disponibles?`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[44px] rounded-full text-xs uppercase tracking-widest font-bold text-white shadow-sm transition-opacity duration-200 hover:opacity-90"
-                  style={{ backgroundColor: '#5C4018' }}
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span>Consultar diseños por WhatsApp</span>
-                </a>
+                <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0">
+                  <a
+                    href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+                      `¡Hola Sandra! Quisiera cotizar recordatorios para un evento de ${evento.nombre}. ¿Qué diseños base tienen disponibles?`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-full text-xs uppercase tracking-wider font-bold text-white transition-opacity duration-200 hover:opacity-90"
+                    style={{ backgroundColor: '#4A3210' }}
+                  >
+                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Consultar por WhatsApp</span>
+                  </a>
+
+                  <Link
+                    href="/personalizadas"
+                    prefetch={false}
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[40px] rounded-full text-xs font-medium border transition-colors hover:bg-black/5"
+                    style={{
+                      borderColor: `${evento.theme.border}66`,
+                      color: evento.theme.text,
+                    }}
+                  >
+                    <span>Ver catálogo de diseños base</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             )}
           </div>

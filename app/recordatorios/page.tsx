@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MessageCircle, Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight, MessageCircle } from 'lucide-react';
 import { prisma } from '@/lib/db';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -143,36 +143,51 @@ export default async function RecordatoriosPage({
       <Header />
 
       <main className="flex-1">
-        {/* Cabecera compacta de página */}
-        <section className="bg-[#FAF8F5] border-b border-stone-200/70 py-6 sm:py-10">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3.5">
-            <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#855E16] font-semibold bg-white border border-[#B88A32]/40 rounded-full px-3.5 py-1 shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#855E16] shrink-0" />
-              Recordatorios Artesanales · Cera de Soya
-            </span>
+        {/* Cabecera editorial compacta */}
+        <section className="bg-[#FAF8F5] border-b border-stone-200/70 py-4 sm:py-6">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-end">
+              <div className="lg:col-span-8 space-y-1.5">
+                <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#855E16]">
+                  Recordatorios Artesanales · 100% Cera de Soya
+                </p>
 
-            <h1 className="text-2xl sm:text-4xl lg:text-[2.6rem] font-serif text-[#4A3210] leading-tight">
-              Recordatorios Artesanales para Eventos en Bogotá
-            </h1>
+                <h1 className="text-2xl sm:text-3xl font-serif text-[#4A3210] leading-tight">
+                  Recordatorios Artesanales para Eventos en Bogotá
+                </h1>
 
-            <p className="text-sm sm:text-base text-[#5C4018] font-light leading-relaxed max-w-2xl mx-auto">
-              Trabajamos sobre nuestros diseños base de catálogo: no creamos moldes ni piezas desde cero, sino que adaptamos color, aroma, etiqueta y cantidad para tu celebración.
-            </p>
+                <p className="text-xs sm:text-sm text-[#5C4018] font-light leading-relaxed max-w-2xl">
+                  Adaptamos nuestros diseños base de catálogo en color, aroma, etiqueta y cantidad para tus celebraciones. No fabricamos moldes nuevos ni piezas desde cero.
+                </p>
+              </div>
 
-            <div className="pt-1">
-              <Link
-                href="/personalizadas"
-                prefetch={false}
-                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-[#855E16] hover:text-[#4A3210] transition-colors"
-              >
-                <span>Ver todas las piezas base personalizables</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </Link>
+              <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-4 pt-1 lg:pt-0">
+                <Link
+                  href="/personalizadas"
+                  prefetch={false}
+                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-[#855E16] hover:text-[#4A3210] transition-colors"
+                >
+                  <span>Ver diseños base</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+
+                <a
+                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+                    '¡Hola Sandra! Quisiera consultar opciones de recordatorios para un evento.'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A3210] hover:text-[#855E16] border-b border-stone-300 hover:border-[#855E16] pb-0.5 transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#855E16]" aria-hidden="true" />
+                  <span>Asesoría WhatsApp</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Sección Interactiva con 7 Botones + Pantalla Completa Tematizada */}
+        {/* Índice editorial unificado de 7 eventos + consulta atelier + pantalla completa */}
         <RecordatoriosSection
           productos={productos.map((p) => ({
             id: p.id,
@@ -185,86 +200,6 @@ export default async function RecordatoriosPage({
           }))}
           initialEvento={initialEvento}
         />
-
-        {/* Bloque SEO Server-Rendered: Indexable por Googlebot / AI Search */}
-        <section
-          aria-labelledby="seo-guia-recordatorios"
-          className="bg-[#F4EFE6]/70 border-t border-stone-200/70 py-10 sm:py-14"
-        >
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div className="max-w-2xl space-y-1.5">
-              <h2
-                id="seo-guia-recordatorios"
-                className="text-xl sm:text-2xl font-serif text-[#4A3210]"
-              >
-                Guía de recordatorios por evento
-              </h2>
-              <p className="text-xs sm:text-sm text-[#5C4018] font-light">
-                Explora cada ocasión especial y accede directamente a los diseños base disponibles en Bogotá con envíos a toda Colombia.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {EVENTOS.map((evento) => {
-                const eventProducts = productos.filter((p) =>
-                  p.tiposRecordatorio.includes(evento.slug)
-                );
-
-                return (
-                  <article
-                    key={evento.slug}
-                    className="rounded-2xl bg-white border border-stone-200/80 p-5 flex flex-col justify-between gap-3 shadow-2xs"
-                  >
-                    <div className="space-y-2">
-                      <h3 className="font-serif text-base sm:text-lg font-medium text-[#4A3210]">
-                        <Link
-                          href={`/recordatorios?evento=${evento.slug}`}
-                          prefetch={false}
-                          className="hover:text-[#855E16] transition-colors"
-                        >
-                          {evento.nombre}
-                        </Link>
-                      </h3>
-                      <p className="text-xs text-[#5C4018] font-light leading-relaxed">
-                        {evento.seoCopy}
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-stone-200/60">
-                      {eventProducts.length > 0 ? (
-                        <ul className="flex flex-wrap gap-1.5">
-                          {eventProducts.map((prod) => (
-                            <li key={prod.id}>
-                              <Link
-                                href={`/productos/${prod.slug}`}
-                                prefetch={false}
-                                className="inline-block text-[11px] font-medium text-[#855E16] bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#B88A32]/40 rounded-full px-2.5 py-1 transition-colors"
-                              >
-                                {prod.nombre}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <a
-                          href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-                            `¡Hola Sandra! Quisiera consultar diseños base de recordatorios para ${evento.nombre}.`
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#855E16] hover:text-[#4A3210] transition-colors"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>Consulta diseños base por WhatsApp</span>
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
       </main>
 
       <Footer />

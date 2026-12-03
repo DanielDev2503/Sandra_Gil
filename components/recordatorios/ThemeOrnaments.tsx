@@ -19,153 +19,135 @@ export default function ThemeOrnaments({
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 overflow-hidden select-none z-0"
     >
-      {/* Velos atmosféricos suaves */}
+      {/* Lavado atmosférico superior editorial */}
       <div
-        className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-75"
-        style={{ backgroundColor: veil }}
-      />
-      <div
-        className="absolute -bottom-32 -right-32 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-70"
-        style={{ backgroundColor: veil2 ?? veil }}
+        className="absolute inset-x-0 top-0 h-80 opacity-85"
+        style={{
+          background: veil2
+            ? `linear-gradient(135deg, ${veil} 0%, ${veil2} 48%, transparent 85%)`
+            : `linear-gradient(180deg, ${veil} 0%, transparent 100%)`,
+        }}
       />
 
-      {/* Ornamento esquina superior derecha */}
+      {/* Motivo lineal fino en margen superior derecho */}
       <div
-        className="absolute top-12 right-2 sm:right-8 w-44 h-44 sm:w-64 sm:h-64 opacity-[0.14]"
+        className="hidden sm:block absolute top-14 right-6 w-40 h-40 opacity-[0.13]"
         style={{ color: accent }}
       >
         {ornament === 'olivo' && (
-          <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
+          <svg viewBox="0 0 180 180" fill="none" className="w-full h-full">
             <path
-              d="M170 25C130 55 95 100 65 165"
+              d="M156 22C122 48 92 88 64 148"
               stroke="currentColor"
-              strokeWidth="1.75"
+              strokeWidth="1"
               strokeLinecap="round"
             />
-            <ellipse cx="130" cy="48" rx="14" ry="7" transform="rotate(-25 130 48)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="145" cy="72" rx="14" ry="7" transform="rotate(15 145 72)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="105" cy="80" rx="14" ry="7" transform="rotate(-30 105 80)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="120" cy="108" rx="14" ry="7" transform="rotate(12 120 108)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="82" cy="116" rx="13" ry="6.5" transform="rotate(-28 82 116)" stroke="currentColor" strokeWidth="1.5" />
-            <circle cx="52" cy="42" r="2.5" fill="currentColor" />
-            <path d="M52 28V56M38 42H66" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            <ellipse cx="122" cy="44" rx="12" ry="5.5" transform="rotate(-24 122 44)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="136" cy="66" rx="12" ry="5.5" transform="rotate(14 136 66)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="98" cy="74" rx="12" ry="5.5" transform="rotate(-28 98 74)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="112" cy="98" rx="11" ry="5" transform="rotate(12 112 98)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="78" cy="108" rx="11" ry="5" transform="rotate(-26 78 108)" stroke="currentColor" strokeWidth="1" />
           </svg>
         )}
 
         {ornament === 'estrellas' && (
-          <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
+          <svg viewBox="0 0 180 180" fill="none" className="w-full h-full">
             <path
-              d="M135 30L140 48L158 53L140 58L135 76L130 58L112 53L130 48L135 30Z"
+              d="M126 24L130 39L145 43L130 47L126 62L122 47L107 43L122 39L126 24Z"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1"
             />
             <path
-              d="M80 70L83 80L93 83L83 86L80 96L77 86L67 83L77 80L80 70Z"
+              d="M78 60L80 68L88 70L80 72L78 80L76 72L68 70L76 68L78 60Z"
               stroke="currentColor"
-              strokeWidth="1.4"
+              strokeWidth="1"
             />
             <path
-              d="M70 138C70 128 79 120 90 120C93 111 102 105 112 105C125 105 136 115 136 127C144 128 150 134 150 142C150 150 143 156 134 156H84C76 156 70 148 70 138Z"
+              d="M68 124C68 115 76 108 86 108C89 100 97 95 106 95C118 95 128 104 128 115C135 116 140 121 140 128C140 135 134 140 126 140H80C73 140 68 133 68 124Z"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1"
             />
           </svg>
         )}
 
         {ornament === 'botanico' && (
-          <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
-            <rect x="24" y="24" width="152" height="152" rx="4" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" />
+          <svg viewBox="0 0 180 180" fill="none" className="w-full h-full">
             <path
-              d="M160 35C130 68 110 105 90 165"
+              d="M148 28C122 58 104 94 86 148"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1"
               strokeLinecap="round"
             />
-            <path d="M132 68C115 62 106 52 108 38C122 40 130 52 132 68Z" stroke="currentColor" strokeWidth="1.4" />
-            <path d="M118 98C136 92 148 84 152 70C136 72 125 83 118 98Z" stroke="currentColor" strokeWidth="1.4" />
-            <path d="M104 126C86 120 77 108 80 95C94 98 102 110 104 126Z" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M122 58C107 52 99 44 101 32C113 34 120 44 122 58Z" stroke="currentColor" strokeWidth="1" />
+            <path d="M110 86C126 81 137 73 141 61C126 63 116 73 110 86Z" stroke="currentColor" strokeWidth="1" />
+            <path d="M98 112C82 106 74 96 76 84C89 87 96 98 98 112Z" stroke="currentColor" strokeWidth="1" />
           </svg>
         )}
 
         {ornament === 'laurel' && (
-          <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
+          <svg viewBox="0 0 180 180" fill="none" className="w-full h-full">
             <path
-              d="M150 35C158 80 132 136 82 162"
+              d="M140 28C146 70 124 120 78 144"
               stroke="currentColor"
-              strokeWidth="1.75"
+              strokeWidth="1"
               strokeLinecap="round"
             />
-            <ellipse cx="136" cy="54" rx="12" ry="6" transform="rotate(-40 136 54)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="160" cy="64" rx="12" ry="6" transform="rotate(20 160 64)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="126" cy="86" rx="12" ry="6" transform="rotate(-35 126 86)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="152" cy="96" rx="12" ry="6" transform="rotate(22 152 96)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="108" cy="118" rx="12" ry="6" transform="rotate(-30 108 118)" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="134" cy="130" rx="12" ry="6" transform="rotate(25 134 130)" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M62 42L66 54L78 58L66 62L62 74L58 62L46 58L58 54L62 42Z" stroke="currentColor" strokeWidth="1.4" />
+            <ellipse cx="126" cy="46" rx="10" ry="5" transform="rotate(-38 126 46)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="148" cy="56" rx="10" ry="5" transform="rotate(20 148 56)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="116" cy="76" rx="10" ry="5" transform="rotate(-34 116 76)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="140" cy="86" rx="10" ry="5" transform="rotate(22 140 86)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="98" cy="106" rx="10" ry="5" transform="rotate(-28 98 106)" stroke="currentColor" strokeWidth="1" />
+            <ellipse cx="122" cy="116" rx="10" ry="5" transform="rotate(24 122 116)" stroke="currentColor" strokeWidth="1" />
           </svg>
         )}
 
         {ornament === 'chispas' && (
-          <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
+          <svg viewBox="0 0 180 180" fill="none" className="w-full h-full">
             <path
-              d="M135 28L141 47L160 53L141 59L135 78L129 59L110 53L129 47L135 28Z"
+              d="M126 24L131 41L148 46L131 51L126 68L121 51L104 46L121 41L126 24Z"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1"
             />
             <path
-              d="M65 90C85 75 110 78 122 98C134 118 152 122 170 112"
+              d="M58 84C76 70 100 72 112 90C124 108 140 112 156 102"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1"
               strokeLinecap="round"
             />
-            <circle cx="82" cy="52" r="5" stroke="currentColor" strokeWidth="1.5" />
-            <circle cx="156" cy="144" r="4" fill="currentColor" />
-            <path d="M98 134L102 146L114 150L102 154L98 166L94 154L82 150L94 146L98 134Z" stroke="currentColor" strokeWidth="1.4" />
+            <circle cx="74" cy="48" r="4" stroke="currentColor" strokeWidth="1" />
+            <path d="M90 120L93 130L103 133L93 136L90 146L87 136L77 133L87 130L90 120Z" stroke="currentColor" strokeWidth="1" />
           </svg>
         )}
 
         {ornament === 'geometrico' && (
-          <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
-            <rect x="40" y="28" width="132" height="132" stroke="currentColor" strokeWidth="1.25" />
-            <rect x="64" y="52" width="84" height="84" stroke="currentColor" strokeWidth="1.25" />
-            <line x1="24" y1="28" x2="172" y2="28" stroke="currentColor" strokeWidth="1" />
-            <line x1="172" y1="28" x2="172" y2="176" stroke="currentColor" strokeWidth="1" />
-            <circle cx="106" cy="94" r="18" stroke="currentColor" strokeWidth="1.25" />
+          <svg viewBox="0 0 180 180" fill="none" className="w-full h-full">
+            <path d="M36 22H158V144" stroke="currentColor" strokeWidth="1" />
+            <path d="M64 38H142V116" stroke="currentColor" strokeWidth="1" />
+            <line x1="92" y1="54" x2="126" y2="54" stroke="currentColor" strokeWidth="1" />
+            <line x1="126" y1="54" x2="126" y2="88" stroke="currentColor" strokeWidth="1" />
           </svg>
         )}
 
         {ornament === 'hojas' && (
-          <svg viewBox="0 0 200 200" fill="none" className="w-full h-full">
+          <svg viewBox="0 0 180 180" fill="none" className="w-full h-full">
             <path
-              d="M158 36C116 52 84 96 68 158"
+              d="M146 30C108 46 80 86 64 142"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1"
               strokeLinecap="round"
             />
             <path
-              d="M148 48C122 48 106 64 102 88C126 84 142 68 148 48Z"
+              d="M136 42C112 42 98 56 94 78C116 74 130 60 136 42Z"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1"
             />
             <path
-              d="M112 96C88 96 74 110 70 132C92 128 106 114 112 96Z"
+              d="M104 86C82 86 70 98 66 118C86 114 98 102 104 86Z"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1"
             />
-            <circle cx="52" cy="54" r="14" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
           </svg>
         )}
-      </div>
-
-      {/* Ornamento sutil inferior izquierdo */}
-      <div
-        className="hidden sm:block absolute bottom-6 left-4 w-36 h-36 opacity-[0.1]"
-        style={{ color: accent }}
-      >
-        <svg viewBox="0 0 120 120" fill="none" className="w-full h-full">
-          <circle cx="60" cy="60" r="46" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" />
-          <circle cx="60" cy="60" r="24" stroke="currentColor" strokeWidth="1" />
-        </svg>
       </div>
     </div>
   );

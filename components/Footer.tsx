@@ -18,6 +18,7 @@ interface FooterLink {
 const TIENDA_LINKS: FooterLink[] = [
   { href: '/', label: 'Inicio', exact: true },
   { href: '/catalogo', label: 'Catálogo' },
+  { href: '/recordatorios', label: 'Recordatorios' },
   { href: '/personalizadas', label: 'Velas Personalizadas' },
   { href: '/envio-express', label: 'Envío Express en Bogotá' },
   { href: '/nosotros', label: 'Sobre Nosotros' },

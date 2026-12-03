@@ -30,19 +30,23 @@ model Producto {
   material      String?
   materialId    String?
   dimensiones   String?
-  precio        Float?
-  esBajoPedido  Boolean             @default(false)
-  stock         Int                 @default(0)
-  url_imagen    String?
-  imagenes      String[]            @default([])
-  activo        Boolean             @default(true)
-  temporada     String?
-  variaciones   VariacionProducto[]
-  items         ItemPedido[]
-  resenas       Resena[]
-  colecciones   ColeccionProducto[]
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt @default(now())
+  precio            Float?
+  esBajoPedido      Boolean             @default(false)
+  esRecordatorio    Boolean             @default(false)
+  tiposRecordatorio String[]            @default([])
+  stock             Int                 @default(0)
+  url_imagen        String?
+  imagenes          String[]            @default([])
+  activo            Boolean             @default(true)
+  temporada         String?
+  variaciones       VariacionProducto[]
+  items             ItemPedido[]
+  resenas           Resena[]
+  colecciones       ColeccionProducto[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt @default(now())
+
+  @@index([esRecordatorio])
 }
 
 model VariacionProducto {

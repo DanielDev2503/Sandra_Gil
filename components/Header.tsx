@@ -26,6 +26,7 @@ interface NavLink {
 const NAV_LINKS: NavLink[] = [
   { href: '/', label: 'Inicio' },
   { href: '/catalogo', label: 'Catálogo' },
+  { href: '/recordatorios', label: 'Recordatorios' },
   { href: '/personalizadas', label: 'Velas Personalizadas' },
   { href: '/envio-express', label: 'Envío Express' },
   { href: '/nosotros', label: 'Nosotros' },
@@ -142,8 +143,8 @@ export default function Header() {
             </Link>
           </div>
 
-          {/* Center: Desktop Navigation (md and up) */}
-          <nav className="hidden md:flex items-center space-x-6 lg:space-x-8 text-xs uppercase tracking-wider text-stone-700">
+          {/* Center: Desktop Navigation (lg and up) */}
+          <nav className="hidden lg:flex items-center space-x-4 xl:space-x-7 text-[11px] xl:text-xs uppercase tracking-wider text-stone-700 whitespace-nowrap">
             {NAV_LINKS.map((link) => {
               if (link.isExternal) {
                 return (
@@ -400,10 +401,10 @@ export default function Header() {
               )}
             </button>
 
-            {/* Mobile hamburger button (visible up to md breakpoint: block md:hidden) */}
+            {/* Mobile hamburger button (visible up to lg breakpoint: block lg:hidden) */}
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="block md:hidden p-2.5 min-w-[44px] min-h-[44px] text-stone-700 hover:text-[#855E16] hover:bg-stone-100/80 rounded-full transition-all duration-200 flex items-center justify-center cursor-pointer"
+              className="block lg:hidden p-2.5 min-w-[44px] min-h-[44px] text-stone-700 hover:text-[#855E16] hover:bg-stone-100/80 rounded-full transition-all duration-200 flex items-center justify-center cursor-pointer"
               aria-label="Abrir menú de navegación"
             >
               <Menu className="w-6 h-6" />
@@ -412,9 +413,9 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Mobile Menu Overlay + Drawer (up to md:hidden) */}
+      {/* Mobile Menu Overlay + Drawer (up to lg:hidden) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           {/* Backdrop */}
           <div
             className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300"

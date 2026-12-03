@@ -70,16 +70,16 @@ export default function StoreShell({
                 </h2>
 
                 <p className="text-stone-300 text-sm sm:text-base font-light font-sans max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  Creamos piezas artesanales únicas para celebraciones inolvidables en Bogotá y la Sabana. Diseñamos etiquetas personalizadas con nombres y fechas, selección de flores artesanales temáticas, aromas insignia y empaques artesanales listos para regalar.
+                  Elige uno de nuestros diseños base y lo adaptamos a tu celebración en Bogotá y la Sabana: etiquetas con nombres y fechas, colores, aroma insignia y empaque listo para regalar.
                 </p>
 
                 <div className="pt-2 flex flex-col sm:flex-row gap-3.5 justify-center lg:justify-start">
                   <Link
-                    href="/personalizadas"
+                    href="/recordatorios"
                     prefetch={false}
                     className="px-8 py-4 bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs uppercase tracking-widest font-bold rounded-full transition-all duration-300 shadow-md text-center flex items-center justify-center gap-2"
                   >
-                    <span>Cotizar Velas para Eventos →</span>
+                    <span>Ver Recordatorios para Eventos →</span>
                   </Link>
                   <a
                     href={`https://wa.me/${WA_NUMBER}?text=Hola%20Sandra,%20me%20gustar%C3%ADa%20cotizar%20velas%20personalizadas%20para%20un%20evento%20en%20Bogot%C3%A1`}

@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RecordatoriosSection from '@/components/RecordatoriosSection';
 import { EVENTOS, isEventoSlug } from '@/lib/recordatorios-themes';
+import { AROMAS } from '@/lib/aromas';
 import { buildProductJsonLd, SITE_URL, truncateAtWord } from '@/lib/seo-schema';
 
 export const dynamic = 'force-dynamic';
@@ -59,20 +60,39 @@ export default async function RecordatoriosPage({
     : resolvedParams?.evento;
   const initialEvento = isEventoSlug(rawEvento) ? rawEvento : null;
 
-  const rawProducts = await prisma.producto.findMany({
-    where: { activo: true, esRecordatorio: true },
-    select: {
-      id: true,
-      slug: true,
-      nombre: true,
-      descripcion: true,
-      precio: true,
-      url_imagen: true,
-      imagenes: true,
-      tiposRecordatorio: true,
-    },
-    orderBy: { nombre: 'asc' },
-  });
+  const [rawProducts, rawAromas] = await Promise.all([
+    prisma.producto.findMany({
+      where: {
+        activo: true,
+        esRecordatorio: true,
+      },
+      select: {
+        id: true,
+        slug: true,
+        nombre: true,
+        descripcion: true,
+        precio: true,
+        url_imagen: true,
+        imagenes: true,
+        tipo: true,
+        aroma: true,
+        esBajoPedido: true,
+        esRecordatorio: true,
+        tiposRecordatorio: true,
+      },
+      orderBy: {
+        nombre: 'asc',
+      },
+    }),
+    prisma.aroma.findMany({
+      where: { activo: true },
+      select: { nombre: true },
+      orderBy: { nombre: 'asc' },
+    }),
+  ]);
+
+  const aromas =
+    rawAromas.length > 0 ? rawAromas.map((a) => a.nombre) : [...AROMAS];
 
   const productos = rawProducts.map((p) => {
     const imagen =
@@ -85,6 +105,10 @@ export default async function RecordatoriosPage({
       descripcionCorta: truncateAtWord(p.descripcion, 140),
       precio: p.precio ?? null,
       imagen: imagen ?? null,
+      tipo: p.tipo,
+      aroma: p.aroma ?? null,
+      esBajoPedido: p.esBajoPedido,
+      esRecordatorio: p.esRecordatorio,
       tiposRecordatorio: p.tiposRecordatorio ?? [],
     };
   });
@@ -119,8 +143,8 @@ export default async function RecordatoriosPage({
       {
         '@type': 'ItemList',
         '@id': `${SITE_URL}/recordatorios#productos`,
-        name: 'Productos Recordatorios en Cera de Soya',
-        itemListElement: productos.map((p, index) => ({
+        name: 'Productos Recordatorios y Diseños Base en Cera de Soya',
+        itemListElement: productos.slice(0, 20).map((p, index) => ({
           '@type': 'ListItem',
           position: index + 1,
           item: buildProductJsonLd(
@@ -187,7 +211,7 @@ export default async function RecordatoriosPage({
           </div>
         </section>
 
-        {/* Índice editorial unificado de 7 eventos + consulta atelier + pantalla completa */}
+        {/* Índice compacto en una línea + grilla de productos + banner de cotización */}
         <RecordatoriosSection
           productos={productos.map((p) => ({
             id: p.id,
@@ -196,8 +220,12 @@ export default async function RecordatoriosPage({
             descripcionCorta: p.descripcionCorta,
             precio: p.precio,
             imagen: p.imagen,
+            aroma: p.aroma,
+            esBajoPedido: p.esBajoPedido,
+            esRecordatorio: p.esRecordatorio,
             tiposRecordatorio: p.tiposRecordatorio,
           }))}
+          aromas={aromas}
           initialEvento={initialEvento}
         />
       </main>

@@ -21,11 +21,24 @@ export interface PersonalizadaProductItem {
 export default function PersonalizadasProductCard({
   product,
   priority = false,
+  aromasList = AROMAS,
+  eventoLabel,
 }: {
   product: PersonalizadaProductItem;
   priority?: boolean;
+  aromasList?: readonly string[];
+  eventoLabel?: string | null;
 }) {
-  const [selectedAroma, setSelectedAroma] = useState<string>(product.aroma || '');
+  const matchedInitialAroma = (() => {
+    if (!product.aroma) return '';
+    const trimmed = product.aroma.trim();
+    const match = aromasList.find(
+      (a) => a.toLowerCase() === trimmed.toLowerCase()
+    );
+    return match ?? trimmed;
+  })();
+
+  const [selectedAroma, setSelectedAroma] = useState<string>(matchedInitialAroma);
   const [showOptions, setShowOptions] = useState(false);
 
   const displayImage =
@@ -35,9 +48,13 @@ export default function PersonalizadasProductCard({
 
   const currentAroma = product.aroma;
   const waAromaSuffix = selectedAroma ? ` con aroma: ${selectedAroma}` : '';
-  const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-    `Hola Sandra, me interesa cotizar la vela personalizada: ${product.nombre}${waAromaSuffix}`
-  )}`;
+  const isRecordatorioMode = eventoLabel !== undefined;
+  const waMessage = isRecordatorioMode
+    ? `Hola Sandra, me interesa cotizar recordatorios del diseño: ${product.nombre}${
+        eventoLabel ? ` para ${eventoLabel}` : ''
+      } con aroma ${selectedAroma || 'a elección'}.`
+    : `Hola Sandra, me interesa cotizar la vela personalizada: ${product.nombre}${waAromaSuffix}`;
+  const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMessage)}`;
 
   return (
     <div className="bg-white rounded-xl border border-stone-200/70 p-2.5 sm:p-3 flex flex-col justify-between hover:shadow-md transition-shadow group">
@@ -81,16 +98,20 @@ export default function PersonalizadasProductCard({
           onFocus={() => setShowOptions(true)}
           onMouseEnter={() => setShowOptions(true)}
           onTouchStart={() => setShowOptions(true)}
+          onPointerDown={() => setShowOptions(true)}
           onChange={(e) => setSelectedAroma(e.target.value)}
           className="w-full text-[10px] py-1 px-2 rounded-full border border-stone-200 bg-[#FAF8F5] mb-2 truncate text-stone-700 focus:outline-none focus:border-amber-400 cursor-pointer"
         >
-          <option value="" disabled>Aroma (28 disp.)...</option>
+          <option value="" disabled>
+            Aroma ({aromasList.length} disp.)...
+          </option>
           {showOptions ? (
             <>
-              {currentAroma && !AROMAS.some((a) => a.toLowerCase() === currentAroma.toLowerCase()) && (
-                <option value={currentAroma}>{currentAroma}</option>
-              )}
-              {AROMAS.map((a) => (
+              {currentAroma &&
+                !aromasList.some(
+                  (a) => a.toLowerCase() === currentAroma.toLowerCase()
+                ) && <option value={currentAroma}>{currentAroma}</option>}
+              {aromasList.map((a) => (
                 <option key={a} value={a}>
                   {a.charAt(0).toUpperCase() + a.slice(1)}
                 </option>
@@ -116,7 +137,9 @@ export default function PersonalizadasProductCard({
           className="w-full rounded-full py-1.5 px-2 text-[10px] sm:text-xs font-medium text-amber-950 bg-amber-50/90 border border-amber-300 hover:bg-amber-100 flex items-center justify-center gap-1 transition-colors cursor-pointer active:scale-98 shadow-2xs"
         >
           <MessageCircle className="w-3.5 h-3.5 text-amber-800 shrink-0" />
-          <span className="truncate">Cotiza por WhatsApp</span>
+          <span className="truncate">
+            {isRecordatorioMode ? 'Cotizar por WhatsApp' : 'Cotiza por WhatsApp'}
+          </span>
         </a>
       </div>
     </div>

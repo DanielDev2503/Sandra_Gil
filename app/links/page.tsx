@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { Flame, Gift, MessageCircle, Truck, Sparkles, ArrowUpRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Enlaces Oficiales | Sandra Gil Velas Artesanales',
+  title: 'Enlaces Oficiales',
   description:
-    'Accede rápido al catálogo de velas de cera de soya, colección navideña, cotización de eventos por WhatsApp y envíos gratis en Bogotá y Sabana.',
+    'Accede rápido al catálogo de velas de cera de soya, cotización de eventos por WhatsApp, pagos Wompi y Envío Gratis en Bogotá y la Sabana.',
   alternates: {
     canonical: 'https://sandragilvelas.com/links',
   },

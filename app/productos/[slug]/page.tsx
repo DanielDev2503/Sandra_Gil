@@ -3,6 +3,17 @@ import { prisma } from '@/lib/db';
 import ProductDetailShell from './ProductDetailShell';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { DEFAULT_BOTANICAL_AROMAS } from '@/lib/aromas';
+import {
+  formatProductTitle,
+  getCategoryByDbTipo,
+  stripHtml,
+} from '@/lib/catalog-config';
+import {
+  buildBreadcrumbJsonLd,
+  buildProductJsonLd,
+  SITE_URL,
+  truncateAtWord,
+} from '@/lib/seo-schema';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -49,33 +60,39 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   if (!product || !product.activo) {
     return {
-      title: 'Producto no encontrado | Sandra Gil Velas Artesanales',
-      description: 'El producto solicitado no está disponible.',
+      title: 'Producto no encontrado',
+      description: 'El producto solicitado no está disponible actualmente.',
     };
   }
 
-  const isVela = product.tipo === 'VELA' || product.tipo === 'VELA_ENVASE' || product.tipo === 'VELA_ESCULPIDA';
+  const cleanName = formatProductTitle(product.nombre);
+  const category = getCategoryByDbTipo(product.tipo);
   const isJabon = product.tipo === 'JABON';
   const tipoNorm = product.tipo?.toLowerCase();
   const isPebetero = tipoNorm === 'pebetero';
   const isWaxMelt = tipoNorm === 'waxmell';
   const title = isJabon || tipoNorm === 'jabon'
-    ? `${product.nombre} | Jabón Artesanal Botánico Natural`
+    ? `${cleanName} · Jabón Artesanal`
     : isPebetero
-    ? `${product.nombre} | Pebetero Artesanal`
-    : isWaxMelt
-    ? `${product.nombre} | Waxmell Artesanal de Cera de Soya`
-    : `${product.nombre} | Vela Artesanal de Cera de Soya`;
-  const rawDesc = product.descripcion || (isJabon || tipoNorm === 'jabon'
-    ? 'Jabón artesanal botánico formulado con extractos naturales y aceites nutritivos en Bogotá.'
-    : isPebetero
-    ? 'Pebetero artesanal diseñado para difundir aromas naturales de forma elegante y segura en Bogotá.'
-    : isWaxMelt
-    ? 'Waxmell artesanal de cera de soya natural para aromatizar espacios sin pabilo en Bogotá.'
-    : 'Vela artesanal vertida a mano con cera de soya natural y esencias exclusivas en Bogotá.');
-  const description = rawDesc.length > 155 ? `${rawDesc.substring(0, 152)}...` : rawDesc;
-  const imageUrl = product.imagenes && product.imagenes.length > 0 ? product.imagenes[0] : (product.url_imagen || '/logo-sandra.png');
-  const canonicalUrl = `https://sandragilvelas.com/productos/${product.slug}`;
+      ? `${cleanName} · Pebetero Artesanal`
+      : isWaxMelt
+        ? `${cleanName} · Wax Melt de Soya`
+        : `${cleanName} · Vela de Cera de Soya`;
+  const rawDesc =
+    stripHtml(product.descripcion) ||
+    (isJabon || tipoNorm === 'jabon'
+      ? 'Jabón artesanal botánico formulado con extractos naturales y aceites nutritivos en Bogotá. Envío Gratis local.'
+      : isPebetero
+        ? 'Pebetero artesanal diseñado para difundir aromas naturales de forma elegante y segura en Bogotá. Envío Gratis local.'
+        : isWaxMelt
+          ? 'Wax melt artesanal de cera de soya natural para aromatizar espacios sin pabilo en Bogotá. Envío Gratis local.'
+          : 'Vela artesanal vertida a mano con cera de soya natural y esencias exclusivas en Bogotá. Envío Gratis local.');
+  const description = truncateAtWord(rawDesc, 155);
+  const imageUrl =
+    product.imagenes && product.imagenes.length > 0
+      ? product.imagenes[0]
+      : product.url_imagen || '/logo-sandra.png';
+  const canonicalUrl = `${SITE_URL}/productos/${product.slug}`;
 
   return {
     title,
@@ -84,7 +101,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${product.nombre} | Sandra Gil Velas`,
+      title: `${cleanName} | Sandra Gil Velas`,
       description,
       url: canonicalUrl,
       siteName: 'Sandra Gil Velas Artesanales',
@@ -93,13 +110,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       images: [
         {
           url: imageUrl,
-          alt: product.nombre,
+          alt: `${cleanName} · ${category.singularLabel} Sandra Gil Bogotá`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: `${title} | Sandra Gil Velas`,
       description,
       images: [imageUrl],
     },
@@ -236,153 +253,37 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     console.error('Error fetching related products:', relatedError);
   }
 
-  // Schema.org Structured Data
-  const totalResenas = resenas.length;
-  const promedio =
-    totalResenas > 0
-      ? resenas.reduce((sum: number, r: { calificacion: number }) => sum + r.calificacion, 0) / totalResenas
-      : 0;
-
-  const productImages =
-    product.imagenes && product.imagenes.length > 0
-      ? product.imagenes
-      : product.url_imagen
-      ? [product.url_imagen]
-      : ['https://sandragilvelas.com/logo-sandra.png'];
-
-  const baseUrl = 'https://sandragilvelas.com';
-  const productCanonicalUrl = `${baseUrl}/productos/${product.slug}`;
-
-  const isVela = product.tipo === 'VELA' || product.tipo === 'VELA_ENVASE' || product.tipo === 'VELA_ESCULPIDA';
-  const isJabon = product.tipo === 'JABON';
+  // Schema.org Structured Data (centralizado con shippingDetails Bogotá/Nacional y returnPolicy Ley 1480)
+  const cleanName = formatProductTitle(product.nombre);
+  const category = getCategoryByDbTipo(product.tipo);
+  const productCanonicalUrl = `${SITE_URL}/productos/${product.slug}`;
 
   const productJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.nombre,
-    description: product.descripcion,
-    image: productImages,
-    sku: product.id,
-    url: productCanonicalUrl,
-    brand: {
-      '@type': 'Brand',
-      name: 'Sandra Gil',
-    },
-    material: product.material || (isJabon || product.tipo?.toLowerCase() === 'jabon' ? 'Glicerina vegetal y extractos botánicos' : product.tipo?.toLowerCase() === 'pebetero' ? 'Cerámica artesanal' : '100% Cera de Soya Natural'),
-    offers: {
-      '@type': 'Offer',
-      url: `${baseUrl}/productos/${product.slug}`,
-      priceCurrency: 'COP',
-      price: product.precio ?? 0,
-      itemCondition: 'https://schema.org/NewCondition',
-      availability:
-        product.stock > 0
-          ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock',
-      seller: {
-        '@type': 'Organization',
-        name: 'Sandra Gil Velas Artesanales',
-      },
-      shippingDetails: {
-        '@type': 'OfferShippingDetails',
-        shippingRate: {
-          '@type': 'MonetaryAmount',
-          value: '0',
-          currency: 'COP',
-        },
-        shippingDestination: {
-          '@type': 'DefinedRegion',
-          addressCountry: 'CO',
-        },
-        deliveryTime: {
-          '@type': 'ShippingDeliveryTime',
-          handlingTime: {
-            '@type': 'QuantitativeValue',
-            minValue: 1,
-            maxValue: 2,
-            unitCode: 'DAY',
-          },
-          transitTime: {
-            '@type': 'QuantitativeValue',
-            minValue: 1,
-            maxValue: 3,
-            unitCode: 'DAY',
-          },
-        },
-      },
-      hasMerchantReturnPolicy: {
-        '@type': 'MerchantReturnPolicy',
-        applicableCountry: 'CO',
-        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: 14,
-        returnMethod: 'https://schema.org/ReturnByMail',
-        returnFees: 'https://schema.org/FreeReturn',
-      },
-    },
-    ...(totalResenas > 0
-      ? {
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: promedio.toFixed(1),
-            reviewCount: totalResenas,
-            bestRating: '5',
-            worstRating: '1',
-          },
-          review: resenas.map((r: any) => {
-            const authorName =
-              (r as { autor?: string; nombre?: string }).nombre ||
-              r.autor ||
-              'Cliente verificado';
-            const rawDate =
-              (r as { createdAt?: Date | string }).createdAt ||
-              r.creado_en;
-            const datePublished = rawDate
-              ? new Date(rawDate).toISOString().split('T')[0]
-              : '2026-09-01';
-
-            return {
-              '@type': 'Review',
-              author: {
-                '@type': 'Person',
-                name: authorName,
-              },
-              datePublished,
-              reviewBody: r.comentario,
-              reviewRating: {
-                '@type': 'Rating',
-                ratingValue: r.calificacion,
-                bestRating: '5',
-                worstRating: '1',
-              },
-            };
-          }),
-        }
-      : {}),
+    ...buildProductJsonLd({
+      id: product.id,
+      nombre: product.nombre,
+      slug: product.slug,
+      descripcion: product.descripcion,
+      precio: product.precio,
+      imagen: product.url_imagen,
+      imagenes: product.imagenes,
+      tipo: product.tipo,
+      material: product.material,
+      stock: product.stock,
+      esBajoPedido: product.esBajoPedido,
+      resenas,
+    }),
   };
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Inicio',
-        item: 'https://sandragilvelas.com',
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Catálogo',
-        item: 'https://sandragilvelas.com/catalogo',
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: product.nombre,
-        item: productCanonicalUrl,
-      },
-    ],
+    ...buildBreadcrumbJsonLd([
+      { name: 'Inicio', url: SITE_URL },
+      { name: 'Catálogo', url: `${SITE_URL}/catalogo` },
+      { name: category.label, url: `${SITE_URL}/catalogo/${category.slug}` },
+      { name: cleanName, url: productCanonicalUrl },
+    ]),
   };
 
   const productProps = {

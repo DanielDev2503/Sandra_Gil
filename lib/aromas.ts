@@ -51,6 +51,139 @@ export const AROMAS = OFFICIAL_AROMAS;
 
 export const DEFAULT_BOTANICAL_AROMAS: string[] = [...OFFICIAL_AROMAS];
 
+export type AromaFamilyId =
+  | 'relajantes'
+  | 'frescos-citricos'
+  | 'dulces-calidos'
+  | 'florales';
+
+export interface AromaFamily {
+  id: AromaFamilyId;
+  label: string;
+  subtitle: string;
+  aromas: readonly string[];
+}
+
+export const AROMA_FAMILIES: AromaFamily[] = [
+  {
+    id: 'relajantes',
+    label: 'Relajantes',
+    subtitle: 'Calma, descanso y armonía',
+    aromas: [
+      'lavanda',
+      'Lavanda & Manzanilla',
+      'algodón',
+      'bebé',
+      'árbol de la montaña',
+      'pino canadiense',
+    ],
+  },
+  {
+    id: 'frescos-citricos',
+    label: 'Frescos & Cítricos',
+    subtitle: 'Energía limpia y vitalidad',
+    aromas: [
+      'brisa del océano',
+      'Cítricos & Caléndula',
+      'Eucalipto & Menta',
+      'limón',
+      'mandarina',
+      'naranja bergamota',
+      'mango biche',
+    ],
+  },
+  {
+    id: 'dulces-calidos',
+    label: 'Dulces & Cálidos',
+    subtitle: 'Confort hogareño y notas gourmet',
+    aromas: [
+      'Canela & Manzana',
+      'Vainilla Dulce',
+      'vainilla francesa',
+      'miel',
+      'coco',
+      'cereza',
+      'arándano',
+      'maracumango',
+    ],
+  },
+  {
+    id: 'florales',
+    label: 'Florales',
+    subtitle: 'Delicadeza botánica y elegancia',
+    aromas: [
+      'Rosas Silvestres',
+      'jazmín',
+      'Jazmín Imperial',
+      'tulipán',
+      'flores de acaí',
+      'Jamaica',
+      'uvas y flores',
+    ],
+  },
+];
+
+const AROMA_CONNECTORS = new Set(['de', 'del', 'y', 'e', 'la', 'el', 'los', 'las', 'en', 'con']);
+
+/**
+ * Normaliza visualmente cualquier nombre de aroma a Title Case español limpio
+ * sin alterar el valor exacto almacenado en PostgreSQL / Supabase.
+ */
+export function formatAromaLabel(aroma?: string | null): string {
+  if (!aroma) return '';
+  const trimmed = aroma.replace(/\s+/g, ' ').trim();
+  if (!trimmed) return '';
+  return trimmed
+    .split(' ')
+    .map((word, idx) => {
+      if (!word || word === '&') return word;
+      const lower = word.toLowerCase();
+      if (idx > 0 && AROMA_CONNECTORS.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
+export function getAromaFamily(aroma?: string | null): AromaFamily {
+  const norm = (aroma || '').toLowerCase().trim();
+  for (const family of AROMA_FAMILIES) {
+    if (family.aromas.some((a) => a.toLowerCase() === norm)) {
+      return family;
+    }
+  }
+  return AROMA_FAMILIES[0];
+}
+
+export function groupAromasByFamily(
+  aromas: readonly string[]
+): Array<{ family: AromaFamily; items: string[] }> {
+  const used = new Set<string>();
+  const groups = AROMA_FAMILIES.map((family) => {
+    const items = aromas.filter((a) => {
+      const norm = a.toLowerCase().trim();
+      const match = family.aromas.some((fa) => fa.toLowerCase() === norm);
+      if (match) used.add(a);
+      return match;
+    });
+    return { family, items };
+  }).filter((g) => g.items.length > 0);
+
+  const extras = aromas.filter((a) => !used.has(a));
+  if (extras.length > 0) {
+    groups.push({
+      family: {
+        id: 'florales',
+        label: 'Otras Fragancias',
+        subtitle: 'Ediciones especiales del taller',
+        aromas: extras,
+      },
+      items: extras,
+    });
+  }
+
+  return groups;
+}
+
 export const KNOWN_AROMAS: Record<string, Omit<AromaProfile, 'name'>> = {
   // ── 1. ALGODÓN ──
   'algodón': {

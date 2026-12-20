@@ -2,7 +2,13 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { ChevronDown, Check, Wind, Droplets, Search, X } from 'lucide-react';
-import { getAromaProfile } from '@/lib/aromas';
+import {
+  AROMA_FAMILIES,
+  formatAromaLabel,
+  getAromaFamily,
+  getAromaProfile,
+  type AromaFamilyId,
+} from '@/lib/aromas';
 
 interface AromaDropdownSelectorProps {
   aromas: string[];
@@ -28,11 +34,12 @@ export default function AromaDropdownSelector({
     const norm = tipoProducto?.toLowerCase();
     if (norm === 'jabon' || isJabon) return 'Jabón';
     if (norm === 'pebetero') return 'Pebetero';
-    if (norm === 'waxmell') return 'Waxmell';
+    if (norm === 'waxmell') return 'Wax Melt';
     return 'Vela';
   };
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeFamily, setActiveFamily] = useState<'all' | AromaFamilyId>('all');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -81,21 +88,26 @@ export default function AromaDropdownSelector({
   }, [isOpen]);
 
   const activeProfile = getAromaProfile(selectedAroma);
+  const activeFamilyMeta = getAromaFamily(selectedAroma);
 
-  // Filter aromas based on search query
+  // Filter aromas based on family tab + search query
   const filteredAromas = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return aromas;
     return aromas.filter((a) => {
+      if (activeFamily !== 'all' && getAromaFamily(a).id !== activeFamily) {
+        return false;
+      }
+      if (!q) return true;
       const profile = getAromaProfile(a);
       return (
         a.toLowerCase().includes(q) ||
+        formatAromaLabel(a).toLowerCase().includes(q) ||
         (profile.tag && profile.tag.toLowerCase().includes(q)) ||
         (profile.mood && profile.mood.toLowerCase().includes(q)) ||
         (profile.top && profile.top.toLowerCase().includes(q))
       );
     });
-  }, [aromas, searchQuery]);
+  }, [aromas, searchQuery, activeFamily]);
 
   return (
     <div className={`space-y-3 font-sans ${className}`} ref={dropdownRef}>
@@ -143,13 +155,11 @@ export default function AromaDropdownSelector({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-xs sm:text-sm font-semibold text-stone-900 truncate">
-                    {selectedAroma}
+                    {formatAromaLabel(selectedAroma)}
                   </span>
-                  {activeProfile.tag && (
-                    <span className="text-[10px] font-medium bg-stone-100 text-stone-600 px-1.5 py-0.5 rounded text-nowrap">
-                      {activeProfile.tag}
-                    </span>
-                  )}
+                  <span className="text-[10px] font-medium bg-[#F4EFE6] text-[#5C4018] px-1.5 py-0.5 rounded text-nowrap border border-[#B88A32]/25">
+                    {activeFamilyMeta.label}
+                  </span>
                 </div>
                 <p className="text-[11px] text-stone-500 truncate font-light">
                   {activeProfile.mood}
@@ -202,6 +212,33 @@ export default function AromaDropdownSelector({
                     </button>
                   )}
                 </div>
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveFamily('all')}
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-semibold transition cursor-pointer ${
+                      activeFamily === 'all'
+                        ? 'bg-[#4A3210] text-white'
+                        : 'bg-white border border-stone-200 text-stone-600 hover:border-[#B88A32]'
+                    }`}
+                  >
+                    Todos ({aromas.length})
+                  </button>
+                  {AROMA_FAMILIES.map((fam) => (
+                    <button
+                      key={fam.id}
+                      type="button"
+                      onClick={() => setActiveFamily(fam.id)}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-semibold transition cursor-pointer ${
+                        activeFamily === fam.id
+                          ? 'bg-[#855E16] text-white'
+                          : 'bg-white border border-stone-200 text-stone-600 hover:border-[#B88A32]'
+                      }`}
+                    >
+                      {fam.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Aromas List */}
@@ -215,6 +252,7 @@ export default function AromaDropdownSelector({
                     const isSelected = selectedAroma === aroma;
                     const profile = getAromaProfile(aroma);
 
+                    const fam = getAromaFamily(aroma);
                     return (
                       <button
                         key={aroma}
@@ -237,18 +275,16 @@ export default function AromaDropdownSelector({
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className={`text-xs sm:text-sm capitalize ${isSelected ? 'font-bold text-stone-900' : 'font-medium'}`}>
-                              {aroma}
+                            <span className={`text-xs sm:text-sm ${isSelected ? 'font-bold text-stone-900' : 'font-medium'}`}>
+                              {formatAromaLabel(aroma)}
                             </span>
-                            {profile.tag && (
-                              <span className={`text-[10px] px-1.5 py-0.2 rounded font-normal ${
-                                isSelected
-                                  ? 'bg-brand-gold/15 text-brand-brown font-semibold'
-                                  : 'bg-stone-100 text-stone-500'
-                              }`}>
-                                {profile.tag}
-                              </span>
-                            )}
+                            <span className={`text-[10px] px-1.5 py-0.2 rounded font-normal ${
+                              isSelected
+                                ? 'bg-brand-gold/15 text-brand-brown font-semibold'
+                                : 'bg-stone-100 text-stone-500'
+                            }`}>
+                              {fam.label}
+                            </span>
                           </div>
                           <p className="text-[11px] text-stone-500 truncate font-light">
                             {profile.mood}

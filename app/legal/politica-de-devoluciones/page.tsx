@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Política de Devoluciones y Garantías | Sandra Gil Velas Artesanales',
+  title: 'Política de Devoluciones y Garantías',
   description:
-    'Conoce nuestra política de devoluciones, garantías y derecho de retracto conforme a la Ley 1480 de 2011 (Colombia). Condiciones para velas artesanales en cera de soya, reporte de daños en 48 horas y gestión de reembolsos.',
+    'Política de devoluciones, garantías y derecho de retracto (5 días hábiles, Ley 1480) para velas artesanales. Reporte de daños en transporte en 48 horas.',
   alternates: {
     canonical: 'https://sandragilvelas.com/legal/politica-de-devoluciones',
   },

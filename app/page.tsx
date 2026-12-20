@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
 import StoreShell from '@/components/StoreShell';
 import { INITIAL_FAQS } from '@/lib/faqs-data';
+import { buildFaqJsonLd, buildProductJsonLd, SITE_URL } from '@/lib/seo-schema';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0; // SSR en tiempo real: consulta directa a Supabase en cada petición para reflejar cambios instantáneamente
@@ -10,24 +11,35 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.NEXT_PUBLIC_APP_URL ||
-    'https://sandragilvelas.com'
+    SITE_URL
   ),
-  title: 'Sandra Gil | Velas Decorativas y Aromáticas de Cera de Soya en Bogotá',
+  title: {
+    absolute: 'Sandra Gil Velas | Cera de Soya Artesanales en Bogotá',
+  },
   description:
-    'Velas aromáticas y botánicas artesanales vertidas a mano en Bogotá con 100% cera de soya natural, flores artesanales y pabilo de algodón. Envíos express locales y despachos a toda Colombia.',
+    'Velas aromáticas y decorativas 100% cera de soya vertidas a mano en Bogotá con flores artesanales. Envío Gratis en Bogotá y Sabana y pagos con Wompi.',
   alternates: {
-    canonical: 'https://sandragilvelas.com',
+    canonical: SITE_URL,
   },
   openGraph: {
-    title: 'Sandra Gil Velas Artesanales | Cera de Soya en Bogotá',
+    title: 'Sandra Gil Velas | Cera de Soya Artesanales en Bogotá',
     description:
-      'Velas botánicas artesanales con flores hechas a mano y esencias puras. Hechas a mano en Bogotá con cera 100% de soya.',
-    url: 'https://sandragilvelas.com',
+      'Velas artesanales con flores hechas a mano y 28 aromas exclusivos. Envío Gratis en Bogotá y la Sabana.',
+    url: SITE_URL,
     siteName: 'Sandra Gil Velas Artesanales',
     locale: 'es_CO',
     type: 'website',
   },
 };
+
+function fisherYatesShuffle<T>(array: T[]): T[] {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
 
 export default async function Home() {
   // Consulta optimizada a Prisma: únicamente productos activos y campos estrictamente necesarios
@@ -38,11 +50,13 @@ export default async function Home() {
         id: true,
         nombre: true,
         slug: true,
+        descripcion: true,
         precio: true,
         url_imagen: true,
         tipo: true,
         esBajoPedido: true,
         aroma: true,
+        material: true,
         stock: true,
       },
       orderBy: { nombre: 'asc' },
@@ -99,15 +113,6 @@ export default async function Home() {
     }),
   ]);
 
-  const fisherYatesShuffle = <T,>(array: T[]): T[] => {
-    const result = [...array];
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
-  };
-
   const coleccionesCuradas = rawColecciones
     .map((c) => ({
       id: c.id,
@@ -156,98 +161,68 @@ export default async function Home() {
     BAJO_PEDIDO: productosBajoPedido,
   };
 
-  const categoryOrder = fisherYatesShuffle([
-    'VELA_ESCULPIDA',
+  // Selección evergreen de "Más Vendidos / Listos para Regalar" (sin depender de temporada)
+  const directInStock = rawProducts.filter(
+    (p) => !isBajoPedido(p) && (p.precio ?? 0) > 0 && p.stock > 0
+  );
+  const masVendidos = [
+    ...directInStock.filter((p) => p.tipo === 'VELA_ENVASE').slice(0, 3),
+    ...directInStock.filter((p) => p.tipo === 'VELA_ESCULPIDA').slice(0, 2),
+    ...directInStock.filter((p) => p.tipo?.toLowerCase() === 'waxmell').slice(0, 1),
+    ...directInStock.filter((p) => p.tipo === 'JABON').slice(0, 1),
+    ...directInStock.filter((p) => p.tipo?.toLowerCase() === 'pebetero').slice(0, 1),
+  ].slice(0, 8);
+
+  const quizProducts = directInStock.map((p) => ({
+    id: p.id,
+    nombre: p.nombre,
+    slug: p.slug,
+    precio: p.precio,
+    url_imagen: p.url_imagen,
+    tipo: p.tipo,
+    aroma: p.aroma,
+    stock: p.stock,
+  }));
+
+  const categoryOrder = [
     'VELA_ENVASE',
-    'JABON',
-    'pebetero',
+    'VELA_ESCULPIDA',
     'waxmell',
+    'pebetero',
+    'JABON',
     'BAJO_PEDIDO',
-  ] as const);
+  ] as const;
 
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.NEXT_PUBLIC_APP_URL ||
-    'https://sandragilvelas.com';
+    SITE_URL;
 
   const pageJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'LocalBusiness',
-        '@id': `${siteUrl}/#store`,
-        name: 'Sandra Gil Velas Artesanales',
-        url: siteUrl,
-        logo: `${siteUrl}/logo-sandra.png`,
-        image: `${siteUrl}/logo-sandra.png`,
-        description:
-          'Taller artesanal en Bogotá especializado en velas decorativas y aromáticas vertidas a mano con 100% cera de soya natural y flores artesanales.',
-        telephone: '+573175752029',
-        priceRange: '$$',
-        currenciesAccepted: 'COP',
-        paymentAccepted:
-          'Wompi, Bancolombia, Nequi, Daviplata, PSE, Tarjetas Débito y Crédito',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: 'Bogotá D.C.',
-          addressRegion: 'Cundinamarca',
-          addressCountry: 'CO',
-        },
-        areaServed: [
-          { '@type': 'City', name: 'Bogotá D.C.' },
-          { '@type': 'City', name: 'Chía' },
-          { '@type': 'City', name: 'Cajicá' },
-          { '@type': 'City', name: 'Cota' },
-          { '@type': 'Country', name: 'Colombia' },
-        ],
-      },
-      {
         '@type': 'ItemList',
         '@id': `${siteUrl}/#catalogo-destacado`,
-        name: 'Catálogo de Velas Artesanales Sandra Gil',
-        itemListElement: rawProducts
-          .filter((p) => p.precio)
-          .slice(0, 10)
-          .map((p, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            item: {
-              '@type': 'Product',
-              name: p.nombre,
-              description: `Vela artesanal ${p.nombre} vertida a mano en Bogotá con cera 100% de soya natural.`,
-              image: p.url_imagen || `${siteUrl}/logo-sandra.png`,
-              url: `${siteUrl}/productos/${p.slug}`,
-              brand: {
-                '@type': 'Brand',
-                name: 'Sandra Gil Velas Artesanales',
-              },
-              offers: {
-                '@type': 'Offer',
-                price: p.precio,
-                priceCurrency: 'COP',
-                availability: 'https://schema.org/InStock',
-                url: `${siteUrl}/productos/${p.slug}`,
-                itemCondition: 'https://schema.org/NewCondition',
-                seller: {
-                  '@type': 'Organization',
-                  name: 'Sandra Gil Velas Artesanales',
-                },
-              },
-            },
-          })),
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${siteUrl}/#faqs`,
-        mainEntity: INITIAL_FAQS.slice(0, 8).map((faq) => ({
-          '@type': 'Question',
-          name: faq.pregunta,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.respuesta,
-          },
+        name: 'Catálogo Destacado de Sandra Gil Velas Artesanales',
+        itemListElement: directInStock.slice(0, 10).map((p, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: buildProductJsonLd({
+            id: p.id,
+            nombre: p.nombre,
+            slug: p.slug,
+            descripcion: p.descripcion,
+            precio: p.precio,
+            imagen: p.url_imagen,
+            tipo: p.tipo,
+            material: p.material,
+            stock: p.stock,
+            esBajoPedido: p.esBajoPedido,
+          }),
         })),
       },
+      buildFaqJsonLd(INITIAL_FAQS.slice(0, 8), `${siteUrl}/#faqs`),
     ],
   };
 
@@ -255,13 +230,17 @@ export default async function Home() {
     <>
       <StoreShell
         groupedProducts={groupedProducts}
+        masVendidos={masVendidos}
+        quizProducts={quizProducts}
         colecciones={coleccionesCuradas}
         categoryOrder={[...categoryOrder]}
         resenas={resenas}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(pageJsonLd).replace(/</g, '\\u003c'),
+        }}
       />
     </>
   );

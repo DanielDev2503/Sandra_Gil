@@ -16,7 +16,17 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SkeletonImage from '@/components/SkeletonImage';
-import { AROMAS } from '@/lib/aromas';
+import {
+  AROMAS,
+  formatAromaLabel,
+  groupAromasByFamily,
+} from '@/lib/aromas';
+import {
+  buildProductImageAlt,
+  formatProductTitle,
+  getCategoryByDbTipo,
+  type CategoryConfig,
+} from '@/lib/catalog-config';
 
 export type TipoProducto = 'VELA' | 'VELA_ENVASE' | 'VELA_ESCULPIDA' | 'JABON' | 'pebetero' | 'waxmell';
 
@@ -46,6 +56,7 @@ interface CatalogShellProps {
     aroma?: string;
     material?: string;
   };
+  lockedCategory?: CategoryConfig;
 }
 
 /**
@@ -121,17 +132,30 @@ const CATEGORY_DEFINITIONS = [
   { id: 'VELA_ESCULPIDA', label: 'Velas Esculpidas' },
   { id: 'JABON', label: 'Jabones Artesanales' },
   { id: 'pebetero', label: 'Pebeteros' },
-  { id: 'waxmell', label: 'Waxmell' },
+  { id: 'waxmell', label: 'Wax Melts' },
 ] as const;
+
+const GROUPED_AROMAS = groupAromasByFamily(AROMAS);
 
 function parseValidUrlTypes(raw: string): string[] {
   if (!raw) return [];
   const validIds: string[] = CATEGORY_DEFINITIONS.map((c) => c.id);
+  const aliases: Record<string, string> = {
+    'velas-en-envase': 'VELA_ENVASE',
+    'velas-esculpidas': 'VELA_ESCULPIDA',
+    'jabones-artesanales': 'JABON',
+    pebeteros: 'pebetero',
+    'wax-melts': 'waxmell',
+    waxmelt: 'waxmell',
+    wax_melt: 'waxmell',
+    vela: 'VELA_ESCULPIDA',
+  };
   return raw
     .split(',')
     .map((t) => {
-      const trimmed = t.trim();
-      return validIds.find((id) => id.toLowerCase() === trimmed.toLowerCase()) ?? '';
+      const trimmed = t.trim().toLowerCase();
+      if (aliases[trimmed]) return aliases[trimmed];
+      return validIds.find((id) => id.toLowerCase() === trimmed) ?? '';
     })
     .filter(Boolean);
 }
@@ -149,58 +173,63 @@ export function CatalogProductCard({ product, priority = false }: CatalogProduct
   const router = useRouter();
   const [hovered, setHovered] = useState(false);
 
-  // Inicializar aroma: buscar coincidencia con los 28 aromas oficiales o usar el aroma registrado
+  // Inicializar aroma: buscar coincidencia con los 28 aromas oficiales o usar el primero recomendado
+  const soap = isSoapProduct(product);
+  const displayName = formatProductTitle(product.nombre);
+
   const initialAroma = useMemo(() => {
+    if (soap) return '';
     if (product.aroma) {
       const trimmed = product.aroma.trim();
       const match = AROMAS.find((a) => a.toLowerCase() === trimmed.toLowerCase());
       if (match) return match;
       return trimmed;
     }
-    return '';
-  }, [product.aroma]);
+    return AROMAS[0];
+  }, [product.aroma, soap]);
 
   const [selectedAroma, setSelectedAroma] = useState<string>(initialAroma);
   const [showOptions, setShowOptions] = useState(false);
 
-  const soap = isSoapProduct(product);
   const isOutOfStock = !product.esBajoPedido && typeof product.stock === 'number' && product.stock <= 0;
   const isLowStock = product.stock > 0 && product.stock <= 10;
   const displayImage =
     product.imagenes && product.imagenes.length > 0 ? product.imagenes[0] : product.url_imagen;
 
-  // Añadir al carrito con el aroma seleccionado
+  // Añadir al carrito con el aroma seleccionado (en jabones no se exige aroma)
   const handleAddToCart = () => {
-    const effectiveAroma = selectedAroma || AROMAS[0];
-    if (!selectedAroma) {
+    const effectiveAroma = soap ? '' : selectedAroma || AROMAS[0];
+    if (!soap && !selectedAroma) {
       setSelectedAroma(effectiveAroma);
     }
     addToCart(
       {
         ...product,
+        nombre: displayName,
         url_imagen: displayImage,
-        aroma: effectiveAroma,
+        aroma: effectiveAroma || null,
       },
       1,
-      effectiveAroma
+      effectiveAroma || undefined
     );
   };
 
   // Compra rápida directa
   const handleBuyNow = () => {
     clearCart();
-    const effectiveAroma = selectedAroma || AROMAS[0];
-    if (!selectedAroma) {
+    const effectiveAroma = soap ? '' : selectedAroma || AROMAS[0];
+    if (!soap && !selectedAroma) {
       setSelectedAroma(effectiveAroma);
     }
     addToCart(
       {
         ...product,
+        nombre: displayName,
         url_imagen: displayImage,
-        aroma: effectiveAroma,
+        aroma: effectiveAroma || null,
       },
       1,
-      effectiveAroma
+      effectiveAroma || undefined
     );
     router.push('/checkout');
   };
@@ -220,7 +249,7 @@ export function CatalogProductCard({ product, priority = false }: CatalogProduct
         >
           <SkeletonImage
             src={displayImage ?? ''}
-            alt={product.nombre}
+            alt={buildProductImageAlt(product)}
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
             fill
             sizes="(max-width: 640px) 18vw, (max-width: 1024px) 16vw, 180px"
@@ -248,9 +277,9 @@ export function CatalogProductCard({ product, priority = false }: CatalogProduct
                     : product.tipo?.toLowerCase() === 'pebetero'
                       ? 'Pebetero'
                       : product.tipo?.toLowerCase() === 'waxmell'
-                        ? 'Waxmell'
+                        ? 'Wax Melt'
                         : soap
-                          ? 'Jabón Botánico'
+                          ? 'Jabón Artesanal'
                           : 'Vela Artesanal'}
               </span>
             )}
@@ -280,48 +309,53 @@ export function CatalogProductCard({ product, priority = false }: CatalogProduct
         <div className="p-2 sm:p-2.5 pb-1">
           <Link href={`/productos/${product.slug}`} prefetch={false} className="block group/title">
             <h3 className="font-serif text-xs sm:text-sm font-normal text-stone-900 truncate mb-1 sm:mb-1.5 group-hover/title:text-brand-brown transition duration-200">
-              {product.nombre}
+              {displayName}
             </h3>
           </Link>
 
-          {/* Selector de Aroma Inline Compacto */}
-          <div className="mb-1">
-            <label htmlFor={`aroma-${product.id}`} className="sr-only">
-              Selecciona Aroma
-            </label>
-            <select
-              id={`aroma-${product.id}`}
-              aria-label={`Seleccionar aroma para ${product.nombre}`}
-              value={selectedAroma}
-              onFocus={() => setShowOptions(true)}
-              onMouseEnter={() => setShowOptions(true)}
-              onTouchStart={() => setShowOptions(true)}
-              onChange={(e) => setSelectedAroma(e.target.value)}
-              className="w-full text-[10px] sm:text-xs rounded-full border border-stone-200/90 bg-[#FAF8F5] py-1 px-2 text-stone-700 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors cursor-pointer truncate"
-            >
-              <option value="" disabled>
-                Aroma (28 disp.)...
-              </option>
-              {showOptions ? (
-                <>
-                  {initialAroma && !AROMAS.some((a) => a.toLowerCase() === initialAroma.toLowerCase()) && (
-                    <option value={initialAroma}>{initialAroma}</option>
-                  )}
-                  {AROMAS.map((aroma) => (
-                    <option key={aroma} value={aroma}>
-                      {aroma.charAt(0).toUpperCase() + aroma.slice(1)}
-                    </option>
-                  ))}
-                </>
-              ) : (
-                selectedAroma && (
+          {/* Selector de Aroma Inline Compacto (Oculto en Jabones Artesanales) */}
+          {soap ? (
+            <p className="text-[10px] sm:text-[11px] text-stone-500 font-light mb-1.5 truncate">
+              Glicerina vegetal · Uso diario
+            </p>
+          ) : (
+            <div className="mb-1">
+              <label htmlFor={`aroma-${product.id}`} className="sr-only">
+                Selecciona Aroma
+              </label>
+              <select
+                id={`aroma-${product.id}`}
+                aria-label={`Seleccionar aroma para ${displayName}`}
+                value={selectedAroma}
+                onFocus={() => setShowOptions(true)}
+                onMouseEnter={() => setShowOptions(true)}
+                onTouchStart={() => setShowOptions(true)}
+                onChange={(e) => setSelectedAroma(e.target.value)}
+                className="w-full text-[10px] sm:text-xs rounded-full border border-stone-200/90 bg-[#FAF8F5] py-1 px-2 text-stone-700 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors cursor-pointer truncate"
+              >
+                {showOptions ? (
+                  <>
+                    {initialAroma && !AROMAS.some((a) => a.toLowerCase() === initialAroma.toLowerCase()) && (
+                      <option value={initialAroma}>{formatAromaLabel(initialAroma)}</option>
+                    )}
+                    {GROUPED_AROMAS.map(({ family, items }) => (
+                      <optgroup key={family.id} label={family.label}>
+                        {items.map((aroma) => (
+                          <option key={aroma} value={aroma}>
+                            {formatAromaLabel(aroma)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </>
+                ) : (
                   <option value={selectedAroma}>
-                    {selectedAroma.charAt(0).toUpperCase() + selectedAroma.slice(1)}
+                    {formatAromaLabel(selectedAroma)}
                   </option>
-                )
-              )}
-            </select>
-          </div>
+                )}
+              </select>
+            </div>
+          )}
         </div>
       </div>
 
@@ -374,7 +408,11 @@ export function CatalogProductCard({ product, priority = false }: CatalogProduct
 
 export { CatalogProductCard as ProductCard };
 
-export default function CatalogShell({ products, initialSearchParams }: CatalogShellProps) {
+export default function CatalogShell({
+  products,
+  initialSearchParams,
+  lockedCategory,
+}: CatalogShellProps) {
   const router = useRouter();
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
@@ -474,7 +512,10 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
 
   // ── 3. ESTADO DE FILTROS SINCRONIZADO CON URL ───────────────────────
   const rawUrlTipo = initialSearchParams?.tipo || '';
-  const initialTypes = useMemo(() => parseValidUrlTypes(rawUrlTipo), [rawUrlTipo]);
+  const initialTypes = useMemo(() => {
+    if (lockedCategory) return [lockedCategory.dbTipo];
+    return parseValidUrlTypes(rawUrlTipo);
+  }, [lockedCategory, rawUrlTipo]);
 
   const rawUrlTemporada = initialSearchParams?.temporada || '';
   const initialTemporada = useMemo(() => {
@@ -498,6 +539,20 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
     'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre-asc' | 'nombre-desc'
   >('relevancia');
 
+  // Sincronización segura de props de URL durante el render (patrón oficial React sin cascada de useEffect)
+  const urlSyncKey = `${lockedCategory?.dbTipo || ''}|${rawUrlTipo}|${rawUrlTemporada}|${rawUrlAroma}|${rawUrlMaterial}`;
+  const [prevUrlSyncKey, setPrevUrlSyncKey] = useState(urlSyncKey);
+  if (prevUrlSyncKey !== urlSyncKey) {
+    setPrevUrlSyncKey(urlSyncKey);
+    setSelectedTypes(lockedCategory ? [lockedCategory.dbTipo] : parseValidUrlTypes(rawUrlTipo));
+    const validTemps = ['navidad', 'otono', 'amor_amistad', 'primavera'];
+    setSelectedTemporada(
+      rawUrlTemporada && validTemps.includes(rawUrlTemporada) ? rawUrlTemporada : 'TODAS'
+    );
+    setSelectedAromas(rawUrlAroma ? [rawUrlAroma] : []);
+    setSelectedMaterials(rawUrlMaterial ? [rawUrlMaterial] : []);
+  }
+
   // Estado de apertura de acordeones
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     categoria: true,
@@ -512,32 +567,22 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // Sincronizar cambios de la URL hacia el estado local
-  useEffect(() => {
-    if (rawUrlTipo) {
-      setSelectedTypes(parseValidUrlTypes(rawUrlTipo));
-    }
-  }, [rawUrlTipo]);
-
-  useEffect(() => {
-    if (rawUrlTemporada) {
-      const valid = ['navidad', 'otono', 'amor_amistad', 'primavera'];
-      if (valid.includes(rawUrlTemporada)) {
-        setSelectedTemporada(rawUrlTemporada);
-      }
-    } else {
-      setSelectedTemporada('TODAS');
-    }
-  }, [rawUrlTemporada]);
-
-  // Sincronizar estado local hacia la URL
+  // Sincronizar estado local hacia la URL (usando rutas limpias de categoría cuando aplica)
   const syncUrl = useCallback(
     (types: string[], temporada: string, aromas: string[], mats: string[]) => {
       const params = new URLSearchParams();
-      if (types.length > 0) params.set('tipo', types.join(','));
       if (temporada && temporada !== 'TODAS') params.set('temporada', temporada);
       if (aromas.length > 0) params.set('aroma', aromas[0]);
       if (mats.length > 0) params.set('material', mats[0]);
+
+      if (types.length === 1) {
+        const cat = getCategoryByDbTipo(types[0]);
+        const qs = params.toString();
+        router.replace(`/catalogo/${cat.slug}${qs ? `?${qs}` : ''}`, { scroll: false });
+        return;
+      }
+
+      if (types.length > 1) params.set('tipo', types.join(','));
       const qs = params.toString();
       router.replace(`/catalogo${qs ? `?${qs}` : ''}`, { scroll: false });
     },
@@ -1008,7 +1053,7 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
                         className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold shrink-0"
                       />
                       <span className={`truncate ${isChecked ? 'font-semibold text-stone-900' : ''}`}>
-                        {name}
+                        {formatAromaLabel(name)}
                       </span>
                     </div>
                     <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 shrink-0">
@@ -1063,7 +1108,7 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
                         className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold shrink-0"
                       />
                       <span className={`truncate ${isChecked ? 'font-semibold text-stone-900' : ''}`}>
-                        {name}
+                        {formatAromaLabel(name)}
                       </span>
                     </div>
                     <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 shrink-0">
@@ -1113,7 +1158,11 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
                   type="radio"
                   name="sortOrder"
                   checked={sortOrder === opt.id}
-                  onChange={() => setSortOrder(opt.id as any)}
+                  onChange={() =>
+                    setSortOrder(
+                      opt.id as 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre-asc' | 'nombre-desc'
+                    )
+                  }
                   className="w-4 h-4 text-amber-600 border-stone-300 focus:ring-amber-500/30 accent-brand-gold cursor-pointer"
                 />
                 <span className={sortOrder === opt.id ? 'font-semibold text-stone-900' : ''}>
@@ -1135,15 +1184,32 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex-1 w-full">
         {/* Encabezado editorial compacto del catálogo */}
         <div className="mb-3 pb-2 sm:mb-5 sm:pb-4 border-b border-stone-200/70 space-y-2">
+          {lockedCategory && (
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] sm:text-xs text-stone-500 font-sans pb-1">
+              <Link href="/" className="hover:text-[#855E16] transition">Inicio</Link>
+              <span>/</span>
+              <Link href="/catalogo" className="hover:text-[#855E16] transition">Catálogo</Link>
+              <span>/</span>
+              <span className="text-[#4A3210] font-medium">{lockedCategory.label}</span>
+            </nav>
+          )}
           <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#855E16] font-semibold bg-white border border-amber-200/70 rounded-full px-3 py-0.5 shadow-2xs">
             <Sparkles className="w-3.5 h-3.5 text-[#855E16] shrink-0" aria-hidden="true" />
-            <span>Colección Artesanal 100% Cera de Soya</span>
+            <span>{lockedCategory ? `${lockedCategory.label} · 100% Artesanal Bogotá` : 'Colección Artesanal 100% Cera de Soya'}</span>
           </span>
           <h1 className="text-xl sm:text-3xl lg:text-4xl font-serif text-stone-900 leading-tight">
-            Catálogo de <span className="italic font-normal text-[#855E16]">Velas Artesanales</span>
+            {lockedCategory ? (
+              lockedCategory.h1
+            ) : (
+              <>
+                Catálogo de <span className="italic font-normal text-[#855E16]">Velas Artesanales</span>
+              </>
+            )}
           </h1>
-          <p className="hidden sm:block text-sm sm:text-base text-stone-600 font-light leading-relaxed max-w-2xl">
-            Explora nuestra colección de velas aromáticas en envase, velas esculpidas, jabones botánicos, pebeteros y wax melts elaborados a mano en Bogotá con cera de soya 100% natural, flores artesanales y aromas exclusivos para transformar e iluminar cada uno de tus espacios.
+          <p className="text-xs sm:text-sm lg:text-base text-stone-600 font-light leading-relaxed max-w-3xl">
+            {lockedCategory
+              ? lockedCategory.intro
+              : 'Explora nuestra colección de velas aromáticas en envase, velas esculpidas, jabones artesanales, pebeteros y wax melts elaborados a mano en Bogotá con cera de soya 100% natural, flores artesanales y 28 aromas exclusivos.'}
           </p>
         </div>
 
@@ -1230,7 +1296,7 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
                     onClick={() => handleToggleAroma(a)}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 transition"
                   >
-                    <span>Aroma: {a}</span>
+                    <span>Aroma: {formatAromaLabel(a)}</span>
                     <X className="w-3 h-3 text-stone-400 hover:text-red-600" />
                   </button>
                 ))}
@@ -1318,6 +1384,30 @@ export default function CatalogShell({ products, initialSearchParams }: CatalogS
                   <div ref={loadMoreRef} className="h-10 w-full" aria-hidden="true" />
                 )}
               </>
+            )}
+
+            {lockedCategory && lockedCategory.faqs.length > 0 && (
+              <section className="mt-10 pt-8 border-t border-stone-200/70">
+                <h2 className="font-serif text-xl sm:text-2xl text-[#4A3210] mb-4">
+                  Preguntas Frecuentes sobre {lockedCategory.label}
+                </h2>
+                <div className="space-y-3">
+                  {lockedCategory.faqs.map((faq) => (
+                    <details
+                      key={faq.pregunta}
+                      className="group bg-white rounded-xl border border-stone-200/80 p-4 open:border-[#B88A32]/50 transition-colors"
+                    >
+                      <summary className="font-serif text-sm sm:text-base text-[#4A3210] cursor-pointer list-none flex items-center justify-between gap-3">
+                        <span>{faq.pregunta}</span>
+                        <ChevronDown className="w-4 h-4 text-[#855E16] shrink-0 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <p className="text-xs sm:text-sm text-stone-600 font-light leading-relaxed mt-2.5 pt-2.5 border-t border-stone-100">
+                        {faq.respuesta}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </section>
             )}
           </main>
         </div>

@@ -6,14 +6,14 @@ import { Sparkles, Leaf, Heart, Flame, GraduationCap } from 'lucide-react';
 import Image from 'next/image';
 
 export const metadata: Metadata = {
-  title: 'Sobre Sandra Gil | Taller Artesanal de Velas Botánicas en Bogotá',
+  title: 'Taller Artesanal de Velas en Bogotá',
   description:
-    'Conoce la historia de Sandra Gil Velas Artesanales: taller artesanal en Bogotá dedicado a crear velas de cera de soya con flores artesanales y aromas exclusivos.',
+    'Conoce el taller de Sandra Gil en Bogotá: velas artesanales 100% cera de soya, flores artesanales y 28 aromas exclusivos con Envío Gratis local.',
   alternates: {
     canonical: 'https://sandragilvelas.com/nosotros',
   },
   openGraph: {
-    title: 'Sobre Nosotros | Sandra Gil Velas Artesanales Bogotá',
+    title: 'Taller Artesanal de Velas en Bogotá | Sandra Gil Velas',
     description:
       'Taller artesanal en Bogotá dedicado a la creación consciente de velas de cera de soya natural, flores artesanales y aromas de bienestar.',
     url: 'https://sandragilvelas.com/nosotros',
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sobre Nosotros | Sandra Gil Velas Artesanales',
+    title: 'Taller Artesanal de Velas en Bogotá | Sandra Gil Velas',
     description:
       'Conoce el taller artesanal de Sandra Gil en Bogotá: cera de soya 100% natural y flores artesanales.',
   },

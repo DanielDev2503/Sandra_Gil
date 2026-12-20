@@ -14,11 +14,13 @@ import {
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Envío Express en Bogotá (Mismo Día / Entrega Rápida) | Sandra Gil Velas',
-  description: 'Solicita envío express el mismo día para tus velas artesanales en Bogotá D.C. Entrega rápida a través de plataformas digitales de mensajería.',
+  title: 'Envío Express el Mismo Día en Bogotá',
+  description:
+    'Solicita envío express el mismo día para tus velas artesanales de cera de soya en Bogotá D.C. Entrega rápida por mensajería de aplicación verificada.',
   openGraph: {
-    title: 'Envío Express en Bogotá | Sandra Gil Velas Artesanales',
-    description: 'Servicio de entrega rápida el mismo día para Bogotá D.C. Cobertura local por mensajería digital.',
+    title: 'Envío Express en Bogotá | Sandra Gil Velas',
+    description:
+      'Servicio de entrega rápida el mismo día para Bogotá D.C. Cobertura local por mensajería digital.',
     url: 'https://sandragilvelas.com/envio-express',
   },
   alternates: {

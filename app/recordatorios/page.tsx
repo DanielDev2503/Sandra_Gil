@@ -15,18 +15,16 @@ export const revalidate = 0;
 const WA_NUMBER = '573175752029';
 
 export const metadata: Metadata = {
-  title:
-    'Recordatorios para Eventos en Bogotá: Bautizos, Bodas, Grados y Más | Sandra Gil',
+  title: 'Recordatorios en Velas para Eventos',
   description:
-    'Recordatorios artesanales en cera de soya para bautizos, baby showers, bodas, grados, cumpleaños, eventos corporativos y homenajes. Elige un diseño base y personalízalo. Envíos en Bogotá y Colombia.',
+    'Recordatorios artesanales en cera de soya para bautizos, bodas, baby showers y corporativos en Bogotá. Desde $8.000 COP c/u con Envío Gratis local.',
   alternates: {
     canonical: `${SITE_URL}/recordatorios`,
   },
   openGraph: {
-    title:
-      'Recordatorios para Eventos en Bogotá: Bautizos, Bodas, Grados y Más | Sandra Gil',
+    title: 'Recordatorios en Velas para Eventos | Sandra Gil Velas',
     description:
-      'Recordatorios artesanales en cera de soya para bautizos, baby showers, bodas, grados, cumpleaños, eventos corporativos y homenajes. Elige un diseño base y personalízalo.',
+      'Recordatorios artesanales en cera de soya para bautizos, baby showers, bodas, grados, cumpleaños y eventos corporativos.',
     url: `${SITE_URL}/recordatorios`,
     siteName: 'Sandra Gil Velas Artesanales',
     locale: 'es_CO',
@@ -42,10 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title:
-      'Recordatorios para Eventos en Bogotá | Sandra Gil Velas Artesanales',
+    title: 'Recordatorios en Velas para Eventos | Sandra Gil Velas',
     description:
-      'Recordatorios en cera de soya para bautizos, bodas, baby showers, grados, cumpleaños, corporativos y homenajes.',
+      'Recordatorios en cera de soya desde $8.000 COP c/u para bautizos, bodas, baby showers, grados y corporativos.',
   },
 };
 
@@ -149,11 +146,14 @@ export default async function RecordatoriosPage({
           position: index + 1,
           item: buildProductJsonLd(
             {
+              id: p.id,
               nombre: p.nombre,
               slug: p.slug,
               descripcion: p.descripcion,
               precio: p.precio,
               imagen: p.imagen,
+              tipo: p.tipo,
+              esBajoPedido: p.esBajoPedido,
             },
             `Recordatorio artesanal ${p.nombre} en 100% cera de soya natural - Sandra Gil Bogotá.`
           ),
@@ -181,8 +181,15 @@ export default async function RecordatoriosPage({
                 </h1>
 
                 <p className="text-xs sm:text-sm text-[#5C4018] font-light leading-relaxed max-w-2xl">
-                  Adaptamos nuestros diseños base de catálogo en color, aroma, etiqueta y cantidad para tus celebraciones. No fabricamos moldes nuevos ni piezas desde cero.
+                  <strong>Desde $8.000 COP c/u según diseño, empaque y cantidad.</strong> Elige uno de nuestros diseños base artesanales en 100% cera de soya y personaliza color, aroma y etiqueta para tu celebración.
                 </p>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1.5">
+                  <Link href="/recordatorios/bautizos" prefetch={false} className="text-[11px] px-3 py-1 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Bautizos</Link>
+                  <Link href="/recordatorios/bodas" prefetch={false} className="text-[11px] px-3 py-1 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Bodas</Link>
+                  <Link href="/recordatorios/baby-shower-y-primera-comunion" prefetch={false} className="text-[11px] px-3 py-1 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Baby Shower y Comunión</Link>
+                  <Link href="/regalos-corporativos" prefetch={false} className="text-[11px] px-3 py-1 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Regalos Corporativos</Link>
+                </div>
               </div>
 
               <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-4 pt-1 lg:pt-0">

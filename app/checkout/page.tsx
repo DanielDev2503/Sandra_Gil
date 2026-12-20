@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useCart } from '@/context/CartContext';
+import { trackBeginCheckout } from '@/lib/analytics';
 import { ArrowLeft, CreditCard, ShoppingBag, Truck, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -35,12 +36,27 @@ export default function CheckoutPage() {
     () => false
   );
 
+  const hasTrackedCheckout = useRef(false);
+
   // Redirect if cart is empty
   useEffect(() => {
     if (isClient && cart.length === 0) {
       router.push('/');
+    } else if (isClient && cart.length > 0 && !hasTrackedCheckout.current) {
+      hasTrackedCheckout.current = true;
+      trackBeginCheckout({
+        value: cartTotal,
+        itemCount: cartCount,
+        items: cart.map((item) => ({
+          id: item.id,
+          name: item.nombre,
+          price: item.precio,
+          quantity: item.cantidad,
+          aroma: item.aroma || undefined,
+        })),
+      });
     }
-  }, [cart.length, isClient, router]);
+  }, [cart, cartTotal, cartCount, isClient, router]);
 
   if (!isClient || cart.length === 0) {
     return (

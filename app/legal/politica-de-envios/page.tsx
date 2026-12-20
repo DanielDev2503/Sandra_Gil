@@ -3,8 +3,9 @@ import { Truck, Zap, Clock, ShieldCheck, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Política de Envíos y Tiempos de Entrega | Sandra Gil Velas',
-  description: 'Conoce los tiempos de elaboración artesanal (1-2 días), transporte nacional con Servientrega y opción de Envío Express el mismo día en Bogotá.',
+  title: 'Política de Envíos y Entregas',
+  description:
+    'Conoce tiempos de alistamiento artesanal (1–2 días), envío gratis en Bogotá y Sabana, tarifas nacionales Servientrega y Envío Express el mismo día.',
   alternates: {
     canonical: 'https://sandragilvelas.com/legal/politica-de-envios',
   },
@@ -107,7 +108,7 @@ export default function PoliticaDeEnviosPage() {
             2. Empaque Seguro y Garantía de Rotura
           </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
-            Cada una de nuestras velas en envase de vidrio es protegida individualmente con embalaje amortiguado multicapa. Garantizamos que tu producto llegará en perfectas condiciones. En caso improbable de daños durante el transporte por Servientrega, te repondremos la pieza sin costo adicional reportándolo en las primeras 24 horas.
+            Cada una de nuestras velas en envase de vidrio es protegida individualmente con embalaje amortiguado multicapa. Garantizamos que tu producto llegará en perfectas condiciones. En caso improbable de daños durante el transporte por Servientrega, te repondremos la pieza sin costo adicional reportándolo en las primeras 48 horas.
           </p>
         </section>
 

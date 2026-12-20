@@ -12,18 +12,22 @@ interface Announcement {
 
 const ANNOUNCEMENTS: Announcement[] = [
   {
-    id: 'envio-express',
-    text: 'Envío Express en Bogotá el mismo día',
-    linkText: 'Ver detalles →',
+    id: 'envio-gratis-express',
+    text: 'Envío GRATIS en Bogotá y Sabana · Opción Express el mismo día · Paga con Nequi, PSE o Tarjeta',
+    linkText: 'Envío Express →',
     linkHref: '/envio-express',
   },
   {
-    id: 'pagos-seguros',
-    text: 'Paga seguro con Wompi, Nequi, PSE y Tarjetas de Crédito',
+    id: 'marca-artesanal',
+    text: '100% Cera de Soya Natural · 28 Aromas · Vertido a Mano en Bogotá',
+    linkText: 'Ver catálogo →',
+    linkHref: '/catalogo',
   },
   {
-    id: 'marca-artesanal',
-    text: '100% Cera de Soya Natural & Vertido a Mano en Bogotá',
+    id: 'personalizadas-eventos',
+    text: 'Recordatorios para Bodas, Bautizos y Corporativos desde $8.000 COP c/u',
+    linkText: 'Cotizar →',
+    linkHref: '/personalizadas',
   },
 ];
 

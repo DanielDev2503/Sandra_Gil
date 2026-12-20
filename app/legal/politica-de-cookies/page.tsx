@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Política de Cookies | Sandra Gil Velas Artesanales',
-  description: 'Política de cookies del sitio web de Sandra Gil Velas Artesanales. Información sobre las cookies utilizadas.',
+  title: 'Política de Cookies',
+  description: 'Política de cookies de Sandra Gil Velas Artesanales. Conoce qué cookies usamos para mejorar tu compra segura y cómo gestionarlas en tu navegador.',
   alternates: {
     canonical: 'https://sandragilvelas.com/legal/politica-de-cookies',
   },

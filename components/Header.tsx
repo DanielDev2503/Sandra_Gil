@@ -255,7 +255,7 @@ export default function Header() {
                             <div className="bg-[#FAF8F5]/98 backdrop-blur-md border border-stone-200/80 rounded-2xl shadow-xl shadow-stone-900/10 p-2 space-y-1">
                               {/* Velas Esculpidas */}
                               <Link
-                                href="/catalogo?tipo=VELA_ESCULPIDA"
+                                href="/catalogo/velas-esculpidas"
                                 prefetch={false}
                                 role="menuitem"
                                 onClick={() => {
@@ -268,13 +268,13 @@ export default function Header() {
                                   Velas Esculpidas
                                 </p>
                                 <p className="text-[11px] text-stone-500 font-normal tracking-normal lowercase first-letter:uppercase">
-                                  Figuras botánicas y artesanales
+                                  Figuras y flores artesanales
                                 </p>
                               </Link>
 
                               {/* Velas en Envase */}
                               <Link
-                                href="/catalogo?tipo=VELA_ENVASE"
+                                href="/catalogo/velas-en-envase"
                                 prefetch={false}
                                 role="menuitem"
                                 onClick={() => {
@@ -313,9 +313,9 @@ export default function Header() {
                           </div>
                         </div>
 
-                        {/* Opción 3: Jabones Artesanales (Sin emojis ni texto secundario "botánicos") */}
+                        {/* Opción 3: Jabones Artesanales */}
                         <Link
-                          href="/catalogo?tipo=JABON"
+                          href="/catalogo/jabones-artesanales"
                           prefetch={false}
                           role="menuitem"
                           onClick={() => {
@@ -329,7 +329,7 @@ export default function Header() {
 
                         {/* Opción 4: Pebeteros */}
                         <Link
-                          href="/catalogo?tipo=pebetero"
+                          href="/catalogo/pebeteros"
                           prefetch={false}
                           role="menuitem"
                           onClick={() => {
@@ -341,9 +341,9 @@ export default function Header() {
                           Pebeteros
                         </Link>
 
-                        {/* Opción 5: Waxmell */}
+                        {/* Opción 5: Wax Melts */}
                         <Link
-                          href="/catalogo?tipo=waxmell"
+                          href="/catalogo/wax-melts"
                           prefetch={false}
                           role="menuitem"
                           onClick={() => {
@@ -352,7 +352,7 @@ export default function Header() {
                           }}
                           className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider text-stone-700 hover:bg-amber-50 hover:text-amber-800 transition-colors"
                         >
-                          Waxmell
+                          Wax Melts
                         </Link>
                       </div>
                     </div>
@@ -500,7 +500,7 @@ export default function Header() {
                             Velas
                           </div>
                           <Link
-                            href="/catalogo?tipo=VELA_ESCULPIDA"
+                            href="/catalogo/velas-esculpidas"
                             prefetch={false}
                             onClick={closeMobileMenu}
                             className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
@@ -508,7 +508,7 @@ export default function Header() {
                             Velas Esculpidas
                           </Link>
                           <Link
-                            href="/catalogo?tipo=VELA_ENVASE"
+                            href="/catalogo/velas-en-envase"
                             prefetch={false}
                             onClick={closeMobileMenu}
                             className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
@@ -528,7 +528,7 @@ export default function Header() {
                             Cuidado Personal
                           </div>
                           <Link
-                            href="/catalogo?tipo=JABON"
+                            href="/catalogo/jabones-artesanales"
                             prefetch={false}
                             onClick={closeMobileMenu}
                             className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
@@ -540,7 +540,7 @@ export default function Header() {
                             Aromaterapia
                           </div>
                           <Link
-                            href="/catalogo?tipo=pebetero"
+                            href="/catalogo/pebeteros"
                             prefetch={false}
                             onClick={closeMobileMenu}
                             className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
@@ -548,12 +548,12 @@ export default function Header() {
                             Pebeteros
                           </Link>
                           <Link
-                            href="/catalogo?tipo=waxmell"
+                            href="/catalogo/wax-melts"
                             prefetch={false}
                             onClick={closeMobileMenu}
                             className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                           >
-                            Waxmell
+                            Wax Melts
                           </Link>
                         </div>
                       )}

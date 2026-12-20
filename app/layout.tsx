@@ -5,6 +5,7 @@ import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { Analytics } from "@vercel/analytics/next";
+import AnalyticsScripts from "@/components/AnalyticsScripts";
 import Script from "next/script";
 
 const playfair = Playfair_Display({
@@ -130,6 +131,21 @@ const jsonLdGraph = {
         addressRegion: 'Cundinamarca',
         addressCountry: 'CO',
       },
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: [
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday',
+          ],
+          opens: '08:00',
+          closes: '18:00',
+        },
+      ],
       areaServed: [
         { '@type': 'City', name: 'Bogotá D.C.' },
         { '@type': 'City', name: 'Chía' },
@@ -178,6 +194,7 @@ export default function RootLayout({
           <CartDrawer />
         </CartProvider>
         <Analytics />
+        <AnalyticsScripts />
         {/* Google Customer Reviews - Insignia de Tienda (diferida tras interacción para optimizar LCP/TBT) */}
         <Script
           id="merchantWidgetDeferred"

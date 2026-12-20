@@ -17,9 +17,22 @@ interface FooterLink {
 
 const TIENDA_LINKS: FooterLink[] = [
   { href: '/', label: 'Inicio', exact: true },
-  { href: '/catalogo', label: 'Catálogo' },
-  { href: '/recordatorios', label: 'Recordatorios' },
+  { href: '/catalogo', label: 'Catálogo Completo', exact: true },
+  { href: '/catalogo/velas-en-envase', label: 'Velas en Envase' },
+  { href: '/catalogo/velas-esculpidas', label: 'Velas Esculpidas' },
+  { href: '/catalogo/wax-melts', label: 'Wax Melts' },
+  { href: '/catalogo/pebeteros', label: 'Pebeteros' },
+  { href: '/catalogo/jabones-artesanales', label: 'Jabones Artesanales' },
+];
+
+const OCASIONES_LINKS: FooterLink[] = [
   { href: '/personalizadas', label: 'Velas Personalizadas' },
+  { href: '/recordatorios', label: 'Recordatorios para Eventos', exact: true },
+  { href: '/recordatorios/bautizos', label: 'Recordatorios para Bautizos' },
+  { href: '/recordatorios/bodas', label: 'Recordatorios para Bodas' },
+  { href: '/recordatorios/baby-shower-y-primera-comunion', label: 'Baby Shower y Comunión' },
+  { href: '/regalos-corporativos', label: 'Regalos Corporativos' },
+  { href: '/regalos-a-domicilio-bogota', label: 'Regalos a Domicilio Bogotá' },
   { href: '/envio-express', label: 'Envío Express en Bogotá' },
   { href: '/nosotros', label: 'Sobre Nosotros' },
   { href: '/preguntas-frecuentes', label: 'Preguntas Frecuentes' },
@@ -47,7 +60,7 @@ export default function Footer() {
   return (
     <footer className="bg-[#2C2A29] text-[#FAF8F5] border-t border-stone-800 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-stone-800">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-8 border-b border-stone-800">
 
           {/* Column 1: Brand */}
           <div className="space-y-4 md:col-span-1">
@@ -65,7 +78,7 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-2 text-xs text-stone-400">
               <MapPin className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>Bogotá, Colombia · Envíos locales</span>
+              <span>Bogotá, Colombia · Envío Gratis Local</span>
             </div>
           </div>
 
@@ -74,6 +87,31 @@ export default function Footer() {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-300">Tienda</h2>
             <ul className="space-y-2.5 text-xs">
               {TIENDA_LINKS.map((link) => {
+                const active = isLinkActive(link);
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      prefetch={false}
+                      className={`transition-colors duration-200 ${
+                        active
+                          ? 'text-amber-400 font-medium'
+                          : 'text-stone-400 hover:text-amber-400'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Column 2b: Ocasiones & Regalos */}
+          <div className="space-y-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-300">Ocasiones &amp; Regalos</h2>
+            <ul className="space-y-2 text-xs">
+              {OCASIONES_LINKS.map((link) => {
                 const active = isLinkActive(link);
                 return (
                   <li key={link.href}>

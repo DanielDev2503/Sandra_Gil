@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { trackAddToCart } from '@/lib/analytics';
 
 export interface CartItem {
   id: string;
@@ -192,6 +193,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ];
     });
 
+    trackAddToCart({
+      id: product.id,
+      name: product.nombre,
+      price: effectivePrice,
+      quantity: cantidad,
+      aroma: finalAroma,
+    });
     showToast(toastFeedback);
     openCart();
   };

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import GoogleCustomerReviewsOptIn from '@/components/GoogleCustomerReviewsOptIn';
+import PurchaseTracker from '@/components/PurchaseTracker';
 
 interface ConfirmationPageProps {
   searchParams: Promise<{ orderId?: string }>;
@@ -270,6 +271,20 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
             email={pedido.cliente_email}
             deliveryCountry="CO"
             estimatedDeliveryDate={estimatedDeliveryDate}
+          />
+        )}
+        {isPaid && orderId !== 'test' && (
+          <PurchaseTracker
+            orderId={pedido.id}
+            value={pedido.total_pagado}
+            shipping={pedido.costo_envio}
+            items={pedido.items.map((item) => ({
+              id: item.id,
+              name: item.producto.nombre,
+              price: item.precio_unitario,
+              quantity: item.cantidad,
+              aroma: item.producto.aroma || undefined,
+            }))}
           />
         )}
       </main>

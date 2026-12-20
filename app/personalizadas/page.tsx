@@ -8,22 +8,28 @@ import {
   Layers,
   SlidersHorizontal,
   ArrowRight,
+  ChevronDown,
 } from 'lucide-react';
 import { PersonalizadasProductGrid } from '@/components/PersonalizadasProductCard';
-import { buildProductJsonLd, SITE_URL } from '@/lib/seo-schema';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildProductJsonLd,
+  SITE_URL,
+} from '@/lib/seo-schema';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Velas Personalizadas sobre Diseño Base en Bogotá | Sandra Gil',
+  title: 'Velas Personalizadas sobre Diseño Base',
   description:
-    'Elige entre nuestros diseños base de velas artesanales en cera de soya y personaliza color, aroma, etiqueta y cantidad. Cotiza por WhatsApp con envíos en Bogotá y toda Colombia.',
+    'Elige diseños base en 100% cera de soya y adapta color, aroma y etiqueta. Desde $8.000 COP c/u en Bogotá con paquetes x6, x12, x24 y 50+ unidades.',
   alternates: {
     canonical: `${SITE_URL}/personalizadas`,
   },
   openGraph: {
-    title: 'Velas Personalizadas sobre Diseño Base en Bogotá | Sandra Gil',
+    title: 'Velas Personalizadas sobre Diseño Base | Sandra Gil Velas',
     description:
-      'Elige entre nuestros diseños base de velas artesanales en cera de soya y personaliza color, aroma, etiqueta y cantidad. Cotiza por WhatsApp con envíos en Bogotá y toda Colombia.',
+      'Elige entre nuestros diseños base artesanales y adapta color, aroma, etiqueta y empaque. Desde $8.000 COP c/u según diseño y cantidad.',
     url: `${SITE_URL}/personalizadas`,
     siteName: 'Sandra Gil Velas Artesanales',
     locale: 'es_CO',
@@ -41,9 +47,50 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Velas Personalizadas sobre Diseño Base | Sandra Gil Velas',
     description:
-      'Selecciona cualquiera de nuestras piezas base disponibles bajo pedido y adapta color, aroma, etiqueta y cantidad.',
+      'Adapta color, aroma, etiqueta y cantidad sobre nuestros diseños base en cera de soya. Envíos en Bogotá y toda Colombia.',
   },
 };
+
+const PERSONALIZADAS_FAQS = [
+  {
+    pregunta: '¿Elaboran moldes nuevos o diseños desde cero?',
+    respuesta:
+      'No fabricamos moldes nuevos ni piezas desde cero; trabajamos sobre nuestra colección curada de diseños base artesanales para garantizar calidad constante, acabados limpios y entregas puntuales. Sobre cualquier diseño base puedes personalizar color, aroma, etiqueta y cantidad.',
+  },
+  {
+    pregunta: '¿Desde qué precio y cantidad se pueden cotizar?',
+    respuesta:
+      'Contamos con opciones desde $8.000 COP c/u según diseño, empaque y cantidad. Manejamos paquetes orientativos x6, x12, x24 y 50+ unidades, ajustando el presupuesto exacto por WhatsApp.',
+  },
+  {
+    pregunta: '¿Con cuánta anticipación debo hacer mi pedido personalizado?',
+    respuesta:
+      'Sugerimos coordinar con 2 a 3 semanas de anticipación para lotes de eventos y bodas. Si necesitas menos unidades en Bogotá, consúltanos disponibilidad rápida por WhatsApp.',
+  },
+];
+
+const VOLUME_PACKS = [
+  {
+    qty: 'x6 unidades',
+    label: 'Reuniones íntimas',
+    desc: 'Ideal para detalles familiares o cenas especiales.',
+  },
+  {
+    qty: 'x12 unidades',
+    label: 'Celebraciones pequeñas',
+    desc: 'Baby showers, cumpleaños y despedidas.',
+  },
+  {
+    qty: 'x24 unidades',
+    label: 'Eventos medianos',
+    desc: 'Bautizos, primeras comuniones y grados.',
+  },
+  {
+    qty: '50+ unidades',
+    label: 'Bodas y empresas',
+    desc: 'Producción programada con etiqueta o logotipo.',
+  },
+];
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -99,16 +146,23 @@ export default async function PersonalizadasPage() {
           position: index + 1,
           item: buildProductJsonLd(
             {
+              id: p.id,
               nombre: p.nombre,
               slug: p.slug,
               descripcion: p.descripcion,
               precio: p.precio,
               imagen: p.url_imagen,
+              esBajoPedido: true,
             },
             `Diseño base bajo pedido ${p.nombre} elaborado en 100% cera de soya natural - Sandra Gil Bogotá.`
           ),
         })),
       },
+      buildBreadcrumbJsonLd([
+        { name: 'Inicio', url: SITE_URL },
+        { name: 'Velas Personalizadas', url: `${SITE_URL}/personalizadas` },
+      ]),
+      buildFaqJsonLd(PERSONALIZADAS_FAQS, `${SITE_URL}/personalizadas#faqs`),
     ],
   };
 
@@ -129,11 +183,11 @@ export default async function PersonalizadasPage() {
                 </span>
 
                 <h1 className="text-xl sm:text-3xl lg:text-[2.15rem] font-serif text-[#4A3210] leading-tight">
-                  Velas Personalizadas Artesanales: Elige un Diseño Base y Adáptalo a tu Medida
+                  Elige entre nuestros diseños base artesanales y adáptalos en color, aroma, etiqueta y empaque
                 </h1>
 
                 <p className="text-xs sm:text-sm lg:text-base text-[#5C4018] font-light leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                  No elaboramos diseños desde cero ni fabricamos moldes nuevos. Selecciona cualquiera de nuestras piezas base disponibles bajo pedido y solicita modificaciones en color, aroma, etiqueta y cantidad para recibir tu cotización en Bogotá y toda Colombia.
+                  <strong>Desde $8.000 COP c/u según diseño, empaque y cantidad.</strong> Selecciona tu modelo favorito de 100% cera de soya, define tus fragancias entre 28 aromas y cotiza por WhatsApp con envío gratis en Bogotá y la Sabana.
                 </p>
               </div>
 
@@ -215,8 +269,8 @@ export default async function PersonalizadasPage() {
           </div>
         </section>
 
-        {/* ── BANNER ENLACE A RECORDATORIOS ── */}
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5">
+        {/* ── BANNER ENLACE A RECORDATORIOS Y LANDINGS POR OCASIÓN ── */}
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 space-y-3">
           <Link
             href="/recordatorios"
             prefetch={false}
@@ -230,6 +284,13 @@ export default async function PersonalizadasPage() {
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
           </Link>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/recordatorios/bautizos" prefetch={false} className="text-xs px-3 py-1.5 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Bautizos</Link>
+            <Link href="/recordatorios/bodas" prefetch={false} className="text-xs px-3 py-1.5 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Bodas</Link>
+            <Link href="/recordatorios/baby-shower-y-primera-comunion" prefetch={false} className="text-xs px-3 py-1.5 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Baby Shower y Comunión</Link>
+            <Link href="/regalos-corporativos" prefetch={false} className="text-xs px-3 py-1.5 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Regalos Corporativos</Link>
+          </div>
         </div>
 
         {/* ── CONTENEDOR PRINCIPAL DE PRODUCTOS ── */}
@@ -276,6 +337,54 @@ export default async function PersonalizadasPage() {
               <PersonalizadasProductGrid products={products} />
             </>
           )}
+
+          {/* Guía orientativa por volumen */}
+          <section className="mt-10 bg-white rounded-2xl border border-[#B88A32]/30 p-5 sm:p-7 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <h2 className="text-lg sm:text-2xl font-serif text-[#4A3210]">
+                Guía Orientativa por Volumen
+              </h2>
+              <span className="text-xs font-semibold text-[#855E16]">
+                Desde $8.000 COP c/u según diseño, empaque y cantidad
+              </span>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {VOLUME_PACKS.map((pack) => (
+                <div
+                  key={pack.qty}
+                  className="rounded-xl bg-[#FAF8F5] border border-stone-200/80 p-4 space-y-1"
+                >
+                  <p className="font-serif text-base sm:text-lg text-[#4A3210]">{pack.qty}</p>
+                  <p className="text-[11px] font-semibold text-[#855E16]">{pack.label}</p>
+                  <p className="text-[11px] text-stone-600 font-light leading-relaxed">{pack.desc}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] text-stone-500 font-light">
+              La cotización exacta se ajusta por WhatsApp según el modelo base seleccionado, personalización de etiqueta, color y aroma.
+            </p>
+          </section>
+
+          {/* FAQ breve de personalización */}
+          <section className="mt-8 space-y-3 max-w-4xl mx-auto">
+            <h2 className="text-lg sm:text-2xl font-serif text-[#4A3210] text-center">
+              Preguntas Frecuentes sobre Personalización
+            </h2>
+            {PERSONALIZADAS_FAQS.map((faq) => (
+              <details
+                key={faq.pregunta}
+                className="group bg-white rounded-xl border border-stone-200/80 p-4 open:border-[#B88A32]/50"
+              >
+                <summary className="font-serif text-sm sm:text-base text-[#4A3210] cursor-pointer list-none flex items-center justify-between gap-3">
+                  <span>{faq.pregunta}</span>
+                  <ChevronDown className="w-4 h-4 text-[#855E16] shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="text-xs sm:text-sm text-stone-600 font-light leading-relaxed mt-2 pt-2 border-t border-stone-100">
+                  {faq.respuesta}
+                </p>
+              </details>
+            ))}
+          </section>
 
           {/* CTA Final alineado con el modelo de diseño base */}
           <div className="mt-12 sm:mt-16 bg-gradient-to-r from-[#4A3210] to-[#855E16] rounded-2xl p-6 sm:p-8 text-center text-white space-y-4 shadow-lg">

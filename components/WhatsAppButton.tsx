@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { usePathname } from 'next/navigation';
+import { trackWhatsAppClick } from '@/lib/analytics';
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
@@ -16,6 +17,7 @@ export default function WhatsAppButton() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => trackWhatsAppClick('floating_button')}
         className="flex items-center justify-center w-14 h-14 bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1da850] text-white rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 ease-out"
         style={{ boxShadow: '0 6px 20px rgba(37, 211, 102, 0.4)' }}
         aria-label="Contactar por WhatsApp"

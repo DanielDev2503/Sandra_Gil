@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Términos y Condiciones | Sandra Gil Velas Artesanales',
-  description: 'Términos y condiciones de compra de Sandra Gil Velas Artesanales. Cumplimiento Ley 1480 (Estatuto del Consumidor Colombia).',
+  title: 'Términos y Condiciones',
+  description: 'Términos y condiciones de compra en Sandra Gil Velas Artesanales. Pagos seguros con Wompi y cumplimiento del Estatuto del Consumidor en Colombia.',
   alternates: {
     canonical: 'https://sandragilvelas.com/legal/terminos-y-condiciones',
   },

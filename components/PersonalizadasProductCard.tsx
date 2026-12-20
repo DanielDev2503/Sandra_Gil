@@ -1,12 +1,22 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import SkeletonImage from '@/components/SkeletonImage';
 import { MessageCircle, Sparkles } from 'lucide-react';
-import { AROMAS } from '@/lib/aromas';
+import {
+  AROMAS,
+  formatAromaLabel,
+  groupAromasByFamily,
+} from '@/lib/aromas';
+import {
+  buildProductImageAlt,
+  formatProductTitle,
+} from '@/lib/catalog-config';
+import { trackWhatsAppClick } from '@/lib/analytics';
 
 const WA_NUMBER = '573175752029';
+const ESTIMATED_QTYS = ['x6 unidades', 'x12 unidades', 'x24 unidades', '50+ unidades'] as const;
 
 export interface PersonalizadaProductItem {
   id: string;
@@ -29,8 +39,14 @@ export default function PersonalizadasProductCard({
   aromasList?: readonly string[];
   eventoLabel?: string | null;
 }) {
+  const displayName = formatProductTitle(product.nombre);
+  const groupedAromas = useMemo(
+    () => groupAromasByFamily(aromasList),
+    [aromasList]
+  );
+
   const matchedInitialAroma = (() => {
-    if (!product.aroma) return '';
+    if (!product.aroma) return aromasList[0] ?? AROMAS[0];
     const trimmed = product.aroma.trim();
     const match = aromasList.find(
       (a) => a.toLowerCase() === trimmed.toLowerCase()
@@ -39,6 +55,7 @@ export default function PersonalizadasProductCard({
   })();
 
   const [selectedAroma, setSelectedAroma] = useState<string>(matchedInitialAroma);
+  const [estimatedQty, setEstimatedQty] = useState<string>(ESTIMATED_QTYS[1]);
   const [showOptions, setShowOptions] = useState(false);
 
   const displayImage =
@@ -47,13 +64,13 @@ export default function PersonalizadasProductCard({
       : product.url_imagen;
 
   const currentAroma = product.aroma;
-  const waAromaSuffix = selectedAroma ? ` con aroma: ${selectedAroma}` : '';
   const isRecordatorioMode = eventoLabel !== undefined;
+  const aromaDisplay = formatAromaLabel(selectedAroma) || 'a elección';
   const waMessage = isRecordatorioMode
-    ? `Hola Sandra, me interesa cotizar recordatorios del diseño: ${product.nombre}${
+    ? `Hola Sandra, me interesa cotizar recordatorios del diseño "${displayName}"${
         eventoLabel ? ` para ${eventoLabel}` : ''
-      } con aroma ${selectedAroma || 'a elección'}.`
-    : `Hola Sandra, me interesa cotizar la vela personalizada: ${product.nombre}${waAromaSuffix}`;
+      } · Aroma: ${aromaDisplay} · Cantidad estimada: ${estimatedQty}.`
+    : `Hola Sandra, quiero cotizar el diseño base "${displayName}" · Aroma: ${aromaDisplay} · Cantidad estimada: ${estimatedQty}`;
   const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMessage)}`;
 
   return (
@@ -64,11 +81,11 @@ export default function PersonalizadasProductCard({
           href={`/productos/${product.slug}`}
           prefetch={false}
           className="aspect-square w-full rounded-lg overflow-hidden relative mb-2 block bg-stone-100 group/img"
-          aria-label={`Ver detalles de ${product.nombre}`}
+          aria-label={`Ver detalles de ${displayName}`}
         >
           <SkeletonImage
             src={displayImage ?? ''}
-            alt={`Vela artesanal personalizada ${product.nombre} Sandra Gil Bogotá`}
+            alt={buildProductImageAlt(product, 'diseño base personalizable')}
             className="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-105"
             fill
             priority={priority}
@@ -84,46 +101,61 @@ export default function PersonalizadasProductCard({
           </div>
         </Link>
 
-        {/* Título en una línea para evitar desbordes */}
+        {/* Título limpio */}
         <Link href={`/productos/${product.slug}`} prefetch={false} className="block group/title">
-          <h3 className="font-serif text-xs sm:text-sm text-stone-900 truncate mb-1 group-hover/title:text-brand-brown transition-colors">
-            {product.nombre}
+          <h3 className="font-serif text-xs sm:text-sm text-stone-900 truncate mb-1.5 group-hover/title:text-brand-brown transition-colors">
+            {displayName}
           </h3>
         </Link>
 
-        {/* Selector de Aroma Inline Compacto */}
+        {/* Selector de Aroma agrupado por familias */}
         <select
-          aria-label={`Seleccionar aroma para ${product.nombre}`}
+          aria-label={`Seleccionar aroma para ${displayName}`}
           value={selectedAroma}
           onFocus={() => setShowOptions(true)}
           onMouseEnter={() => setShowOptions(true)}
           onTouchStart={() => setShowOptions(true)}
           onPointerDown={() => setShowOptions(true)}
           onChange={(e) => setSelectedAroma(e.target.value)}
-          className="w-full text-[10px] py-1 px-2 rounded-full border border-stone-200 bg-[#FAF8F5] mb-2 truncate text-stone-700 focus:outline-none focus:border-amber-400 cursor-pointer"
+          className="w-full text-[10px] py-1 px-2 rounded-full border border-stone-200 bg-[#FAF8F5] mb-1.5 truncate text-stone-700 focus:outline-none focus:border-amber-400 cursor-pointer"
         >
-          <option value="" disabled>
-            Aroma ({aromasList.length} disp.)...
-          </option>
           {showOptions ? (
             <>
               {currentAroma &&
                 !aromasList.some(
                   (a) => a.toLowerCase() === currentAroma.toLowerCase()
-                ) && <option value={currentAroma}>{currentAroma}</option>}
-              {aromasList.map((a) => (
-                <option key={a} value={a}>
-                  {a.charAt(0).toUpperCase() + a.slice(1)}
-                </option>
+                ) && (
+                  <option value={currentAroma}>
+                    {formatAromaLabel(currentAroma)}
+                  </option>
+                )}
+              {groupedAromas.map(({ family, items }) => (
+                <optgroup key={family.id} label={family.label}>
+                  {items.map((a) => (
+                    <option key={a} value={a}>
+                      {formatAromaLabel(a)}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </>
           ) : (
-            selectedAroma && (
-              <option value={selectedAroma}>
-                {selectedAroma.charAt(0).toUpperCase() + selectedAroma.slice(1)}
-              </option>
-            )
+            <option value={selectedAroma}>{aromaDisplay}</option>
           )}
+        </select>
+
+        {/* Selector compacto de cantidad estimada */}
+        <select
+          aria-label={`Cantidad estimada para ${displayName}`}
+          value={estimatedQty}
+          onChange={(e) => setEstimatedQty(e.target.value)}
+          className="w-full text-[10px] py-1 px-2 rounded-full border border-stone-200 bg-white mb-2 truncate text-stone-700 focus:outline-none focus:border-amber-400 cursor-pointer"
+        >
+          {ESTIMATED_QTYS.map((qty) => (
+            <option key={qty} value={qty}>
+              {qty}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -133,12 +165,18 @@ export default function PersonalizadasProductCard({
           href={waLink}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Cotizar ${product.nombre} por WhatsApp`}
+          onClick={() =>
+            trackWhatsAppClick(
+              isRecordatorioMode ? 'recordatorios_card' : 'personalizadas_card',
+              displayName
+            )
+          }
+          aria-label={`Cotizar ${displayName} por WhatsApp`}
           className="w-full rounded-full py-1.5 px-2 text-[10px] sm:text-xs font-medium text-amber-950 bg-amber-50/90 border border-amber-300 hover:bg-amber-100 flex items-center justify-center gap-1 transition-colors cursor-pointer active:scale-98 shadow-2xs"
         >
           <MessageCircle className="w-3.5 h-3.5 text-amber-800 shrink-0" />
           <span className="truncate">
-            {isRecordatorioMode ? 'Cotizar por WhatsApp' : 'Cotiza por WhatsApp'}
+            {isRecordatorioMode ? 'Cotizar por WhatsApp' : 'Cotizar'}
           </span>
         </a>
       </div>

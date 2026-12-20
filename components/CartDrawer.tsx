@@ -1,13 +1,51 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { X, Plus, Minus, Trash2, ShoppingBag, ShieldCheck, Truck, Lock } from 'lucide-react';
 import Link from 'next/link';
 import SkeletonImage from './SkeletonImage';
+import { buildProductImageAlt, formatProductTitle } from '@/lib/catalog-config';
+import { formatAromaLabel } from '@/lib/aromas';
+
+interface UpsellProduct {
+  id: string;
+  nombre: string;
+  slug: string;
+  precio: number | null;
+  url_imagen: string | null;
+  tipo: string | null;
+  aroma: string | null;
+  stock: number;
+}
 
 export default function CartDrawer() {
-  const { cart, updateQuantity, removeFromCart, cartTotal, cartCount, isCartOpen, closeCart } = useCart();
+  const { cart, addToCart, updateQuantity, removeFromCart, cartTotal, cartCount, isCartOpen, closeCart } = useCart();
+  const [upsellItems, setUpsellItems] = useState<UpsellProduct[]>([]);
+  const [upsellLoaded, setUpsellLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!isCartOpen || cart.length === 0 || upsellLoaded) return;
+    let cancelled = false;
+    fetch('/api/upsell')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: UpsellProduct[]) => {
+        if (!cancelled && Array.isArray(data)) {
+          setUpsellItems(data);
+          setUpsellLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setUpsellLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isCartOpen, cart.length, upsellLoaded]);
+
+  const suggestedUpsell = upsellItems
+    .filter((item) => !cart.some((c) => c.id === item.id) && (item.precio ?? 0) > 0)
+    .slice(0, 2);
 
   // Bloquear scroll de fondo y habilitar cierre con tecla Escape cuando el drawer esté activo
   useEffect(() => {
@@ -84,7 +122,7 @@ export default function CartDrawer() {
                   <div className="relative w-20 h-20 bg-stone-100 rounded-md border border-stone-200/50 shrink-0 overflow-hidden">
                     <SkeletonImage
                       src={item.url_imagen || '/logo-sandra.webp'}
-                      alt={`Vela artesanal ${item.nombre} Sandra Gil`}
+                      alt={buildProductImageAlt({ nombre: item.nombre })}
                       className="w-full h-full object-cover"
                       fill
                       sizes="80px"
@@ -92,15 +130,17 @@ export default function CartDrawer() {
                   </div>
                   <div className="flex-1 flex flex-col justify-between min-h-[5rem]">
                     <div>
-                      <h4 className="font-serif font-medium text-stone-900 text-sm leading-snug">{item.nombre}</h4>
+                      <h4 className="font-serif font-medium text-stone-900 text-sm leading-snug">{formatProductTitle(item.nombre)}</h4>
                       {item.variacionNombre && (
                         <p className="text-[10px] text-brand-gold font-semibold uppercase tracking-wider mt-0.5">
                           {item.variacionNombre}
                         </p>
                       )}
-                      <p className="text-[10px] text-stone-500 uppercase tracking-wider mt-0.5">
-                        Aroma: {item.aroma}
-                      </p>
+                      {item.aroma && item.aroma !== 'Aroma por defecto' && (
+                        <p className="text-[10px] text-stone-500 uppercase tracking-wider mt-0.5">
+                          Aroma: {formatAromaLabel(item.aroma)}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between mt-2 pt-1">
@@ -149,6 +189,62 @@ export default function CartDrawer() {
                 </div>
               ))
             )}
+
+            {cart.length > 0 && suggestedUpsell.length > 0 && (
+              <div className="pt-4 border-t border-stone-200/80 space-y-2.5">
+                <p className="text-[11px] uppercase tracking-wider font-bold text-[#855E16]">
+                  Completa tu ritual
+                </p>
+                <div className="space-y-2">
+                  {suggestedUpsell.map((u) => {
+                    const uName = formatProductTitle(u.nombre);
+                    return (
+                      <div
+                        key={u.id}
+                        className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-stone-200/80"
+                      >
+                        <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-stone-100 shrink-0">
+                          <SkeletonImage
+                            src={u.url_imagen || '/logo-sandra.webp'}
+                            alt={buildProductImageAlt(u)}
+                            fill
+                            sizes="48px"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-serif text-xs text-stone-900 truncate">{uName}</p>
+                          <p className="text-[11px] font-semibold text-[#855E16]">
+                            ${(u.precio ?? 0).toLocaleString('es-CO')} COP
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            addToCart(
+                              {
+                                id: u.id,
+                                nombre: uName,
+                                precio: u.precio,
+                                url_imagen: u.url_imagen,
+                                aroma: u.aroma,
+                                stock: u.stock,
+                                esBajoPedido: false,
+                              },
+                              1,
+                              u.aroma || undefined
+                            )
+                          }
+                          className="shrink-0 px-3 py-1.5 rounded-full bg-[#F4EFE6] hover:bg-[#855E16] hover:text-white border border-[#B88A32]/40 text-[#4A3210] text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
+                        >
+                          + Añadir
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Footer with totals & trust banners */}
@@ -162,9 +258,11 @@ export default function CartDrawer() {
               </div>
 
               {/* Shipping info */}
-              <div className="flex items-center gap-2 text-[11px] text-stone-500 font-sans bg-stone-50 p-2.5 rounded-sm border border-stone-200/60">
-                <Truck className="w-4 h-4 text-brand-gold shrink-0" />
-                <span>Envíos a Bogotá, Sabana y Nacional calculados en el checkout.</span>
+              <div className="flex items-center gap-2 text-[11px] text-[#4A3210] font-sans bg-[#F4EFE6] p-2.5 rounded-lg border border-[#B88A32]/30">
+                <Truck className="w-4 h-4 text-[#855E16] shrink-0" />
+                <span>
+                  <strong>Envío GRATIS ($0 COP)</strong> en Bogotá y Sabana · Nacional $9.000 COP.
+                </span>
               </div>
 
               {/* Trust Badges */}

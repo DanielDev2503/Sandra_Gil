@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Header from '@/components/Header';
 
 import Footer from '@/components/Footer';
@@ -23,6 +23,12 @@ import SkeletonImage from '@/components/SkeletonImage';
 import { isSoapProduct } from '@/app/catalogo/CatalogShell';
 import AromaDropdownSelector from '@/components/AromaDropdownSelector';
 import { DEFAULT_BOTANICAL_AROMAS } from '@/lib/aromas';
+import {
+  buildProductImageAlt,
+  formatProductTitle,
+  getCategoryByDbTipo,
+} from '@/lib/catalog-config';
+import { trackViewItem, trackWhatsAppClick } from '@/lib/analytics';
 
 const WA_NUMBER = '573175752029';
 
@@ -151,6 +157,17 @@ export default function ProductDetailShell({
   const tipoNorm = product.tipo?.toLowerCase();
   const isPebetero = tipoNorm === 'pebetero';
   const isWaxMelt = tipoNorm === 'waxmell';
+  const category = getCategoryByDbTipo(product.tipo);
+  const displayName = formatProductTitle(product.nombre);
+
+  useEffect(() => {
+    trackViewItem({
+      id: product.id,
+      name: displayName,
+      category: category.label,
+      price: product.precio ?? 0,
+    });
+  }, [product.id, displayName, category.label, product.precio]);
 
   const aromasList: string[] = useMemo(() => {
     if (availableAromas && availableAromas.length > 0) {
@@ -160,11 +177,12 @@ export default function ProductDetailShell({
   }, [availableAromas]);
 
   const defaultAroma = useMemo(() => {
+    if (isSoap) return '';
     if (product.aroma && aromasList.includes(product.aroma)) {
       return product.aroma;
     }
     return aromasList[0] || 'Lavanda & Manzanilla';
-  }, [product.aroma, aromasList]);
+  }, [isSoap, product.aroma, aromasList]);
 
   const [userSelectedAroma, setUserSelectedAroma] = useState<string | null>(null);
   const selectedAroma = userSelectedAroma ?? defaultAroma;
@@ -333,7 +351,9 @@ export default function ProductDetailShell({
           <span>/</span>
           <Link href="/catalogo" className="hover:text-brand-brown transition">Catálogo</Link>
           <span>/</span>
-          <span className="text-stone-600 truncate max-w-[180px] sm:max-w-[250px]">{product.nombre}</span>
+          <Link href={`/catalogo/${category.slug}`} className="hover:text-brand-brown transition">{category.label}</Link>
+          <span>/</span>
+          <span className="text-stone-600 truncate max-w-[180px] sm:max-w-[250px]">{displayName}</span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -345,7 +365,7 @@ export default function ProductDetailShell({
                 <div className="absolute inset-0 transition-opacity duration-500 ease-in-out" style={{ opacity: 1, zIndex: 10 }}>
                   <SkeletonImage
                     src={selectedVariation.imagen}
-                    alt={isSoap ? `Jabón artesanal botánico ${product.nombre} (${selectedVariation.nombre}) Sandra Gil - Taller Bogotá` : `Vela artesanal ${product.nombre} (${selectedVariation.nombre}) en cera de soya natural Sandra Gil - Taller Bogotá`}
+                    alt={buildProductImageAlt(product, selectedVariation.nombre)}
                     className="w-full h-full object-cover"
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
@@ -361,7 +381,7 @@ export default function ProductDetailShell({
                   >
                     <SkeletonImage
                       src={imgUrl}
-                      alt={isSoap ? `Jabón artesanal botánico ${product.nombre} – vista ${idx + 1} Sandra Gil - Taller Bogotá` : `Vela artesanal ${product.nombre} en cera de soya natural – vista ${idx + 1} Sandra Gil - Taller Bogotá`}
+                      alt={buildProductImageAlt(product, `vista ${idx + 1}`)}
                       className="w-full h-full object-cover"
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
@@ -375,7 +395,7 @@ export default function ProductDetailShell({
               <div className="absolute top-3 left-3 z-20 bg-white/95 backdrop-blur-xs px-3 py-1 rounded-full shadow-xs border border-stone-100 flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-brand-gold shrink-0" />
                 <span className="text-[10px] font-bold text-stone-700 uppercase tracking-widest font-sans">
-                  {isSoap ? 'Jabón Artesanal' : isPebetero ? 'Pebetero Artesanal' : isWaxMelt ? 'Waxmell Artesanal' : isBajoPedido ? 'Elaboración Bajo Pedido' : 'Hecho a Mano en Bogotá'}
+                  {isSoap ? 'Jabón Artesanal' : isPebetero ? 'Pebetero Artesanal' : isWaxMelt ? 'Wax Melt Artesanal' : isBajoPedido ? 'Elaboración Bajo Pedido' : 'Hecho a Mano en Bogotá'}
                 </span>
               </div>
             </div>
@@ -393,11 +413,11 @@ export default function ProductDetailShell({
                         ? 'ring-2 ring-brand-gold ring-offset-2 border-transparent shadow-md scale-[1.02]'
                         : 'border border-stone-200/50 hover:border-stone-300 hover:shadow-sm'
                     }`}
-                    aria-label={`Ver imagen ${idx + 1} de ${product.nombre}`}
+                    aria-label={`Ver imagen ${idx + 1} de ${displayName}`}
                   >
                     <SkeletonImage
                       src={imgUrl}
-                      alt={isSoap ? `Miniatura de jabón artesanal ${product.nombre} ${idx + 1} Sandra Gil` : `Miniatura de vela artesanal ${product.nombre} ${idx + 1} Sandra Gil - Taller Bogotá`}
+                      alt={buildProductImageAlt(product, `miniatura ${idx + 1}`)}
                       className={`w-full h-full object-cover transition-all duration-300 ${selectedImage === idx ? '' : 'hover:scale-105'}`}
                       fill
                       sizes="(max-width: 640px) 80px, 120px"
@@ -416,7 +436,7 @@ export default function ProductDetailShell({
                 {isSoap ? 'Cosmética Artesanal Natural' : isPebetero ? 'Pebeteros & Difusores' : isWaxMelt ? 'Aromaterapia sin Pabilo' : isBajoPedido ? 'Vela Personalizada · Bajo Pedido' : 'Colección Artesanal Exclusiva'}
               </span>
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif text-stone-900 tracking-tight mb-1">
-                {product.nombre}
+                {displayName}
               </h1>
 
               {/* 2. PRESENTACIÓN / SUBTÍTULO (si aplica) */}
@@ -531,6 +551,7 @@ export default function ProductDetailShell({
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppClick('product_detail_bajo_pedido', displayName)}
                   className="w-full rounded-full py-3.5 px-6 font-semibold text-xs sm:text-sm tracking-wider uppercase bg-amber-50/90 border border-amber-300/80 text-amber-950 hover:bg-amber-100 transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-98"
                 >
                   <MessageCircle className="w-4 h-4 text-amber-800 shrink-0" />
@@ -558,17 +579,19 @@ export default function ProductDetailShell({
               )}
             </div>
 
-            {/* 7. SELECTOR DE AROMA (Active for both VELAS and JABONES) */}
-            <div className="mb-6">
-              <AromaDropdownSelector
-                aromas={aromasList}
-                selectedAroma={selectedAroma}
-                onSelectAroma={setSelectedAroma}
-                productName={product.nombre}
-                isJabon={isJabon}
-                tipoProducto={product.tipo}
-              />
-            </div>
+            {/* 7. SELECTOR DE AROMA (Oculto en Jabones Artesanales) */}
+            {!isSoap && (
+              <div className="mb-6">
+                <AromaDropdownSelector
+                  aromas={aromasList}
+                  selectedAroma={selectedAroma}
+                  onSelectAroma={setSelectedAroma}
+                  productName={displayName}
+                  isJabon={isJabon}
+                  tipoProducto={product.tipo}
+                />
+              </div>
+            )}
 
             {/* 8. SELECTOR DE VARIACIÓN (Miniaturas visuales) */}
             {hasVariaciones && !isBajoPedido && (
@@ -847,14 +870,14 @@ export default function ProductDetailShell({
                     <Link href={`/productos/${p.slug}`} className="relative aspect-square block overflow-hidden bg-stone-100">
                       <SkeletonImage
                         src={displayImage ?? ''}
-                        alt={soap ? `Jabón artesanal botánico ${p.nombre} Sandra Gil - Taller Bogotá` : `Vela artesanal ${p.nombre} en cera de soya natural Sandra Gil - Taller Bogotá`}
+                        alt={buildProductImageAlt(p)}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       />
                       <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-0.5 rounded-full shadow-xs border border-stone-100">
                         <span className="text-[9px] font-bold text-stone-600 uppercase tracking-wider">
-                          {soap ? 'Jabón' : p.tipo?.toLowerCase() === 'pebetero' ? 'Pebetero' : p.tipo?.toLowerCase() === 'waxmell' ? 'Waxmell' : p.esBajoPedido ? 'Especial' : 'Vela'}
+                          {soap ? 'Jabón' : p.tipo?.toLowerCase() === 'pebetero' ? 'Pebetero' : p.tipo?.toLowerCase() === 'waxmell' ? 'Wax Melt' : p.esBajoPedido ? 'Especial' : 'Vela'}
                         </span>
                       </div>
                     </Link>
@@ -863,10 +886,10 @@ export default function ProductDetailShell({
                       <div>
                         <Link href={`/productos/${p.slug}`}>
                           <h3 className="font-serif font-medium text-stone-900 text-sm hover:text-brand-gold transition duration-200 line-clamp-1">
-                            {p.nombre}
+                            {formatProductTitle(p.nombre)}
                           </h3>
                         </Link>
-                        <p className="text-[10px] text-stone-400 mt-1">Medida: {p.dimensiones}</p>
+                        {p.dimensiones && <p className="text-[10px] text-stone-400 mt-1">Medida: {p.dimensiones}</p>}
                       </div>
 
                       <div className="mt-3 pt-2.5 border-t border-stone-100 flex justify-between items-center font-sans">
@@ -904,6 +927,7 @@ export default function ProductDetailShell({
             href={waLink}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick('product_detail_mobile_bar', displayName)}
             className="w-full h-11 rounded-full px-6 font-semibold text-xs tracking-wider uppercase bg-amber-50/90 border border-amber-300/80 text-amber-950 hover:bg-amber-100 transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-98"
           >
             <MessageCircle className="w-4 h-4 text-amber-800 shrink-0" />

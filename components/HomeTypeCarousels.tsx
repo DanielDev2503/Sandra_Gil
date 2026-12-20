@@ -6,7 +6,17 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import { AROMAS } from '@/lib/aromas';
+import {
+  AROMAS,
+  formatAromaLabel,
+  groupAromasByFamily,
+} from '@/lib/aromas';
+import {
+  buildProductImageAlt,
+  formatProductTitle,
+  isSoapTipo,
+} from '@/lib/catalog-config';
+import { trackWhatsAppClick } from '@/lib/analytics';
 
 const WA_NUMBER = '573175752029';
 
@@ -39,6 +49,7 @@ export interface ColeccionCarousel {
 
 interface HomeTypeCarouselsProps {
   groupedProducts: GroupedProducts;
+  masVendidos?: CarouselProduct[];
   colecciones?: ColeccionCarousel[];
   categoryOrder?: (keyof GroupedProducts)[];
 }
@@ -53,31 +64,33 @@ interface CategoryMeta extends CarouselSectionMeta {
   key: keyof GroupedProducts;
 }
 
+const GROUPED_AROMAS = groupAromasByFamily(AROMAS);
+
 const CATEGORIES_METADATA: CategoryMeta[] = [
   {
     key: 'VELA_ESCULPIDA',
     title: 'Velas Esculpidas',
-    href: '/catalogo?tipo=VELA_ESCULPIDA',
+    href: '/catalogo/velas-esculpidas',
   },
   {
     key: 'VELA_ENVASE',
     title: 'Velas en Envase',
-    href: '/catalogo?tipo=VELA_ENVASE',
+    href: '/catalogo/velas-en-envase',
   },
   {
     key: 'JABON',
     title: 'Jabones Artesanales',
-    href: '/catalogo?tipo=JABON',
+    href: '/catalogo/jabones-artesanales',
   },
   {
     key: 'pebetero',
     title: 'Pebeteros',
-    href: '/catalogo?tipo=pebetero',
+    href: '/catalogo/pebeteros',
   },
   {
     key: 'waxmell',
-    title: 'Waxmell',
-    href: '/catalogo?tipo=waxmell',
+    title: 'Wax Melts',
+    href: '/catalogo/wax-melts',
   },
   {
     key: 'BAJO_PEDIDO',
@@ -114,15 +127,19 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
   const router = useRouter();
   const aromaSelectId = useId();
 
+  const isSoap = isSoapTipo(product.tipo);
+  const displayName = formatProductTitle(product.nombre);
+
   const initialAroma = useMemo(() => {
+    if (isSoap) return '';
     if (product.aroma) {
       const trimmed = product.aroma.trim();
       const match = AROMAS.find((a) => a.toLowerCase() === trimmed.toLowerCase());
       if (match) return match;
       return trimmed;
     }
-    return '';
-  }, [product.aroma]);
+    return AROMAS[0];
+  }, [product.aroma, isSoap]);
 
   const [selectedAroma, setSelectedAroma] = useState<string>(initialAroma);
   const [showOptions, setShowOptions] = useState(false);
@@ -132,31 +149,31 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
   const isOutOfStock = !effectiveIsBajoPedido && typeof product.stock === 'number' && product.stock <= 0;
 
   // Enlace dinámico de WhatsApp para productos bajo pedido con el aroma seleccionado
-  const waAromaSuffix = selectedAroma ? ` con aroma: ${selectedAroma}` : '';
+  const waAromaSuffix = selectedAroma ? ` con aroma: ${formatAromaLabel(selectedAroma)}` : '';
   const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-    `Hola Sandra, quisiera cotizar la vela personalizada: ${product.nombre}${waAromaSuffix}`
+    `Hola Sandra, quisiera cotizar la vela personalizada: ${displayName}${waAromaSuffix}`
   )}`;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (isOutOfStock) return;
-    const effectiveAroma = selectedAroma || AROMAS[0];
-    if (!selectedAroma) {
+    const effectiveAroma = isSoap ? '' : selectedAroma || AROMAS[0];
+    if (!isSoap && !selectedAroma) {
       setSelectedAroma(effectiveAroma);
     }
     addToCart(
       {
         id: product.id,
-        nombre: product.nombre,
+        nombre: displayName,
         precio: product.precio,
         url_imagen: imageUrl,
-        aroma: effectiveAroma,
+        aroma: effectiveAroma || null,
         stock: product.stock,
         esBajoPedido: effectiveIsBajoPedido,
       },
       1,
-      effectiveAroma
+      effectiveAroma || undefined
     );
   };
 
@@ -165,22 +182,22 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
     e.stopPropagation();
     if (isOutOfStock) return;
     clearCart();
-    const effectiveAroma = selectedAroma || AROMAS[0];
-    if (!selectedAroma) {
+    const effectiveAroma = isSoap ? '' : selectedAroma || AROMAS[0];
+    if (!isSoap && !selectedAroma) {
       setSelectedAroma(effectiveAroma);
     }
     addToCart(
       {
         id: product.id,
-        nombre: product.nombre,
+        nombre: displayName,
         precio: product.precio,
         url_imagen: imageUrl,
-        aroma: effectiveAroma,
+        aroma: effectiveAroma || null,
         stock: product.stock,
         esBajoPedido: effectiveIsBajoPedido,
       },
       1,
-      effectiveAroma
+      effectiveAroma || undefined
     );
     router.push('/checkout');
   };
@@ -197,7 +214,7 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
         >
           <Image
             src={imageUrl}
-            alt={`Vela artesanal ${product.nombre} Sandra Gil`}
+            alt={buildProductImageAlt(product)}
             fill
             loading="lazy"
             sizes="(max-width: 640px) 18vw, (max-width: 1024px) 16vw, 180px"
@@ -210,44 +227,53 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
         <div className="p-2.5 sm:p-3 pb-1">
           <Link href={`/productos/${product.slug}`} prefetch={false} className="block group/title">
             <h3 className="font-serif text-xs sm:text-sm font-medium text-stone-900 truncate my-1.5 group-hover/title:text-brand-brown transition-colors">
-              {product.nombre}
+              {displayName}
             </h3>
           </Link>
 
-          {/* Selector de aroma inline compacto */}
-          <label htmlFor={aromaSelectId} className="sr-only">
-            Seleccionar Aroma
-          </label>
-          <select
-            id={aromaSelectId}
-            aria-label={`Seleccionar aroma para ${product.nombre}`}
-            value={selectedAroma}
-            onFocus={() => setShowOptions(true)}
-            onMouseEnter={() => setShowOptions(true)}
-            onTouchStart={() => setShowOptions(true)}
-            onChange={(e) => setSelectedAroma(e.target.value)}
-            className="w-full text-[10px] sm:text-xs rounded-full border border-stone-200/90 bg-[#FAF8F5] py-1 px-2.5 text-stone-700 focus:outline-none focus:border-amber-400 mb-2 truncate cursor-pointer"
-          >
-            <option value="" disabled>Aroma (28 disponibles)...</option>
-            {showOptions ? (
-              <>
-                {initialAroma && !AROMAS.some((a) => a.toLowerCase() === initialAroma.toLowerCase()) && (
-                  <option value={initialAroma}>{initialAroma}</option>
-                )}
-                {AROMAS.map((a) => (
-                  <option key={a} value={a}>
-                    {a.charAt(0).toUpperCase() + a.slice(1)}
+          {/* Selector de aroma inline compacto (oculto en jabones) */}
+          {isSoap ? (
+            <p className="text-[10px] sm:text-[11px] text-stone-500 font-light mb-2 truncate">
+              Glicerina vegetal · Uso diario
+            </p>
+          ) : (
+            <>
+              <label htmlFor={aromaSelectId} className="sr-only">
+                Seleccionar Aroma
+              </label>
+              <select
+                id={aromaSelectId}
+                aria-label={`Seleccionar aroma para ${displayName}`}
+                value={selectedAroma}
+                onFocus={() => setShowOptions(true)}
+                onMouseEnter={() => setShowOptions(true)}
+                onTouchStart={() => setShowOptions(true)}
+                onChange={(e) => setSelectedAroma(e.target.value)}
+                className="w-full text-[10px] sm:text-xs rounded-full border border-stone-200/90 bg-[#FAF8F5] py-1 px-2.5 text-stone-700 focus:outline-none focus:border-amber-400 mb-2 truncate cursor-pointer"
+              >
+                {showOptions ? (
+                  <>
+                    {initialAroma && !AROMAS.some((a) => a.toLowerCase() === initialAroma.toLowerCase()) && (
+                      <option value={initialAroma}>{formatAromaLabel(initialAroma)}</option>
+                    )}
+                    {GROUPED_AROMAS.map(({ family, items }) => (
+                      <optgroup key={family.id} label={family.label}>
+                        {items.map((a) => (
+                          <option key={a} value={a}>
+                            {formatAromaLabel(a)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </>
+                ) : (
+                  <option value={selectedAroma}>
+                    {formatAromaLabel(selectedAroma)}
                   </option>
-                ))}
-              </>
-            ) : (
-              selectedAroma && (
-                <option value={selectedAroma}>
-                  {selectedAroma.charAt(0).toUpperCase() + selectedAroma.slice(1)}
-                </option>
-              )
-            )}
-          </select>
+                )}
+              </select>
+            </>
+          )}
         </div>
       </div>
 
@@ -264,7 +290,8 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Cotizar ${product.nombre} por WhatsApp`}
+              onClick={() => trackWhatsAppClick('home_carousel_bajo_pedido', displayName)}
+              aria-label={`Cotizar ${displayName} por WhatsApp`}
               className="bg-amber-50/90 border border-amber-300 text-amber-950 hover:bg-amber-100 rounded-full py-1.5 px-3 text-[10px] sm:text-xs font-medium w-full flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer active:scale-98 shadow-2xs"
             >
               <MessageCircle className="w-3.5 h-3.5 text-amber-800 shrink-0" />
@@ -446,6 +473,7 @@ function CategoryCarousel({ category, products }: CategoryCarouselProps) {
 
 export default function HomeTypeCarousels({
   groupedProducts,
+  masVendidos = [],
   colecciones,
   categoryOrder,
 }: HomeTypeCarouselsProps) {
@@ -465,6 +493,18 @@ export default function HomeTypeCarousels({
       category: CarouselSectionMeta;
       products: CarouselProduct[];
     }> = [];
+
+    if (masVendidos.length > 0) {
+      sections.push({
+        key: 'mas-vendidos',
+        category: {
+          key: 'mas-vendidos',
+          title: 'Más Vendidos · Listos para Regalar',
+          href: '/regalos-a-domicilio-bogota',
+        },
+        products: masVendidos,
+      });
+    }
 
     if (colecciones && colecciones.length > 0) {
       for (const coleccion of colecciones) {
@@ -494,9 +534,9 @@ export default function HomeTypeCarousels({
     }
 
     return sections;
-  }, [colecciones, categories, groupedProducts]);
+  }, [masVendidos, colecciones, categories, groupedProducts]);
 
-  const [visibleCarousels, setVisibleCarousels] = useState(1);
+  const [visibleCarousels, setVisibleCarousels] = useState(2);
 
   useEffect(() => {
     if (visibleCarousels >= allSections.length) return;

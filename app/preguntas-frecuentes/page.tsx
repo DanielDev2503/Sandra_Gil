@@ -12,14 +12,14 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: 'Preguntas Frecuentes | Sandra Gil Velas Artesanales Bogotá',
+  title: 'Preguntas Frecuentes sobre Velas',
   description:
-    'Encuentra respuestas sobre nuestras velas de cera de soya natural, flores artesanales, tiempos y costos de envío en Bogotá, métodos de pago y cuidados esenciales.',
+    'Resuelve dudas sobre velas de cera de soya, Envío Gratis en Bogotá y Sabana, tiempos Servientrega, pagos Wompi y cuidados para una mejor combustión.',
   alternates: {
     canonical: 'https://sandragilvelas.com/preguntas-frecuentes',
   },
   openGraph: {
-    title: 'Preguntas Frecuentes | Sandra Gil Velas Artesanales Bogotá',
+    title: 'Preguntas Frecuentes | Sandra Gil Velas',
     description:
       'Respuestas a dudas sobre envíos en Bogotá, métodos de pago en línea, cuidado del pabilo y personalización de velas artesanales.',
     url: 'https://sandragilvelas.com/preguntas-frecuentes',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Preguntas Frecuentes | Sandra Gil Velas Artesanales',
+    title: 'Preguntas Frecuentes | Sandra Gil Velas',
     description:
       'Guía y preguntas frecuentes sobre nuestras velas de cera de soya natural, flores artesanales y envíos en Bogotá.',
   },

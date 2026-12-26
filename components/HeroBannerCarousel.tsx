@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { trackCtaIntent } from '@/lib/analytics';
 
 export interface BannerSlide {
   id: string;
@@ -332,17 +333,29 @@ export default function HeroBannerCarousel() {
                 {description}
               </p>
             )}
-            <div className="self-start pointer-events-auto sm:pt-1.5">
+            <div className="self-start pointer-events-auto sm:pt-1.5 flex flex-wrap items-center gap-2">
               <Link
                 href={link}
                 prefetch={false}
                 tabIndex={isActive ? 0 : -1}
+                onClick={() => trackCtaIntent(isFirst ? 'hero_primary_catalog' : `hero_slide_${slide.id}`, link)}
                 className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 lg:px-7 py-2 sm:py-2.5 lg:py-3 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white bg-[#855E16] hover:bg-[#704E11] shadow-lg sm:shadow-sm hover:shadow transition-all duration-200 active:scale-95"
               >
                 <span className="sm:hidden">{slide.ctaShort || 'Ver más'}</span>
                 <span className="hidden sm:inline">{ctaText || 'Explorar Catálogo'}</span>
                 <span aria-hidden="true">&rarr;</span>
               </Link>
+              {isFirst && (
+                <Link
+                  href="/personalizadas"
+                  prefetch={false}
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={() => trackCtaIntent('hero_secondary_personalizadas', '/personalizadas')}
+                  className="inline-flex items-center gap-1 rounded-full px-3.5 sm:px-5 py-2 sm:py-2.5 lg:py-3 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#4A3210] bg-white/95 hover:bg-[#F4EFE6] border border-[#B88A32]/50 shadow-lg sm:shadow-xs transition-all duration-200 active:scale-95"
+                >
+                  <span>Personalizadas</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>

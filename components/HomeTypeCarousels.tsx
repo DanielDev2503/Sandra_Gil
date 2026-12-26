@@ -16,7 +16,7 @@ import {
   formatProductTitle,
   isSoapTipo,
 } from '@/lib/catalog-config';
-import { trackWhatsAppClick } from '@/lib/analytics';
+import { trackAromaSelect, trackCtaIntent, trackSelectItem, trackWhatsAppClick } from '@/lib/analytics';
 
 const WA_NUMBER = '573175752029';
 
@@ -199,6 +199,7 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
       1,
       effectiveAroma || undefined
     );
+    trackCtaIntent('buy_now_carousel', '/checkout');
     router.push('/checkout');
   };
 
@@ -209,6 +210,14 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
         <Link
           href={`/productos/${product.slug}`}
           prefetch={false}
+          onClick={() =>
+            trackSelectItem('home_carousel', {
+              id: product.id,
+              name: displayName,
+              category: product.tipo || undefined,
+              price: product.precio ?? 0,
+            })
+          }
           className="relative aspect-[4/3] w-full block overflow-hidden bg-stone-100 rounded-t-xl group/img"
           aria-label={`Ver detalles de ${product.nombre}`}
         >
@@ -225,7 +234,19 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
 
         {/* 2. Cuerpo: Título y Selector de Aroma */}
         <div className="p-2.5 sm:p-3 pb-1">
-          <Link href={`/productos/${product.slug}`} prefetch={false} className="block group/title">
+          <Link
+            href={`/productos/${product.slug}`}
+            prefetch={false}
+            onClick={() =>
+              trackSelectItem('home_carousel', {
+                id: product.id,
+                name: displayName,
+                category: product.tipo || undefined,
+                price: product.precio ?? 0,
+              })
+            }
+            className="block group/title"
+          >
             <h3 className="font-serif text-xs sm:text-sm font-medium text-stone-900 truncate my-1.5 group-hover/title:text-brand-brown transition-colors">
               {displayName}
             </h3>
@@ -248,7 +269,10 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
                 onFocus={() => setShowOptions(true)}
                 onMouseEnter={() => setShowOptions(true)}
                 onTouchStart={() => setShowOptions(true)}
-                onChange={(e) => setSelectedAroma(e.target.value)}
+                onChange={(e) => {
+                  setSelectedAroma(e.target.value);
+                  trackAromaSelect(e.target.value, 'home_carousel', displayName);
+                }}
                 className="w-full text-[10px] sm:text-xs rounded-full border border-stone-200/90 bg-[#FAF8F5] py-1 px-2.5 text-stone-700 focus:outline-none focus:border-amber-400 mb-2 truncate cursor-pointer"
               >
                 {showOptions ? (

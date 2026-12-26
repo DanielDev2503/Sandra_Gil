@@ -17,6 +17,11 @@ import {
   getCategoryByDbTipo,
   isSoapTipo,
 } from '@/lib/catalog-config';
+import {
+  trackQuizComplete,
+  trackQuizStep,
+  trackSelectItem,
+} from '@/lib/analytics';
 
 export interface QuizProduct {
   id: string;
@@ -156,6 +161,7 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
                     key={opt.id}
                     type="button"
                     onClick={() => {
+                      trackQuizStep('occasion', opt.id);
                       setOccasion(opt.id);
                       setStep(2);
                     }}
@@ -184,6 +190,7 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
                     key={fam.id}
                     type="button"
                     onClick={() => {
+                      trackQuizStep('family', fam.id);
                       setFamily(fam.id);
                       setStep(3);
                     }}
@@ -212,6 +219,8 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
                     key={opt.id}
                     type="button"
                     onClick={() => {
+                      trackQuizStep('budget', opt.id);
+                      trackQuizComplete(occasion || 'unknown', family || 'unknown', opt.id);
                       setBudget(opt.id);
                       setStep(4);
                     }}
@@ -246,6 +255,14 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
                         <Link
                           href={`/productos/${p.slug}`}
                           prefetch={false}
+                          onClick={() =>
+                            trackSelectItem('candle_finder_quiz', {
+                              id: p.id,
+                              name: displayName,
+                              category: cat.label,
+                              price: p.precio ?? 0,
+                            })
+                          }
                           className="relative aspect-[4/3] block bg-stone-100"
                         >
                           <SkeletonImage
@@ -260,7 +277,18 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
                           <p className="text-[10px] uppercase tracking-wider text-[#855E16] font-semibold">
                             {cat.singularLabel}
                           </p>
-                          <Link href={`/productos/${p.slug}`} prefetch={false}>
+                          <Link
+                            href={`/productos/${p.slug}`}
+                            prefetch={false}
+                            onClick={() =>
+                              trackSelectItem('candle_finder_quiz', {
+                                id: p.id,
+                                name: displayName,
+                                category: cat.label,
+                                price: p.precio ?? 0,
+                              })
+                            }
+                          >
                             <h3 className="font-serif text-sm sm:text-base text-[#4A3210] truncate mt-0.5 hover:text-[#855E16]">
                               {displayName}
                             </h3>
@@ -279,6 +307,14 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
                         <Link
                           href={`/productos/${p.slug}`}
                           prefetch={false}
+                          onClick={() =>
+                            trackSelectItem('candle_finder_quiz', {
+                              id: p.id,
+                              name: displayName,
+                              category: cat.label,
+                              price: p.precio ?? 0,
+                            })
+                          }
                           className="rounded-full py-2 px-2 text-[10px] font-semibold uppercase tracking-wider border border-stone-300 bg-white text-stone-800 hover:border-[#855E16] text-center"
                         >
                           Ver producto

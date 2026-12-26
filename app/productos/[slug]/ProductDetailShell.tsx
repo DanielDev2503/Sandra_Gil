@@ -28,7 +28,13 @@ import {
   formatProductTitle,
   getCategoryByDbTipo,
 } from '@/lib/catalog-config';
-import { trackViewItem, trackWhatsAppClick } from '@/lib/analytics';
+import {
+  trackAromaSelect,
+  trackCtaIntent,
+  trackSelectItem,
+  trackViewItem,
+  trackWhatsAppClick,
+} from '@/lib/analytics';
 
 const WA_NUMBER = '573175752029';
 
@@ -186,7 +192,10 @@ export default function ProductDetailShell({
 
   const [userSelectedAroma, setUserSelectedAroma] = useState<string | null>(null);
   const selectedAroma = userSelectedAroma ?? defaultAroma;
-  const setSelectedAroma = (aroma: string) => setUserSelectedAroma(aroma);
+  const setSelectedAroma = (aroma: string) => {
+    setUserSelectedAroma(aroma);
+    trackAromaSelect(aroma, 'product_detail', displayName);
+  };
 
   const [quantity, setQuantity] = useState(1);
   const [activeAccordion, setActiveAccordion] = useState<string | null>('care');
@@ -243,6 +252,7 @@ export default function ProductDetailShell({
     };
     const qtyToAdd = !isBajoPedido ? Math.min(Math.max(1, quantity), remainingStock) : Math.max(1, quantity);
     addToCart(productForCart, qtyToAdd, selectedAroma, selectedVariation);
+    trackCtaIntent('buy_now_pdp', '/checkout');
     router.push('/checkout');
   };
 
@@ -717,6 +727,51 @@ export default function ProductDetailShell({
             )}
 
             {/* Trust badges */}
+            {/* Garantía de Compra Rápida (móvil + escritorio, venta directa) */}
+            {!isBajoPedido && (
+              <div className="mb-5 p-4 rounded-xl bg-[#F4EFE6]/80 border border-[#B88A32]/35 space-y-2.5 font-sans text-xs">
+                <p className="font-serif text-sm font-medium text-[#4A3210]">
+                  Compra rápida y protegida
+                </p>
+                <ul className="space-y-1.5 text-[11px] sm:text-xs text-[#5C4018]">
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-[#855E16] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span><strong>Envío GRATIS</strong> en Bogotá D.C. y Sabana ($0 COP).</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-[#855E16] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>Entrega 24–48h o <strong>Express el mismo día</strong> en Bogotá.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-[#855E16] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>Pagos protegidos Wompi: <strong>Nequi, Daviplata, PSE y Tarjeta</strong>.</span>
+                  </li>
+                </ul>
+                <a
+                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+                    `Hola Sandra, quiero comprar "${displayName}"${
+                      !isSoap && selectedAroma ? ` (aroma: ${selectedAroma})` : ''
+                    }${
+                      activePrice ? ` - $${activePrice.toLocaleString('es-CO')} COP` : ''
+                    }. ¿Me confirmas disponibilidad o envío hoy?`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackWhatsAppClick(
+                      'product_detail_direct_assist',
+                      displayName,
+                      activePrice ?? undefined
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 pt-1 text-[11px] font-semibold text-[#855E16] hover:text-[#4A3210] underline underline-offset-4 decoration-[#B88A32]/60"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>¿Tienes dudas o necesitas envío hoy? Escríbenos por WhatsApp</span>
+                </a>
+              </div>
+            )}
+
             <div className="space-y-3 pt-4 border-t border-stone-200 font-sans text-xs">
               <div className="bg-white p-3.5 rounded-sm border border-stone-200/50 flex gap-3 items-start">
                 <CreditCard className="w-4 h-4 text-brand-gold mt-0.5 shrink-0" />
@@ -867,7 +922,18 @@ export default function ProductDetailShell({
                     key={p.id}
                     className="group bg-white rounded-lg border border-stone-200/60 overflow-hidden flex flex-col h-full hover:shadow-md transition-all duration-300"
                   >
-                    <Link href={`/productos/${p.slug}`} className="relative aspect-square block overflow-hidden bg-stone-100">
+                    <Link
+                      href={`/productos/${p.slug}`}
+                      onClick={() =>
+                        trackSelectItem('related_products', {
+                          id: p.id,
+                          name: formatProductTitle(p.nombre),
+                          category: p.tipo || undefined,
+                          price: p.precio ?? 0,
+                        })
+                      }
+                      className="relative aspect-square block overflow-hidden bg-stone-100"
+                    >
                       <SkeletonImage
                         src={displayImage ?? ''}
                         alt={buildProductImageAlt(p)}
@@ -884,7 +950,17 @@ export default function ProductDetailShell({
 
                     <div className="p-4 flex-1 flex flex-col justify-between">
                       <div>
-                        <Link href={`/productos/${p.slug}`}>
+                        <Link
+                          href={`/productos/${p.slug}`}
+                          onClick={() =>
+                            trackSelectItem('related_products', {
+                              id: p.id,
+                              name: formatProductTitle(p.nombre),
+                              category: p.tipo || undefined,
+                              price: p.precio ?? 0,
+                            })
+                          }
+                        >
                           <h3 className="font-serif font-medium text-stone-900 text-sm hover:text-brand-gold transition duration-200 line-clamp-1">
                             {formatProductTitle(p.nombre)}
                           </h3>
@@ -903,6 +979,14 @@ export default function ProductDetailShell({
 
                         <Link
                           href={`/productos/${p.slug}`}
+                          onClick={() =>
+                            trackSelectItem('related_products', {
+                              id: p.id,
+                              name: formatProductTitle(p.nombre),
+                              category: p.tipo || undefined,
+                              price: p.precio ?? 0,
+                            })
+                          }
                           className="text-[10px] uppercase font-bold text-brand-gold hover:text-brand-brown transition"
                         >
                           Ver más →

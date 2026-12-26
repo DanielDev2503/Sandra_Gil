@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/context/CartContext';
-import { X, Plus, Minus, Trash2, ShoppingBag, ShieldCheck, Truck, Lock } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingBag, ShieldCheck, Truck, Lock, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import SkeletonImage from './SkeletonImage';
 import { buildProductImageAlt, formatProductTitle } from '@/lib/catalog-config';
 import { formatAromaLabel } from '@/lib/aromas';
+import { trackCtaIntent, trackViewCart, trackWhatsAppClick } from '@/lib/analytics';
+
+const WA_NUMBER = '573175752029';
 
 interface UpsellProduct {
   id: string;
@@ -23,6 +26,26 @@ export default function CartDrawer() {
   const { cart, addToCart, updateQuantity, removeFromCart, cartTotal, cartCount, isCartOpen, closeCart } = useCart();
   const [upsellItems, setUpsellItems] = useState<UpsellProduct[]>([]);
   const [upsellLoaded, setUpsellLoaded] = useState(false);
+  const hasTrackedOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (!isCartOpen) {
+      hasTrackedOpenRef.current = false;
+      return;
+    }
+    if (cart.length === 0 || hasTrackedOpenRef.current) return;
+    hasTrackedOpenRef.current = true;
+    trackViewCart(
+      cartTotal,
+      cart.map((item) => ({
+        id: item.id,
+        name: formatProductTitle(item.nombre),
+        price: item.precio,
+        quantity: item.cantidad,
+        aroma: item.aroma || undefined,
+      }))
+    );
+  }, [isCartOpen, cart, cartTotal]);
 
   useEffect(() => {
     if (!isCartOpen || cart.length === 0 || upsellLoaded) return;
@@ -220,7 +243,8 @@ export default function CartDrawer() {
                         </div>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            trackCtaIntent('cart_upsell_add', u.slug);
                             addToCart(
                               {
                                 id: u.id,
@@ -233,8 +257,8 @@ export default function CartDrawer() {
                               },
                               1,
                               u.aroma || undefined
-                            )
-                          }
+                            );
+                          }}
                           className="shrink-0 px-3 py-1.5 rounded-full bg-[#F4EFE6] hover:bg-[#855E16] hover:text-white border border-[#B88A32]/40 text-[#4A3210] text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
                         >
                           + Añadir
@@ -277,14 +301,44 @@ export default function CartDrawer() {
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 space-y-2.5">
                 <Link
                   href="/checkout"
-                  onClick={closeCart}
+                  onClick={() => {
+                    trackCtaIntent('cart_proceed_checkout', '/checkout');
+                    closeCart();
+                  }}
                   className="w-full block text-center py-3.5 bg-brand-brown hover:bg-brand-gold text-white font-semibold text-xs uppercase tracking-widest transition-all duration-300 shadow-md hover:shadow-lg font-sans rounded-full cursor-pointer active:scale-98"
                 >
                   Proceder al Checkout
                 </Link>
+                <a
+                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+                    `Hola Sandra, quiero pedir/pagar por WhatsApp mi carrito:\n${cart
+                      .map(
+                        (item) =>
+                          `- ${item.cantidad}x ${formatProductTitle(item.nombre)}${
+                            item.aroma && item.aroma !== 'Aroma por defecto'
+                              ? ` (${formatAromaLabel(item.aroma)})`
+                              : ''
+                          } — $${(item.precio * item.cantidad).toLocaleString('es-CO')} COP`
+                      )
+                      .join('\n')}\nSubtotal productos: $${cartTotal.toLocaleString('es-CO')} COP`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackWhatsAppClick(
+                      'cart_drawer_whatsapp_order',
+                      cart.map((i) => formatProductTitle(i.nombre)).slice(0, 3).join(', '),
+                      cartTotal
+                    )
+                  }
+                  className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-[#F4EFE6] border border-[#B88A32]/50 text-[#4A3210] font-semibold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#855E16] shrink-0" aria-hidden="true" />
+                  <span>Pedir o pagar por WhatsApp</span>
+                </a>
               </div>
             </div>
           )}

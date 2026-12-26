@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { trackAddToCart } from '@/lib/analytics';
+import { trackAddToCart, trackRemoveFromCart } from '@/lib/analytics';
 
 export interface CartItem {
   id: string;
@@ -205,6 +205,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const removeFromCart = (productId: string, aroma?: string | null, variacionId?: string | null) => {
+    const matched = cart.filter((item) =>
+      cartItemMatches(item, productId, aroma, variacionId)
+    );
+    matched.forEach((item) =>
+      trackRemoveFromCart({
+        id: item.id,
+        name: item.nombre,
+        price: item.precio,
+        quantity: item.cantidad,
+        aroma: item.aroma || undefined,
+      })
+    );
     setCart((prevCart) =>
       prevCart.filter((item) => !cartItemMatches(item, productId, aroma, variacionId))
     );

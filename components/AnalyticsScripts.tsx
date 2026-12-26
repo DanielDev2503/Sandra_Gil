@@ -17,15 +17,22 @@ export default function AnalyticsScripts() {
         <>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`}
-            strategy="lazyOnload"
+            strategy="afterInteractive"
           />
-          <Script id="ga4-init" strategy="lazyOnload">
+          <Script id="ga4-init" strategy="afterInteractive">
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               window.gtag = gtag;
               gtag('js', new Date());
               gtag('config', ${JSON.stringify(GA_ID)}, { send_page_view: true });
+              window.__sgGaConfigured = true;
+              if (Array.isArray(window.__sgGaQueue)) {
+                var pending = window.__sgGaQueue.splice(0, window.__sgGaQueue.length);
+                for (var i = 0; i < pending.length; i++) {
+                  gtag('event', pending[i].name, pending[i].params);
+                }
+              }
             `}
           </Script>
         </>

@@ -2,8 +2,15 @@
 
 import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useCart } from '@/context/CartContext';
-import { trackBeginCheckout } from '@/lib/analytics';
-import { ArrowLeft, CreditCard, ShoppingBag, Truck, ShieldCheck } from 'lucide-react';
+import {
+  trackAddPaymentInfo,
+  trackAddShippingInfo,
+  trackBeginCheckout,
+  trackWhatsAppClick,
+} from '@/lib/analytics';
+import { ArrowLeft, CreditCard, MessageCircle, ShoppingBag, Truck, ShieldCheck } from 'lucide-react';
+
+const WA_NUMBER = '573175752029';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SkeletonImage from '@/components/SkeletonImage';
@@ -77,6 +84,23 @@ export default function CheckoutPage() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (name === 'ciudadId') {
+      const nextCity = getCityById(value);
+      const nextShippingCost = SHIPPING_ZONES[nextCity.zone].cost;
+      trackAddShippingInfo({
+        value: cartTotal + nextShippingCost,
+        shippingTier: SHIPPING_ZONES[nextCity.zone].name,
+        shippingCost: nextShippingCost,
+        city: nextCity.name,
+        items: cart.map((item) => ({
+          id: item.id,
+          name: item.nombre,
+          price: item.precio,
+          quantity: item.cantidad,
+          aroma: item.aroma || undefined,
+        })),
+      });
+    }
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
@@ -110,6 +134,22 @@ export default function CheckoutPage() {
     if (!validate()) return;
 
     setIsLoading(true);
+
+    const analyticsItems = cart.map((item) => ({
+      id: item.id,
+      name: item.nombre,
+      price: item.precio,
+      quantity: item.cantidad,
+      aroma: item.aroma || undefined,
+    }));
+
+    trackAddShippingInfo({
+      value: grandTotal,
+      shippingTier: SHIPPING_ZONES[selectedCity.zone].name,
+      shippingCost,
+      city: selectedCity.name,
+      items: analyticsItems,
+    });
 
     try {
       // Create order in backend and get Wompi configuration
@@ -174,6 +214,11 @@ export default function CheckoutPage() {
       }
 
       document.body.appendChild(wompiForm);
+      trackAddPaymentInfo({
+        value: grandTotal,
+        paymentType: 'wompi',
+        items: analyticsItems,
+      });
       wompiForm.submit();
     } catch (err) {
       console.error(err);
@@ -356,6 +401,44 @@ export default function CheckoutPage() {
                   </>
                 )}
               </button>
+
+              <div className="pt-3 space-y-2.5 text-center">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-stone-600">
+                  <span className="px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200">Nequi</span>
+                  <span className="px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200">Daviplata</span>
+                  <span className="px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200">PSE</span>
+                  <span className="px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200">Visa / Mastercard</span>
+                </div>
+                <a
+                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+                    `Hola Sandra, estoy en el checkout y prefiero confirmar o pagar por WhatsApp:\n${cart
+                      .map(
+                        (item) =>
+                          `- ${item.cantidad}x ${item.nombre}${
+                            item.aroma && item.aroma !== 'Aroma por defecto'
+                              ? ` (${item.aroma})`
+                              : ''
+                          } — $${(item.precio * item.cantidad).toLocaleString('es-CO')} COP`
+                      )
+                      .join('\n')}\nCiudad: ${selectedCity.name} (${
+                      shippingCost === 0 ? 'Envío GRATIS' : `Envío $${shippingCost.toLocaleString('es-CO')} COP`
+                    })\nTotal: $${grandTotal.toLocaleString('es-CO')} COP`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackWhatsAppClick(
+                      'checkout_whatsapp_assist',
+                      cart.map((i) => i.nombre).slice(0, 3).join(', '),
+                      grandTotal
+                    )
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#855E16] hover:text-[#4A3210] underline underline-offset-4 decoration-[#B88A32]/60"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>¿Prefieres confirmar o pagar por WhatsApp?</span>
+                </a>
+              </div>
             </form>
           </div>
 

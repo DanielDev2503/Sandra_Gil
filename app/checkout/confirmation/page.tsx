@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import GoogleCustomerReviewsOptIn from '@/components/GoogleCustomerReviewsOptIn';
 import PurchaseTracker from '@/components/PurchaseTracker';
+import { TrackedWhatsAppLink } from '@/components/TrackedWhatsAppLink';
 
 interface ConfirmationPageProps {
   searchParams: Promise<{ orderId?: string }>;
@@ -92,6 +93,12 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
     `Hola Sandra Gil Velas, acabo de realizar un pedido. Mi ID de orden es: ${pedido.id}. Mi nombre es ${pedido.cliente_nombre}.`
   );
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappText}`;
+  const rescueWhatsappText = encodeURIComponent(
+    `Hola Sandra Gil Velas, quiero confirmar o finalizar el pago de mi pedido ${pedido.id}:\n${pedido.items
+      .map((item) => `- ${item.cantidad}x ${item.producto.nombre}`)
+      .join('\n')}\nCiudad: ${pedido.ciudad}\nTotal: $${pedido.total_pagado.toLocaleString('es-CO')} COP`
+  );
+  const rescueWhatsappUrl = `https://wa.me/${whatsappNumber}?text=${rescueWhatsappText}`;
 
   // Helper values
   const isPaid = pedido.estado_pago === 'pagado';
@@ -137,6 +144,16 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
                 <p className="text-sm text-stone-500 mt-2 max-w-md">
                   Wompi no pudo completar la transacción. Tu pedido ha quedado registrado como pendiente. Puedes intentarlo de nuevo o contactarnos.
                 </p>
+                <TrackedWhatsAppLink
+                  href={rescueWhatsappUrl}
+                  context="checkout_confirmation_rescue_failed"
+                  productName={pedido.id}
+                  estimatedValue={pedido.total_pagado}
+                  className="mt-4 px-6 py-3 bg-[#855E16] hover:bg-[#5C4018] text-white text-xs font-semibold uppercase tracking-wider rounded-full transition inline-flex items-center gap-2 shadow-sm"
+                >
+                  <MessageSquare className="w-4 h-4 shrink-0" />
+                  <span>Confirmar o finalizar mi pago por WhatsApp</span>
+                </TrackedWhatsAppLink>
               </div>
             )}
 
@@ -148,13 +165,25 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
                 <p className="text-sm text-stone-500 mt-2 max-w-md">
                   La transacción está siendo procesada por Wompi (Nequi/PSE). En cuanto confirmemos la aprobación, iniciaremos el envío.
                 </p>
-                {/* Refresh button */}
-                <Link
-                  href={`/checkout/confirmation?orderId=${pedido.id}`}
-                  className="mt-4 px-6 py-2.5 border border-stone-300 text-stone-700 text-xs font-semibold uppercase tracking-wider rounded-full hover:bg-stone-50 hover:text-stone-900 transition"
-                >
-                  Verificar Estado Nuevamente
-                </Link>
+                <div className="mt-4 flex flex-col sm:flex-row items-center gap-2.5">
+                  <TrackedWhatsAppLink
+                    href={rescueWhatsappUrl}
+                    context="checkout_confirmation_rescue_pending"
+                    productName={pedido.id}
+                    estimatedValue={pedido.total_pagado}
+                    className="px-6 py-2.5 bg-[#855E16] hover:bg-[#5C4018] text-white text-xs font-semibold uppercase tracking-wider rounded-full transition inline-flex items-center gap-2 shadow-sm"
+                  >
+                    <MessageSquare className="w-4 h-4 shrink-0" />
+                    <span>Confirmar o finalizar mi pago por WhatsApp</span>
+                  </TrackedWhatsAppLink>
+                  {/* Refresh button */}
+                  <Link
+                    href={`/checkout/confirmation?orderId=${pedido.id}`}
+                    className="px-6 py-2.5 border border-stone-300 text-stone-700 text-xs font-semibold uppercase tracking-wider rounded-full hover:bg-stone-50 hover:text-stone-900 transition"
+                  >
+                    Verificar Estado Nuevamente
+                  </Link>
+                </div>
               </div>
             )}
           </div>
@@ -246,14 +275,15 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
 
           {/* Action buttons (WhatsApp & Store) */}
           <div className="flex flex-col sm:flex-row gap-4 pt-4">
-            <a
+            <TrackedWhatsAppLink
               href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              context="checkout_confirmation_support"
+              productName={pedido.id}
+              estimatedValue={pedido.total_pagado}
               className="flex-1 py-3.5 bg-[#B8862D] hover:bg-[#A37424] text-white text-center font-semibold text-xs uppercase tracking-widest rounded-full shadow-md transition-all duration-300 flex items-center justify-center gap-2"
             >
               <MessageSquare className="w-4 h-4" /> Soporte por WhatsApp
-            </a>
+            </TrackedWhatsAppLink>
             <Link
               href="/"
               className="flex-1 py-3.5 border border-stone-300 hover:border-stone-800 text-stone-700 hover:text-stone-900 text-center font-semibold text-xs uppercase tracking-widest rounded-full transition-all duration-300 flex items-center justify-center"

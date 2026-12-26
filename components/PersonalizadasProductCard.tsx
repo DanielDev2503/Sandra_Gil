@@ -13,7 +13,7 @@ import {
   buildProductImageAlt,
   formatProductTitle,
 } from '@/lib/catalog-config';
-import { trackWhatsAppClick } from '@/lib/analytics';
+import { trackAromaSelect, trackWhatsAppClick } from '@/lib/analytics';
 
 const WA_NUMBER = '573175752029';
 const ESTIMATED_QTYS = ['x6 unidades', 'x12 unidades', 'x24 unidades', '50+ unidades'] as const;
@@ -116,7 +116,14 @@ export default function PersonalizadasProductCard({
           onMouseEnter={() => setShowOptions(true)}
           onTouchStart={() => setShowOptions(true)}
           onPointerDown={() => setShowOptions(true)}
-          onChange={(e) => setSelectedAroma(e.target.value)}
+          onChange={(e) => {
+            setSelectedAroma(e.target.value);
+            trackAromaSelect(
+              e.target.value,
+              isRecordatorioMode ? 'recordatorios_card' : 'personalizadas_card',
+              displayName
+            );
+          }}
           className="w-full text-[10px] py-1 px-2 rounded-full border border-stone-200 bg-[#FAF8F5] mb-1.5 truncate text-stone-700 focus:outline-none focus:border-amber-400 cursor-pointer"
         >
           {showOptions ? (
@@ -165,12 +172,14 @@ export default function PersonalizadasProductCard({
           href={waLink}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() =>
+          onClick={() => {
+            const qtyNum = parseInt(estimatedQty.replace(/\D/g, ''), 10) || 12;
             trackWhatsAppClick(
               isRecordatorioMode ? 'recordatorios_card' : 'personalizadas_card',
-              displayName
-            )
-          }
+              displayName,
+              qtyNum * 8000
+            );
+          }}
           aria-label={`Cotizar ${displayName} por WhatsApp`}
           className="w-full rounded-full py-1.5 px-2 text-[10px] sm:text-xs font-medium text-amber-950 bg-amber-50/90 border border-amber-300 hover:bg-amber-100 flex items-center justify-center gap-1 transition-colors cursor-pointer active:scale-98 shadow-2xs"
         >

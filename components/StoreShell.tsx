@@ -9,6 +9,7 @@ import CandleFinderQuiz, { type QuizProduct } from './CandleFinderQuiz';
 import Footer from './Footer';
 import CandleGlowPulse from './CandleGlowPulse';
 import { CATEGORY_CONFIGS } from '@/lib/catalog-config';
+import { TrackedCtaLink, TrackedWhatsAppLink } from './TrackedWhatsAppLink';
 
 const WA_NUMBER = '573175752029';
 
@@ -49,6 +50,37 @@ export default function StoreShell({
       <main className="flex-1 flex flex-col">
         {/* 1. Hero Banner Carousel editorial e-commerce */}
         <HeroBannerCarousel />
+
+        {/* 1a. Barra compacta de confianza e intención urgente (móvil + desktop) */}
+        <section
+          aria-label="Beneficios de compra rápida"
+          className="bg-[#F4EFE6] border-b border-[#B88A32]/25 py-2.5 sm:py-3"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] sm:text-xs text-[#4A3210]">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Truck className="w-3.5 h-3.5 text-[#855E16] shrink-0" aria-hidden="true" />
+                <span>Envío Gratis Bogotá y Sabana</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Flame className="w-3.5 h-3.5 text-[#855E16] shrink-0" aria-hidden="true" />
+                <span>100% Cera de Soya</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#855E16] shrink-0" aria-hidden="true" />
+                <span>Paga con Nequi, PSE o Tarjeta</span>
+              </span>
+            </div>
+            <TrackedCtaLink
+              href="/envio-express"
+              ctaName="home_trust_bar_express"
+              className="inline-flex items-center justify-center gap-1 font-semibold text-[#855E16] hover:text-[#4A3210] underline underline-offset-4 decoration-[#B88A32]/60 shrink-0"
+            >
+              <span>¿Lo necesitas hoy? Envío Express</span>
+              <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </TrackedCtaLink>
+          </div>
+        </section>
 
         {/* 1b. Accesos rápidos a las 5 categorías limpias */}
         <section
@@ -116,22 +148,22 @@ export default function StoreShell({
                 </p>
 
                 <div className="pt-2 flex flex-col sm:flex-row gap-3.5 justify-center lg:justify-start">
-                  <Link
+                  <TrackedCtaLink
                     href="/recordatorios"
-                    prefetch={false}
+                    ctaName="home_eventos_recordatorios"
                     className="px-8 py-4 bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs uppercase tracking-widest font-bold rounded-full transition-all duration-300 shadow-md text-center flex items-center justify-center gap-2"
                   >
                     <span>Ver Recordatorios para Eventos →</span>
-                  </Link>
-                  <a
+                  </TrackedCtaLink>
+                  <TrackedWhatsAppLink
                     href={`https://wa.me/${WA_NUMBER}?text=Hola%20Sandra,%20me%20gustar%C3%ADa%20cotizar%20velas%20personalizadas%20para%20un%20evento%20en%20Bogot%C3%A1`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    context="home_eventos_section"
+                    estimatedValue={96000}
                     className="px-8 py-4 bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white text-xs uppercase tracking-widest font-semibold rounded-full transition-all duration-300 text-center flex items-center justify-center gap-2"
                   >
                     <MessageCircle className="w-4 h-4 text-amber-400" />
                     <span>Asesoría Directa por WhatsApp</span>
-                  </a>
+                  </TrackedWhatsAppLink>
                 </div>
               </div>
 

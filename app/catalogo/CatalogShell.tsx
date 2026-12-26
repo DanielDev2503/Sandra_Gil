@@ -69,7 +69,7 @@ export const normalize = (str?: string | null): string =>
  * Slugs conocidos de velas bajo pedido que deben excluirse absolutamente del catálogo general
  */
 const BAJO_PEDIDO_SLUGS = [
-  'bicicleta-vintage',
+  'bicicleta-vintage-con-flores',
   'bouquet-botanico-esculpido',
   'cofre-botanico-esculpido',
   'leon-esculpido-melao',

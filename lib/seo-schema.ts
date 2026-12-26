@@ -117,7 +117,7 @@ export function buildMerchantReturnPolicy(esBajoPedido = false) {
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
     merchantReturnDays: 5,
     returnMethod: 'https://schema.org/ReturnByMail',
-    returnFees: 'https://schema.org/ReturnShippingFees',
+    returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
     merchantReturnLink: `${SITE_URL}/legal/politica-de-devoluciones`,
   };
 }
@@ -177,7 +177,6 @@ export function buildProductJsonLd(
       '@type': 'Offer',
       price: product.precio,
       priceCurrency: 'COP',
-      priceValidUntil: '2027-12-31',
       availability,
       itemCondition: 'https://schema.org/NewCondition',
       url: productUrl,

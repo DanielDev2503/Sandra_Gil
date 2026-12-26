@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_PRODUCT_REDIRECTS } from "./lib/legacy-redirects";
 
 const securityHeaders = [
   {
@@ -49,6 +50,9 @@ const nextConfig: NextConfig = {
         pathname: '/storage/v1/object/public/**',
       },
     ],
+  },
+  async redirects() {
+    return LEGACY_PRODUCT_REDIRECTS;
   },
   async headers() {
     return [

@@ -65,7 +65,7 @@ export async function generateMetadata({
 }
 
 const BAJO_PEDIDO_SLUGS = [
-  'bicicleta-vintage',
+  'bicicleta-vintage-con-flores',
   'bouquet-botanico-esculpido',
   'cofre-botanico-esculpido',
   'leon-esculpido-melao',

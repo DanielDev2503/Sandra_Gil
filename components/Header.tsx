@@ -490,7 +490,7 @@ export default function Header() {
         variant="drawer-right"
         title="Menú de navegación"
         responsiveClassName="lg:hidden"
-        contentClassName="w-80 max-w-[85vw] bg-[#FAF8F5] shadow-2xl flex flex-col animate-[slideIn_0.25s_ease-out]"
+        contentClassName="drawer-slide-in w-80 max-w-[85vw] bg-[#FAF8F5] shadow-2xl flex flex-col animate-[slideIn_0.25s_ease-out] motion-reduce:animate-none"
       >
         {/* Drawer Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200/60">

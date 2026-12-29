@@ -123,7 +123,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .banner-title-in {
+  .banner-title-in,
+  .drawer-slide-in,
+  [class*="animate-[slideIn"],
+  .hero-banner-progress,
+  [style*="bannerProgress"] {
     animation: none !important;
+  }
+
+  .hero-carousel-track {
+    transition: none !important;
   }
 }

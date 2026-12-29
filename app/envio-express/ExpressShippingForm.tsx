@@ -85,7 +85,7 @@ export default function ExpressShippingForm() {
 
       {/* Live Preview Box */}
       <div className="bg-stone-50 rounded-lg p-4 border border-stone-200 space-y-1.5">
-        <span className="text-[11px] uppercase font-bold text-stone-400 tracking-wider block">
+        <span className="text-[11px] uppercase font-bold text-muted tracking-wider block">
           Vista previa del mensaje a enviar:
         </span>
         <pre className="text-xs font-sans whitespace-pre-wrap text-stone-700 bg-white p-3 rounded border border-stone-200/60 leading-relaxed font-mono">

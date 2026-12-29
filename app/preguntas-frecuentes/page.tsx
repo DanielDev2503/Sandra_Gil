@@ -100,7 +100,7 @@ export default async function FAQPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center space-x-1.5 text-[11px] sm:text-xs text-stone-500 font-sans"
+              className="flex items-center space-x-1.5 text-[11px] sm:text-xs text-muted font-sans"
             >
               <Link href="/" className="hover:text-brand-brown transition">
                 Inicio

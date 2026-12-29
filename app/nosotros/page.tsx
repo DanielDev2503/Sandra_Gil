@@ -176,13 +176,13 @@ export default function NosotrosPage() {
         <section className="py-8 sm:py-12 md:pt-14 md:pb-20 bg-[#FAF8F5] border-b border-stone-200/50">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8 sm:mb-14">
-              <span className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#B8862D] font-semibold">
+              <span className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-brand-gold font-semibold">
                 Lo que Nos Define
               </span>
               <h2 className="text-2xl sm:text-3xl font-serif font-light text-stone-900 mt-1">
                 Nuestros Pilares
               </h2>
-              <div className="w-12 h-[1px] bg-[#B8862D]/60 mx-auto mt-3" />
+              <div className="w-12 h-[1px] bg-brand-gold/60 mx-auto mt-3" />
             </div>
 
             {/* Rejilla Asimétrica Escalonada de 2 Columnas */}
@@ -195,20 +195,20 @@ export default function NosotrosPage() {
                 return (
                   <div
                     key={pillar.title}
-                    className={`group flex flex-col justify-between border-t border-[#B8862D]/35 pt-6 sm:pt-7 ${
+                    className={`group flex flex-col justify-between border-t border-brand-gold/35 pt-6 sm:pt-7 ${
                       isOffset ? 'md:translate-y-8 md:border-stone-300/80' : ''
                     }`}
                   >
                     <div>
                       {/* Editorial Numeral & Minimal Icon */}
                       <div className="flex items-baseline justify-between mb-3">
-                        <span className="font-serif text-[#B8862D]/30 text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight select-none">
+                        <span className="font-serif text-brand-gold text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight select-none">
                           {editorialNumber}
                         </span>
-                        <Icon className="w-4 h-4 text-[#B8862D]/70 stroke-[1.5]" aria-hidden="true" />
+                        <Icon className="w-4 h-4 text-brand-gold stroke-[1.5]" aria-hidden="true" />
                       </div>
 
-                      <h3 className="font-serif text-lg sm:text-xl text-stone-900 mb-2 font-normal leading-snug group-hover:text-[#B8862D] transition-colors">
+                      <h3 className="font-serif text-lg sm:text-xl text-stone-900 mb-2 font-normal leading-snug group-hover:text-brand-gold transition-colors">
                         {pillar.title}
                       </h3>
 

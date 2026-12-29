@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 
@@ -53,20 +54,36 @@ async function runTest() {
   console.log(`📝 Creado Pedido de Prueba: ${pedido.id} | Estado inicial: ${pedido.estado_pago}`);
 
   // 3. Send mock webhook request to localhost
+  const webhookSecret = process.env.WOMPI_EVENTS_SECRET;
+  if (!webhookSecret) {
+    console.error('❌ WOMPI_EVENTS_SECRET no está configurada. Define la variable de entorno para firmar el webhook de prueba.');
+    process.exit(1);
+  }
+
+  const transactionId = `test-tx-${Date.now()}`;
+  const amountInCents = Math.round(pedido.total_pagado * 100);
+  const status = 'APPROVED';
+  const timestamp = Math.floor(Date.now() / 1000);
+  const checksum = crypto
+    .createHash('sha256')
+    .update(`${transactionId}${status}${amountInCents}${timestamp}${webhookSecret}`)
+    .digest('hex');
+
   const webhookPayload = {
     event: 'transaction.updated',
     data: {
       transaction: {
-        id: `test-tx-${Date.now()}`,
-        amount_in_cents: Math.round(pedido.total_pagado * 100),
+        id: transactionId,
+        amount_in_cents: amountInCents,
+        currency: 'COP',
         reference: pedido.id,
-        status: 'APPROVED',
+        status,
       },
     },
-    timestamp: Math.floor(Date.now() / 1000),
+    timestamp,
     signature: {
       properties: ['transaction.id', 'transaction.status', 'transaction.amount_in_cents'],
-      checksum: 'mock-checksum',
+      checksum,
     },
   };
 

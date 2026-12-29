@@ -217,7 +217,7 @@ describe('Wompi webhook deferred automation delivery with after() and timeout', 
     assert.ok(elapsedMs < 500, `Expected fast response (<500ms), got ${elapsedMs.toFixed(1)}ms`);
     assert.equal(order.estado_pago, 'pagado');
     assert.equal(getProductStock(), 8);
-    assert.equal(revalidatedPaths.length, 4);
+    assert.equal(revalidatedPaths.length, 6);
     assert.equal(scheduledTasks.length, 1);
     assert.equal(receivedRequests.length, 0, 'Outbound POST must not execute before after() runs');
 

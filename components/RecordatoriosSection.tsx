@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
   ChevronLeft,
@@ -12,6 +13,7 @@ import PersonalizadasProductCard from '@/components/PersonalizadasProductCard';
 import {
   EVENTOS,
   EVENTOS_BY_SLUG,
+  isEventoSlug,
   type EventoSlug,
 } from '@/lib/recordatorios-themes';
 
@@ -33,17 +35,35 @@ export interface RecordatorioCatalogProducto {
 interface RecordatoriosSectionProps {
   productos: RecordatorioCatalogProducto[];
   aromas: string[];
-  initialEvento: EventoSlug | null;
+  initialEvento?: EventoSlug | null;
+}
+
+function RecordatoriosSearchParamsSync({
+  onSyncEvento,
+}: {
+  onSyncEvento: (evento: EventoSlug | null) => void;
+}) {
+  const searchParams = useSearchParams();
+  const rawEvento = searchParams.get('evento');
+
+  useEffect(() => {
+    onSyncEvento(isEventoSlug(rawEvento) ? rawEvento : null);
+  }, [rawEvento, onSyncEvento]);
+
+  return null;
 }
 
 export default function RecordatoriosSection({
   productos,
   aromas,
-  initialEvento,
+  initialEvento = null,
 }: RecordatoriosSectionProps) {
   const [selectedEvento, setSelectedEvento] = useState<string>(
     initialEvento || 'TODOS'
   );
+  const handleSyncEvento = useCallback((evento: EventoSlug | null) => {
+    setSelectedEvento(evento || 'TODOS');
+  }, []);
   const filterBarRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -106,6 +126,9 @@ export default function RecordatoriosSection({
       aria-label="Recordatorios y detalles para tus eventos"
       className="py-5 sm:py-7 overflow-x-hidden"
     >
+      <Suspense fallback={null}>
+        <RecordatoriosSearchParamsSync onSyncEvento={handleSyncEvento} />
+      </Suspense>
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Barra de Filtros Limpia (Sin Iconos) con Flechas Horizontales */}
         <div className="relative flex items-center mt-2 sm:mt-4 mb-6">

@@ -156,9 +156,10 @@ export function ResponsiveBannerImage({
         alt={altText}
         fill
         quality={75}
-        priority={false}
+        priority={isFirst}
+        fetchPriority={isFirst ? 'high' : undefined}
         loading={isFirst ? 'eager' : 'lazy'}
-        sizes="(max-width: 639px) 150vw, (max-width: 1400px) 1200px, 1920px"
+        sizes="(max-width: 639px) 100vw, (max-width: 1400px) 1200px, 1920px"
         className="object-cover object-right sm:object-center transition-transform duration-500 ease-out group-hover/slide:scale-[1.02]"
       />
     </div>

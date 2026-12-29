@@ -40,7 +40,7 @@ export default function SkeletonImage({
       alt={alt}
       fill={fill}
       sizes={fill ? sizes : undefined}
-      priority={false}
+      priority={priority && !imgSrc.startsWith('data:')}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
       unoptimized={imgSrc.startsWith('data:')}

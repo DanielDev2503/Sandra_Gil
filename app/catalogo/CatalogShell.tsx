@@ -1,9 +1,11 @@
 'use client';
 
-import React, { Suspense, useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useMemo, useCallback, useEffect, useRef, useId } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AccessibleOverlay, { AccessibleOverlayClose } from '@/components/AccessibleOverlay';
+import DisclosureSection from '@/components/ui/DisclosureSection';
+import LiveRegion from '@/components/ui/LiveRegion';
 import { useCartActions } from '@/context/CartContext';
 import {
   Sparkles,
@@ -1049,6 +1051,18 @@ export default function CatalogShell({
   const displayedTotalCount = isServerPaginated
     ? serverTotalCount
     : filteredAndSortedProducts.length;
+
+  // Debounce live-region count announcements by 300ms to avoid speech flooding during fast typing
+  const [announcedTotalCount, setAnnouncedTotalCount] = useState<number>(displayedTotalCount);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setAnnouncedTotalCount(displayedTotalCount);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [displayedTotalCount]);
+
+  const desktopSearchId = useId();
+  const mobileSearchId = useId();
   const hasMoreToShow =
     visibleCount < filteredAndSortedProducts.length ||
     (isServerPaginated && serverHasMore);
@@ -1101,16 +1115,17 @@ export default function CatalogShell({
   ]);
 
   // ── 5. COMPONENTE DE CONTENIDO DE FILTROS (REUTILIZABLE DESKTOP Y MÓVIL) ──
-  const FilterContent = (
+  const renderFilterContent = (searchInputId: string, scope: 'desktop' | 'mobile') => (
     <div className="space-y-6 text-stone-800">
       {/* Cabecera del Panel */}
       <div className="flex items-center justify-between pb-3 border-b border-stone-200/80">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-brand-gold" />
+          <SlidersHorizontal className="w-4 h-4 text-brand-gold" aria-hidden="true" />
           <span className="font-serif font-medium text-stone-900 text-base">Filtros</span>
         </div>
         {activeFiltersCount > 0 && (
           <button
+            type="button"
             onClick={clearAllFilters}
             className="text-xs text-amber-900 hover:text-amber-700 font-medium underline cursor-pointer transition"
           >
@@ -1121,8 +1136,12 @@ export default function CatalogShell({
 
       {/* Buscador Rápido */}
       <div className="relative">
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+        <label htmlFor={searchInputId} className="sr-only">
+          Buscar vela o jabón en el catálogo
+        </label>
+        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" aria-hidden="true" />
         <input
+          id={searchInputId}
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -1131,345 +1150,273 @@ export default function CatalogShell({
         />
         {searchQuery && (
           <button
+            type="button"
             onClick={() => setSearchQuery('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+            aria-label="Limpiar búsqueda"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         )}
       </div>
 
       {/* ACORDEÓN 1: CATEGORÍA / TIPO DE PRODUCTO */}
-      <div className="border-b border-stone-200/70 pb-4">
-        <button
-          type="button"
-          onClick={() => toggleSection('categoria')}
-          className="w-full flex items-center justify-between py-1 text-left group cursor-pointer"
-        >
-          <span className="font-serif font-medium text-stone-900 text-sm group-hover:text-brand-brown transition">
-            Categoría
-          </span>
-          <div className="flex items-center gap-2">
-            {selectedTypes.length > 0 && (
-              <span className="w-2 h-2 rounded-full bg-brand-gold" />
-            )}
-            <ChevronDown
-              className={`w-4 h-4 text-stone-400 transition-transform duration-200 ${openSections.categoria ? 'rotate-180' : ''
-                }`}
-            />
-          </div>
-        </button>
-
-        {openSections.categoria && (
-          <div className="mt-3 space-y-2.5 pt-1">
-            {CATEGORY_DEFINITIONS.map((cat) => {
-              const isChecked = selectedTypes.includes(cat.id);
-              const count = categoryCounts[cat.id] || 0;
-              return (
-                <label
-                  key={cat.id}
-                  className="flex items-center justify-between gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer group"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => handleToggleType(cat.id)}
-                      className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold"
-                    />
-                    <span className={isChecked ? 'font-semibold text-stone-900' : ''}>
-                      {cat.label}
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 transition">
-                    ({count})
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <DisclosureSection
+        title="Categoría"
+        open={openSections.categoria}
+        onToggle={() => toggleSection('categoria')}
+        badge={
+          selectedTypes.length > 0 ? (
+            <span className="w-2 h-2 rounded-full bg-brand-gold" aria-hidden="true" />
+          ) : undefined
+        }
+        panelClassName="mt-3 space-y-2.5 pt-1"
+      >
+        {CATEGORY_DEFINITIONS.map((cat) => {
+          const isChecked = selectedTypes.includes(cat.id);
+          const count = categoryCounts[cat.id] || 0;
+          return (
+            <label
+              key={cat.id}
+              className="flex items-center justify-between gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer group"
+            >
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => handleToggleType(cat.id)}
+                  className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold"
+                />
+                <span className={isChecked ? 'font-semibold text-stone-900' : ''}>
+                  {cat.label}
+                </span>
+              </div>
+              <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 transition">
+                ({count})
+              </span>
+            </label>
+          );
+        })}
+      </DisclosureSection>
 
       {/* SECCIÓN: TEMPORADA */}
-      <div className="border-b border-stone-200/70 pb-4">
-        <button
-          type="button"
-          onClick={() => toggleSection('temporada')}
-          className="w-full flex items-center justify-between py-1 text-left group cursor-pointer"
-        >
-          <span className="font-serif font-medium text-stone-900 text-sm group-hover:text-brand-brown transition">
-            Temporada
-          </span>
-          <div className="flex items-center gap-2">
-            {selectedTemporada !== 'TODAS' && (
-              <span className="w-2 h-2 rounded-full bg-brand-gold" />
-            )}
-            <ChevronDown
-              className={`w-4 h-4 text-stone-400 transition-transform duration-200 ${openSections.temporada ? 'rotate-180' : ''
+      <DisclosureSection
+        title="Temporada"
+        open={openSections.temporada}
+        onToggle={() => toggleSection('temporada')}
+        badge={
+          selectedTemporada !== 'TODAS' ? (
+            <span className="w-2 h-2 rounded-full bg-brand-gold" aria-hidden="true" />
+          ) : undefined
+        }
+        panelClassName="mt-3 space-y-1.5 pt-1"
+      >
+        {[
+          { id: 'TODAS', label: 'Todas las Temporadas' },
+          { id: 'navidad', label: 'Navideña ' },
+          { id: 'otono', label: 'Otoño ' },
+          { id: 'amor_amistad', label: 'Amor & Amistad ' },
+          { id: 'primavera', label: 'Primavera ' },
+        ].map((temp) => {
+          const isSelected = selectedTemporada === temp.id;
+          const count = temporadaCounts[temp.id as keyof typeof temporadaCounts] || 0;
+          return (
+            <button
+              key={temp.id}
+              type="button"
+              onClick={() => handleSelectTemporada(temp.id)}
+              aria-pressed={isSelected}
+              className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${isSelected
+                  ? 'bg-amber-50 text-amber-950 font-medium border border-amber-200/80 shadow-2xs'
+                  : 'text-stone-600 hover:bg-stone-50 border border-transparent'
                 }`}
-            />
-          </div>
-        </button>
-
-        {openSections.temporada && (
-          <div className="mt-3 space-y-1.5 pt-1">
-            {[
-              { id: 'TODAS', label: 'Todas las Temporadas' },
-              { id: 'navidad', label: 'Navideña ' },
-              { id: 'otono', label: 'Otoño ' },
-              { id: 'amor_amistad', label: 'Amor & Amistad ' },
-              { id: 'primavera', label: 'Primavera ' },
-            ].map((temp) => {
-              const isSelected = selectedTemporada === temp.id;
-              const count = temporadaCounts[temp.id as keyof typeof temporadaCounts] || 0;
-              return (
-                <button
-                  key={temp.id}
-                  type="button"
-                  onClick={() => handleSelectTemporada(temp.id)}
-                  className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${isSelected
-                      ? 'bg-amber-50 text-amber-950 font-medium border border-amber-200/80 shadow-2xs'
-                      : 'text-stone-600 hover:bg-stone-50 border border-transparent'
-                    }`}
-                >
-                  <span className="truncate">{temp.label}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-amber-200/60 text-amber-900 font-medium' : 'bg-stone-100 text-stone-600'
-                      }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+            >
+              <span className="truncate">{temp.label}</span>
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-amber-200/60 text-amber-900 font-medium' : 'bg-stone-100 text-stone-600'
+                  }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </DisclosureSection>
 
       {/* ACORDEÓN 2: RANGO DE PRECIO */}
-      <div className="border-b border-stone-200/70 pb-4">
-        <button
-          type="button"
-          onClick={() => toggleSection('precio')}
-          className="w-full flex items-center justify-between py-1 text-left group cursor-pointer"
-        >
-          <span className="font-serif font-medium text-stone-900 text-sm group-hover:text-brand-brown transition">
-            Rango de Precio
+      <DisclosureSection
+        title="Rango de Precio"
+        open={openSections.precio}
+        onToggle={() => toggleSection('precio')}
+        badge={
+          priceRange[0] > minPriceAbsolute || priceRange[1] < maxPriceAbsolute ? (
+            <span className="w-2 h-2 rounded-full bg-brand-gold" aria-hidden="true" />
+          ) : undefined
+        }
+        panelClassName="mt-3 space-y-3 pt-1"
+      >
+        <div className="flex items-center justify-between text-xs text-stone-600 font-mono">
+          <span className="px-2 py-1 bg-stone-100 rounded border border-stone-200">
+            ${priceRange[0].toLocaleString('es-CO')}
           </span>
-          <div className="flex items-center gap-2">
-            {(priceRange[0] > minPriceAbsolute || priceRange[1] < maxPriceAbsolute) && (
-              <span className="w-2 h-2 rounded-full bg-brand-gold" />
-            )}
-            <ChevronDown
-              className={`w-4 h-4 text-stone-400 transition-transform duration-200 ${openSections.precio ? 'rotate-180' : ''
-                }`}
-            />
-          </div>
-        </button>
+          <span className="text-stone-600">—</span>
+          <span className="px-2 py-1 bg-stone-100 rounded border border-stone-200">
+            ${priceRange[1].toLocaleString('es-CO')}
+          </span>
+        </div>
 
-        {openSections.precio && (
-          <div className="mt-3 space-y-3 pt-1">
-            <div className="flex items-center justify-between text-xs text-stone-600 font-mono">
-              <span className="px-2 py-1 bg-stone-100 rounded border border-stone-200">
-                ${priceRange[0].toLocaleString('es-CO')}
-              </span>
-              <span className="text-stone-600">—</span>
-              <span className="px-2 py-1 bg-stone-100 rounded border border-stone-200">
-                ${priceRange[1].toLocaleString('es-CO')}
-              </span>
-            </div>
+        <input
+          type="range"
+          min={minPriceAbsolute}
+          max={maxPriceAbsolute}
+          step={1000}
+          value={priceRange[1]}
+          onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
+          className="w-full h-1.5 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600"
+          aria-label="Precio máximo"
+        />
 
-            <input
-              type="range"
-              min={minPriceAbsolute}
-              max={maxPriceAbsolute}
-              step={1000}
-              value={priceRange[1]}
-              onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
-              className="w-full h-1.5 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600"
-              aria-label="Precio máximo"
-            />
+        <div className="flex justify-between text-[10px] text-stone-600">
+          <span>Mín: ${minPriceAbsolute.toLocaleString('es-CO')}</span>
+          <span>Máx: ${maxPriceAbsolute.toLocaleString('es-CO')}</span>
+        </div>
 
-            <div className="flex justify-between text-[10px] text-stone-600">
-              <span>Mín: ${minPriceAbsolute.toLocaleString('es-CO')}</span>
-              <span>Máx: ${maxPriceAbsolute.toLocaleString('es-CO')}</span>
-            </div>
-
-            {(priceRange[0] > minPriceAbsolute || priceRange[1] < maxPriceAbsolute) && (
-              <button
-                type="button"
-                onClick={() => setPriceRange([minPriceAbsolute, maxPriceAbsolute])}
-                className="text-[11px] text-amber-800 hover:text-amber-900 underline cursor-pointer pt-1 block"
-              >
-                Limpiar rango de precio
-              </button>
-            )}
-          </div>
+        {(priceRange[0] > minPriceAbsolute || priceRange[1] < maxPriceAbsolute) && (
+          <button
+            type="button"
+            onClick={() => setPriceRange([minPriceAbsolute, maxPriceAbsolute])}
+            className="text-[11px] text-amber-800 hover:text-amber-900 underline cursor-pointer pt-1 block"
+          >
+            Limpiar rango de precio
+          </button>
         )}
-      </div>
+      </DisclosureSection>
 
       {/* ACORDEÓN 3: AROMA */}
       {aromaList.length > 0 && (
-        <div className="border-b border-stone-200/70 pb-4">
-          <button
-            type="button"
-            onClick={() => toggleSection('aroma')}
-            className="w-full flex items-center justify-between py-1 text-left group cursor-pointer"
-          >
-            <span className="font-serif font-medium text-stone-900 text-sm group-hover:text-brand-brown transition">
-              Aroma
-            </span>
-            <div className="flex items-center gap-2">
-              {selectedAromas.length > 0 && (
-                <span className="text-[10px] bg-amber-100 text-amber-900 font-bold px-1.5 py-0.2 rounded-full">
-                  {selectedAromas.length}
+        <DisclosureSection
+          title="Aroma"
+          open={openSections.aroma}
+          onToggle={() => toggleSection('aroma')}
+          badge={
+            selectedAromas.length > 0 ? (
+              <span className="text-[10px] bg-amber-100 text-amber-900 font-bold px-1.5 py-0.2 rounded-full">
+                {selectedAromas.length}
+              </span>
+            ) : undefined
+          }
+          panelClassName="mt-3 space-y-2 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-stone-200 pt-1"
+        >
+          {aromaList.map(({ name, count }) => {
+            const isChecked = selectedAromas.includes(name);
+            return (
+              <label
+                key={name}
+                className="flex items-center justify-between gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer group"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => handleToggleAroma(name)}
+                    className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold shrink-0"
+                  />
+                  <span className={`truncate ${isChecked ? 'font-semibold text-stone-900' : ''}`}>
+                    {formatAromaLabel(name)}
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 shrink-0">
+                  ({count})
                 </span>
-              )}
-              <ChevronDown
-                className={`w-4 h-4 text-stone-400 transition-transform duration-200 ${openSections.aroma ? 'rotate-180' : ''
-                  }`}
-              />
-            </div>
-          </button>
-
-          {openSections.aroma && (
-            <div className="mt-3 space-y-2 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-stone-200 pt-1">
-              {aromaList.map(({ name, count }) => {
-                const isChecked = selectedAromas.includes(name);
-                return (
-                  <label
-                    key={name}
-                    className="flex items-center justify-between gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => handleToggleAroma(name)}
-                        className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold shrink-0"
-                      />
-                      <span className={`truncate ${isChecked ? 'font-semibold text-stone-900' : ''}`}>
-                        {formatAromaLabel(name)}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 shrink-0">
-                      ({count})
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          )}
-        </div>
+              </label>
+            );
+          })}
+        </DisclosureSection>
       )}
 
       {/* ACORDEÓN 4: MATERIAL */}
       {materialList.length > 0 && (
-        <div className="border-b border-stone-200/70 pb-4">
-          <button
-            type="button"
-            onClick={() => toggleSection('material')}
-            className="w-full flex items-center justify-between py-1 text-left group cursor-pointer"
-          >
-            <span className="font-serif font-medium text-stone-900 text-sm group-hover:text-brand-brown transition">
-              Material
-            </span>
-            <div className="flex items-center gap-2">
-              {selectedMaterials.length > 0 && (
-                <span className="text-[10px] bg-amber-100 text-amber-900 font-bold px-1.5 py-0.2 rounded-full">
-                  {selectedMaterials.length}
+        <DisclosureSection
+          title="Material"
+          open={openSections.material}
+          onToggle={() => toggleSection('material')}
+          badge={
+            selectedMaterials.length > 0 ? (
+              <span className="text-[10px] bg-amber-100 text-amber-900 font-bold px-1.5 py-0.2 rounded-full">
+                {selectedMaterials.length}
+              </span>
+            ) : undefined
+          }
+          panelClassName="mt-3 space-y-2 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-stone-200 pt-1"
+        >
+          {materialList.map(({ name, count }) => {
+            const isChecked = selectedMaterials.includes(name);
+            return (
+              <label
+                key={name}
+                className="flex items-center justify-between gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer group"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => handleToggleMaterial(name)}
+                    className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold shrink-0"
+                  />
+                  <span className={`truncate ${isChecked ? 'font-semibold text-stone-900' : ''}`}>
+                    {formatAromaLabel(name)}
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 shrink-0">
+                  ({count})
                 </span>
-              )}
-              <ChevronDown
-                className={`w-4 h-4 text-stone-400 transition-transform duration-200 ${openSections.material ? 'rotate-180' : ''
-                  }`}
-              />
-            </div>
-          </button>
-
-          {openSections.material && (
-            <div className="mt-3 space-y-2 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-stone-200 pt-1">
-              {materialList.map(({ name, count }) => {
-                const isChecked = selectedMaterials.includes(name);
-                return (
-                  <label
-                    key={name}
-                    className="flex items-center justify-between gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => handleToggleMaterial(name)}
-                        className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold shrink-0"
-                      />
-                      <span className={`truncate ${isChecked ? 'font-semibold text-stone-900' : ''}`}>
-                        {formatAromaLabel(name)}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 shrink-0">
-                      ({count})
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          )}
-        </div>
+              </label>
+            );
+          })}
+        </DisclosureSection>
       )}
 
       {/* ACORDEÓN 5: RELEVANCIA / ORDEN */}
-      <div className="pb-2">
-        <button
-          type="button"
-          onClick={() => toggleSection('orden')}
-          className="w-full flex items-center justify-between py-1 text-left group cursor-pointer"
-        >
-          <span className="font-serif font-medium text-stone-900 text-sm group-hover:text-brand-brown transition">
-            Ordenar Por
-          </span>
-          <div className="flex items-center gap-2">
-            {sortOrder !== 'relevancia' && <span className="w-2 h-2 rounded-full bg-brand-gold" />}
-            <ChevronDown
-              className={`w-4 h-4 text-stone-400 transition-transform duration-200 ${openSections.orden ? 'rotate-180' : ''
-                }`}
+      <DisclosureSection
+        title="Ordenar Por"
+        open={openSections.orden}
+        onToggle={() => toggleSection('orden')}
+        badge={
+          sortOrder !== 'relevancia' ? (
+            <span className="w-2 h-2 rounded-full bg-brand-gold" aria-hidden="true" />
+          ) : undefined
+        }
+        className="pb-2"
+        panelClassName="mt-3 space-y-2 pt-1"
+      >
+        {[
+          { id: 'relevancia', label: 'Relevancia (predeterminado)' },
+          { id: 'precio-asc', label: 'Precio: Menor a Mayor' },
+          { id: 'precio-desc', label: 'Precio: Mayor a Menor' },
+          { id: 'nombre-asc', label: 'Nombre: A - Z' },
+          { id: 'nombre-desc', label: 'Nombre: Z - A' },
+        ].map((opt) => (
+          <label
+            key={opt.id}
+            className="flex items-center gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer"
+          >
+            <input
+              type="radio"
+              name={`${scope}-sortOrder`}
+              checked={sortOrder === opt.id}
+              onChange={() =>
+                setSortOrder(
+                  opt.id as 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre-asc' | 'nombre-desc'
+                )
+              }
+              className="w-4 h-4 text-amber-600 border-stone-300 focus:ring-amber-500/30 accent-brand-gold cursor-pointer"
             />
-          </div>
-        </button>
-
-        {openSections.orden && (
-          <div className="mt-3 space-y-2 pt-1">
-            {[
-              { id: 'relevancia', label: 'Relevancia (predeterminado)' },
-              { id: 'precio-asc', label: 'Precio: Menor a Mayor' },
-              { id: 'precio-desc', label: 'Precio: Mayor a Menor' },
-              { id: 'nombre-asc', label: 'Nombre: A - Z' },
-              { id: 'nombre-desc', label: 'Nombre: Z - A' },
-            ].map((opt) => (
-              <label
-                key={opt.id}
-                className="flex items-center gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer"
-              >
-                <input
-                  type="radio"
-                  name="sortOrder"
-                  checked={sortOrder === opt.id}
-                  onChange={() =>
-                    setSortOrder(
-                      opt.id as 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre-asc' | 'nombre-desc'
-                    )
-                  }
-                  className="w-4 h-4 text-amber-600 border-stone-300 focus:ring-amber-500/30 accent-brand-gold cursor-pointer"
-                />
-                <span className={sortOrder === opt.id ? 'font-semibold text-stone-900' : ''}>
-                  {opt.label}
-                </span>
-              </label>
-            ))}
-          </div>
-        )}
-      </div>
+            <span className={sortOrder === opt.id ? 'font-semibold text-stone-900' : ''}>
+              {opt.label}
+            </span>
+          </label>
+        ))}
+      </DisclosureSection>
     </div>
   );
 
@@ -1515,11 +1462,11 @@ export default function CatalogShell({
 
         {/* Barra superior limpia: Contador General y Botón de Filtros Móvil */}
         <div className="flex items-center justify-between pb-3.5 border-b border-stone-200/60 mb-5 gap-4">
-          <div className="flex items-center gap-3">
+          <LiveRegion politeness="polite" role="status" className="flex items-center gap-3">
             <span className="text-xs sm:text-sm text-stone-500 font-light">
-              Mostrando <strong className="font-semibold text-stone-900">{displayedTotalCount}</strong> de {catalogTotalCount} piezas
+              Mostrando <strong className="font-semibold text-stone-900">{announcedTotalCount}</strong> de {catalogTotalCount} piezas
             </span>
-          </div>
+          </LiveRegion>
 
           {/* Botón trigger para Drawer en Móvil (< lg) */}
           <button
@@ -1541,7 +1488,7 @@ export default function CatalogShell({
         <div className="lg:grid lg:grid-cols-4 lg:gap-7 xl:gap-8 items-start">
           {/* ── SIDEBAR DESKTOP FIJO (STICKY) ───────────────────────────── */}
           <aside className="hidden lg:block lg:col-span-1 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-3 bg-white/70 backdrop-blur-xs p-5 rounded-2xl border border-stone-200/70 shadow-2xs [scrollbar-width:thin]">
-            {FilterContent}
+            {renderFilterContent(desktopSearchId, 'desktop')}
           </aside>
 
           {/* ── GRILLA PRINCIPAL DE PRODUCTOS A 4 COLUMNAS EN DESKTOP ───── */}
@@ -1558,46 +1505,63 @@ export default function CatalogShell({
                   return (
                     <button
                       key={t}
+                      type="button"
                       onClick={() => handleToggleType(t)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 transition"
+                      aria-label={`Quitar filtro de categoría: ${label}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 transition cursor-pointer"
                     >
                       <span>{label}</span>
-                      <X className="w-3 h-3 text-stone-400 hover:text-red-600" />
+                      <X className="w-3 h-3 text-stone-400 hover:text-red-600" aria-hidden="true" />
                     </button>
                   );
                 })}
 
                 {/* Chip de Temporada */}
-                {selectedTemporada !== 'TODAS' && (
-                  <button
-                    onClick={() => handleSelectTemporada('TODAS')}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 transition"
-                  >
-                    <span>
-                      Temporada:{' '}
-                      {selectedTemporada === 'navidad'
-                        ? 'Navideña 🎄'
-                        : selectedTemporada === 'otono'
-                          ? 'Otoño 🍂'
-                          : selectedTemporada === 'amor_amistad'
-                            ? 'Amor & Amistad 💖'
-                            : selectedTemporada === 'primavera'
-                              ? 'Primavera 🌸'
-                              : selectedTemporada}
-                    </span>
-                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" />
-                  </button>
-                )}
+                {selectedTemporada !== 'TODAS' && (() => {
+                  const temporadaText =
+                    selectedTemporada === 'navidad'
+                      ? 'Navideña'
+                      : selectedTemporada === 'otono'
+                        ? 'Otoño'
+                        : selectedTemporada === 'amor_amistad'
+                          ? 'Amor & Amistad'
+                          : selectedTemporada === 'primavera'
+                            ? 'Primavera'
+                            : selectedTemporada;
+                  const temporadaDisplay =
+                    selectedTemporada === 'navidad'
+                      ? 'Navideña 🎄'
+                      : selectedTemporada === 'otono'
+                        ? 'Otoño 🍂'
+                        : selectedTemporada === 'amor_amistad'
+                          ? 'Amor & Amistad 💖'
+                          : selectedTemporada === 'primavera'
+                            ? 'Primavera 🌸'
+                            : selectedTemporada;
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectTemporada('TODAS')}
+                      aria-label={`Quitar filtro de temporada: ${temporadaText}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 transition cursor-pointer"
+                    >
+                      <span>Temporada: {temporadaDisplay}</span>
+                      <X className="w-3 h-3 text-stone-400 hover:text-red-600" aria-hidden="true" />
+                    </button>
+                  );
+                })()}
 
                 {/* Chips de Aroma */}
                 {selectedAromas.map((a) => (
                   <button
                     key={a}
+                    type="button"
                     onClick={() => handleToggleAroma(a)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 transition"
+                    aria-label={`Quitar filtro de aroma: ${formatAromaLabel(a)}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 transition cursor-pointer"
                   >
                     <span>Aroma: {formatAromaLabel(a)}</span>
-                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" />
+                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" aria-hidden="true" />
                   </button>
                 ))}
 
@@ -1605,42 +1569,49 @@ export default function CatalogShell({
                 {selectedMaterials.map((m) => (
                   <button
                     key={m}
+                    type="button"
                     onClick={() => handleToggleMaterial(m)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 transition"
+                    aria-label={`Quitar filtro de material: ${m}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 transition cursor-pointer"
                   >
                     <span>Material: {m}</span>
-                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" />
+                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" aria-hidden="true" />
                   </button>
                 ))}
 
                 {/* Chip de Rango de Precio */}
                 {(priceRange[0] > minPriceAbsolute || priceRange[1] < maxPriceAbsolute) && (
                   <button
+                    type="button"
                     onClick={() => setPriceRange([minPriceAbsolute, maxPriceAbsolute])}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 transition"
+                    aria-label={`Quitar filtro de precio: $${priceRange[0].toLocaleString('es-CO')} a $${priceRange[1].toLocaleString('es-CO')}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 transition cursor-pointer"
                   >
                     <span>
                       ${priceRange[0].toLocaleString('es-CO')} - ${priceRange[1].toLocaleString('es-CO')}
                     </span>
-                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" />
+                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" aria-hidden="true" />
                   </button>
                 )}
 
                 {/* Chip de Búsqueda */}
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 transition"
+                    aria-label={`Quitar filtro de búsqueda: ${searchQuery}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-stone-300/80 rounded-full text-xs text-stone-800 hover:border-red-300 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 transition cursor-pointer"
                   >
                     <span>Búsqueda: &ldquo;{searchQuery}&rdquo;</span>
-                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" />
+                    <X className="w-3 h-3 text-stone-400 hover:text-red-600" aria-hidden="true" />
                   </button>
                 )}
 
                 {/* Botón Restablecer Todo */}
                 <button
+                  type="button"
                   onClick={clearAllFilters}
-                  className="text-xs text-amber-900 hover:text-amber-700 font-semibold underline ml-auto pl-2 transition"
+                  className="text-xs text-amber-900 hover:text-amber-700 font-semibold underline ml-auto pl-2 transition cursor-pointer"
                 >
                   Limpiar todo
                 </button>
@@ -1753,7 +1724,7 @@ export default function CatalogShell({
 
         {/* Contenido scrolleable con acordeones */}
         <div className="flex-1 overflow-y-auto p-5 scrollbar-thin">
-          {FilterContent}
+          {renderFilterContent(mobileSearchId, 'mobile')}
         </div>
 
         {/* Barra Inferior Fija de Acción */}

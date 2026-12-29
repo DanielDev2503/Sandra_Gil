@@ -8,7 +8,9 @@ import {
   trackBeginCheckout,
   trackWhatsAppClick,
 } from '@/lib/analytics';
-import { ArrowLeft, CreditCard, MessageCircle, ShoppingBag, Truck, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CreditCard, MessageCircle, ShoppingBag, Truck, ShieldCheck, AlertCircle } from 'lucide-react';
+import FormField from '@/components/ui/FormField';
+import LiveRegion from '@/components/ui/LiveRegion';
 
 const WA_NUMBER = '573175752029';
 import Link from 'next/link';
@@ -36,7 +38,14 @@ export default function CheckoutPage() {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const nombreRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const telefonoRef = useRef<HTMLInputElement>(null);
+  const ciudadIdRef = useRef<HTMLSelectElement>(null);
+  const direccionRef = useRef<HTMLInputElement>(null);
   const isClient = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -123,14 +132,34 @@ export default function CheckoutPage() {
       tempErrors.telefono = 'Debe ser un número celular de 10 dígitos (Ej: 3001234567)';
     }
 
+    if (!formData.ciudadId) {
+      tempErrors.ciudadId = 'Selecciona una ciudad o municipio de destino';
+    }
+
     if (!formData.direccion.trim()) tempErrors.direccion = 'La dirección de envío es obligatoria';
 
     setErrors(tempErrors);
+
+    const fieldRefs: Record<string, React.RefObject<HTMLElement | null>> = {
+      nombre: nombreRef,
+      email: emailRef,
+      telefono: telefonoRef,
+      ciudadId: ciudadIdRef,
+      direccion: direccionRef,
+    };
+    const firstInvalidField = ['nombre', 'email', 'telefono', 'ciudadId', 'direccion'].find(
+      (field) => Boolean(tempErrors[field])
+    );
+    if (firstInvalidField) {
+      fieldRefs[firstInvalidField]?.current?.focus();
+    }
+
     return Object.keys(tempErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError('');
     if (!validate()) return;
 
     setIsLoading(true);
@@ -222,7 +251,7 @@ export default function CheckoutPage() {
       wompiForm.submit();
     } catch (err) {
       console.error(err);
-      alert('Ocurrió un error al procesar tu pedido. Por favor intenta de nuevo.');
+      setSubmitError('Ocurrió un error al procesar tu pedido. Por favor intenta de nuevo.');
       setIsLoading(false);
     }
   };
@@ -249,90 +278,122 @@ export default function CheckoutPage() {
               <Truck className="w-5 h-5 text-[#A68F81] shrink-0" /> Datos de Envío y Contacto
             </h2>
 
-            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
               {/* Full Name */}
-              <div>
-                <label htmlFor="nombre" className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
-                  Nombre Completo *
-                </label>
-                <input
-                  type="text"
-                  id="nombre"
-                  name="nombre"
-                  value={formData.nombre}
-                  onChange={handleChange}
-                  className={`w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] ${
-                    errors.nombre ? 'border-red-400' : 'border-stone-300'
-                  }`}
-                  placeholder="Ej: Carolina Restrepo"
-                />
-                {errors.nombre && <p className="text-xs text-red-500 mt-1">{errors.nombre}</p>}
-              </div>
+              <FormField
+                id="nombre"
+                label="Nombre Completo"
+                required
+                error={errors.nombre}
+              >
+                {(fieldProps) => (
+                  <input
+                    ref={nombreRef}
+                    type="text"
+                    name="nombre"
+                    autoComplete="name"
+                    value={formData.nombre}
+                    onChange={handleChange}
+                    className={`w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] focus-visible:ring-2 focus-visible:ring-[#A68F81]/40 ${
+                      errors.nombre ? 'border-red-400' : 'border-stone-300'
+                    }`}
+                    placeholder="Ej: Carolina Restrepo"
+                    {...fieldProps}
+                  />
+                )}
+              </FormField>
 
               {/* Email & Phone (stacked on mobile, 2 columns on sm+) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
-                    Correo Electrónico *
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className={`w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] ${
-                      errors.email ? 'border-red-400' : 'border-stone-300'
-                    }`}
-                    placeholder="ejemplo@correo.com"
-                  />
-                  {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
-                </div>
-                <div>
-                  <label htmlFor="telefono" className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5 flex items-center justify-between">
-                    <span>Teléfono Celular *</span>
+                <FormField
+                  id="email"
+                  label="Correo Electrónico"
+                  required
+                  error={errors.email}
+                >
+                  {(fieldProps) => (
+                    <input
+                      ref={emailRef}
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      className={`w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] focus-visible:ring-2 focus-visible:ring-[#A68F81]/40 ${
+                        errors.email ? 'border-red-400' : 'border-stone-300'
+                      }`}
+                      placeholder="ejemplo@correo.com"
+                      {...fieldProps}
+                    />
+                  )}
+                </FormField>
+
+                <FormField
+                  id="telefono"
+                  label="Teléfono Celular"
+                  labelRight={
                     <span className="text-[10px] lowercase text-stone-400 font-normal">Requerido Wompi</span>
-                  </label>
-                  <input
-                    type="tel"
-                    id="telefono"
-                    name="telefono"
-                    value={formData.telefono}
-                    onChange={handleChange}
-                    className={`w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] ${
-                      errors.telefono ? 'border-red-400' : 'border-stone-300'
-                    }`}
-                    placeholder="Ej: 3123456789"
-                  />
-                  {errors.telefono && <p className="text-xs text-red-500 mt-1">{errors.telefono}</p>}
-                </div>
+                  }
+                  required
+                  error={errors.telefono}
+                >
+                  {(fieldProps) => (
+                    <input
+                      ref={telefonoRef}
+                      type="tel"
+                      name="telefono"
+                      autoComplete="tel"
+                      value={formData.telefono}
+                      onChange={handleChange}
+                      className={`w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] focus-visible:ring-2 focus-visible:ring-[#A68F81]/40 ${
+                        errors.telefono ? 'border-red-400' : 'border-stone-300'
+                      }`}
+                      placeholder="Ej: 3123456789"
+                      {...fieldProps}
+                    />
+                  )}
+                </FormField>
               </div>
 
               {/* City Selection */}
               <div>
-                <label htmlFor="ciudadId" className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5 flex items-center justify-between">
-                  <span>Ciudad o Municipio de Destino *</span>
-                  <span className="text-[10px] text-stone-400 font-normal">Aliado Servientrega</span>
-                </label>
-                <select
+                <FormField
                   id="ciudadId"
-                  name="ciudadId"
-                  value={formData.ciudadId}
-                  onChange={handleChange}
-                  className="w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border border-stone-300 rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] cursor-pointer"
+                  label="Ciudad o Municipio de Destino"
+                  labelRight={
+                    <span className="text-[10px] text-stone-400 font-normal">Aliado Servientrega</span>
+                  }
+                  required
+                  error={errors.ciudadId}
                 >
-                  {COLOMBIA_CITIES.map((city) => (
-                    <option key={city.id} value={city.id}>
-                      {city.name} ({city.departamento})
-                    </option>
-                  ))}
-                </select>
+                  {(fieldProps) => (
+                    <select
+                      ref={ciudadIdRef}
+                      name="ciudadId"
+                      autoComplete="address-level2"
+                      value={formData.ciudadId}
+                      onChange={handleChange}
+                      className="w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border border-stone-300 rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] focus-visible:ring-2 focus-visible:ring-[#A68F81]/40 cursor-pointer"
+                      {...fieldProps}
+                    >
+                      {COLOMBIA_CITIES.map((city) => (
+                        <option key={city.id} value={city.id}>
+                          {city.name} ({city.departamento})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </FormField>
 
                 {/* Dynamic Delivery Time & Shipping Fee Alert Card below select */}
-                <div className="mt-3 bg-amber-50/70 border border-amber-200/80 rounded-md p-3.5 text-xs text-amber-950 space-y-1.5">
+                <LiveRegion
+                  politeness="polite"
+                  role="status"
+                  className="mt-3 bg-amber-50/70 border border-amber-200/80 rounded-md p-3.5 text-xs text-amber-950 space-y-1.5"
+                >
                   <div className="flex items-center justify-between font-semibold">
                     <span className="flex items-center gap-1.5">
-                      <Truck className="w-4 h-4 text-amber-700 shrink-0" />
+                      <Truck className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
                       <span>Zona: {SHIPPING_ZONES[selectedCity.zone].name}</span>
                     </span>
                     <span className={shippingCost === 0 ? 'text-amber-700 font-bold' : 'text-amber-900 font-bold'}>
@@ -342,43 +403,60 @@ export default function CheckoutPage() {
                   <p className="text-stone-600 text-[11px] leading-relaxed">
                     ⏱️ <strong>Tiempo estimado de entrega:</strong> {deliveryInfo.totalRangeText} ({deliveryInfo.breakdownText}).
                   </p>
-                </div>
+                </LiveRegion>
               </div>
 
               {/* Shipping Address */}
-              <div>
-                <label htmlFor="direccion" className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
-                  Dirección Completa (Calle, Cra, Apto, Casa) *
-                </label>
-                <input
-                  type="text"
-                  id="direccion"
-                  name="direccion"
-                  value={formData.direccion}
-                  onChange={handleChange}
-                  className={`w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] ${
-                    errors.direccion ? 'border-red-400' : 'border-stone-300'
-                  }`}
-                  placeholder="Ej: Calle 127 # 45 - 20, Apto 402"
-                />
-                {errors.direccion && <p className="text-xs text-red-500 mt-1">{errors.direccion}</p>}
-              </div>
+              <FormField
+                id="direccion"
+                label="Dirección Completa (Calle, Cra, Apto, Casa)"
+                required
+                error={errors.direccion}
+              >
+                {(fieldProps) => (
+                  <input
+                    ref={direccionRef}
+                    type="text"
+                    name="direccion"
+                    autoComplete="street-address"
+                    value={formData.direccion}
+                    onChange={handleChange}
+                    className={`w-full p-3 sm:p-3.5 text-base sm:text-sm min-h-[44px] bg-stone-50 border rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] focus-visible:ring-2 focus-visible:ring-[#A68F81]/40 ${
+                      errors.direccion ? 'border-red-400' : 'border-stone-300'
+                    }`}
+                    placeholder="Ej: Calle 127 # 45 - 20, Apto 402"
+                    {...fieldProps}
+                  />
+                )}
+              </FormField>
 
               {/* Delivery Notes */}
-              <div>
-                <label htmlFor="notas" className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
-                  Notas de Entrega (Opcional)
-                </label>
-                <textarea
-                  id="notas"
-                  name="notas"
-                  value={formData.notas}
-                  onChange={handleChange}
-                  rows={3}
-                  className="w-full p-3 sm:p-3.5 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] resize-none"
-                  placeholder="Ej: Dejar en portería. Timbrar en el apto 402."
-                />
-              </div>
+              <FormField
+                id="notas"
+                label="Notas de Entrega (Opcional)"
+              >
+                {(fieldProps) => (
+                  <textarea
+                    name="notas"
+                    value={formData.notas}
+                    onChange={handleChange}
+                    rows={3}
+                    className="w-full p-3 sm:p-3.5 text-base sm:text-sm bg-stone-50 border border-stone-300 rounded-sm outline-hidden transition focus:bg-white focus:border-[#A68F81] focus-visible:ring-2 focus-visible:ring-[#A68F81]/40 resize-none"
+                    placeholder="Ej: Dejar en portería. Timbrar en el apto 402."
+                    {...fieldProps}
+                  />
+                )}
+              </FormField>
+
+              {/* Inline submission error banner (always mounted live region) */}
+              <LiveRegion role="alert" politeness="assertive">
+                {submitError ? (
+                  <div className="flex items-start gap-2.5 rounded-md border border-red-300 bg-red-50 px-3.5 py-3 text-xs text-red-800">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" aria-hidden="true" />
+                    <span>{submitError}</span>
+                  </div>
+                ) : null}
+              </LiveRegion>
 
               {/* Pay Button: Full width w-full with min-h-[44px] */}
               <button

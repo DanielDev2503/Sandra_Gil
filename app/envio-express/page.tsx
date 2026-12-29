@@ -71,7 +71,7 @@ export default function ExpressShippingPage() {
     <div className="flex flex-col min-h-screen bg-brand-cream">
       <Header />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Header / Hero Section (Sin párrafo redundante) */}
         <section className="bg-gradient-to-b from-[#F5EDD8] via-[#FAF6ED] to-brand-cream py-8 sm:py-12 border-b border-brand-gold/20">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-3">

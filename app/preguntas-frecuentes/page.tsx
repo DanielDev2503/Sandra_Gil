@@ -94,7 +94,7 @@ export default async function FAQPage() {
 
       <Header />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Breadcrumb navigation */}
         <div className="bg-[#F7F3EC] border-b border-stone-200/40 py-2.5">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

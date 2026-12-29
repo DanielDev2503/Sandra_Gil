@@ -15,7 +15,7 @@ export default function NotFound() {
     <div className="flex flex-col min-h-screen bg-brand-cream text-[#2C2A29]">
       <Header />
 
-      <main className="flex-1 flex items-center justify-center py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full text-center space-y-6">
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-brand-gold/10 text-brand-gold mx-auto border border-brand-gold/20 shadow-xs">
             <Sparkles className="w-10 h-10" />

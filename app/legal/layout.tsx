@@ -17,7 +17,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
     <div className="flex flex-col min-h-screen bg-brand-cream">
       <Header />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Legal header banner */}
         <div className="bg-brand-brown text-white py-10 border-b border-brand-gold/20">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 flex items-center gap-3">

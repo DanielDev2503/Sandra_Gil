@@ -47,7 +47,7 @@ export default function StoreShell({
       {/* Navigation Header */}
       <Header />
 
-      <main className="flex-1 flex flex-col">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col">
         {/* 1. Hero Banner Carousel editorial e-commerce */}
         <HeroBannerCarousel />
 

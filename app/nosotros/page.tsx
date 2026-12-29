@@ -61,7 +61,7 @@ export default function NosotrosPage() {
     <div className="flex-1 flex flex-col min-h-screen bg-[#FAF8F5]">
       <Header />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* ── HERO ────────────────────────────────────────── */}
         <section className="relative overflow-hidden bg-brand-cream py-6 sm:py-10 md:py-12 border-b border-stone-200/40">
           {/* Decorative background circles */}

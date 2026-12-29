@@ -120,7 +120,7 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
       </header>
 
       {/* Main container */}
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
         <div className="bg-white rounded-lg border border-stone-200/60 shadow-md p-6 sm:p-10 space-y-8">
           
           {/* Status Header Banner */}

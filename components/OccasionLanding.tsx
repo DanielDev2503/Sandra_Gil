@@ -156,7 +156,7 @@ export default function OccasionLanding({
     <div className="flex flex-col min-h-screen bg-[#FAF8F5]">
       <Header />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Hero editorial */}
         <section className="bg-gradient-to-b from-[#F4EFE6] to-[#FAF8F5] border-b border-stone-200/70 py-8 sm:py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">

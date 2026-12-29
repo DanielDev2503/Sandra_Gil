@@ -359,7 +359,11 @@ export default function ProductDetailShell({
     <div className="flex-1 flex flex-col min-h-screen bg-brand-cream pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Header />
 
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-12 flex-1">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-12 flex-1"
+      >
         {/* Breadcrumb */}
         <div className="mb-6 sm:mb-8 flex items-center gap-2 text-xs text-stone-400 font-sans overflow-x-auto whitespace-nowrap scrollbar-none">
           <Link href="/" className="hover:text-brand-brown transition">Inicio</Link>
@@ -623,7 +627,7 @@ export default function ProductDetailShell({
                     onClick={() => setSelectedVariation(null)}
                     aria-label={`Seleccionar variación: Edición Base (${product.nombre})`}
                     title={`Edición Base (${product.nombre})`}
-                    className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all duration-200 group focus:outline-none cursor-pointer ${
+                    className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 cursor-pointer ${
                       !selectedVariation
                         ? 'border-stone-900 ring-2 ring-stone-900/20 shadow-md scale-105'
                         : 'border-stone-200/90 hover:border-amber-400 hover:scale-[1.02] opacity-80 hover:opacity-100'
@@ -648,7 +652,7 @@ export default function ProductDetailShell({
                         onClick={() => setSelectedVariation(variant)}
                         aria-label={`Seleccionar variación: ${variant.nombre}`}
                         title={variant.nombre}
-                        className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all duration-200 group focus:outline-none cursor-pointer ${
+                        className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 cursor-pointer ${
                           isSelected
                             ? 'border-stone-900 ring-2 ring-stone-900/20 shadow-md scale-105'
                             : 'border-stone-200/90 hover:border-amber-400 hover:scale-[1.02] opacity-80 hover:opacity-100'

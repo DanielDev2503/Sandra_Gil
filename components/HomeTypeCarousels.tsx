@@ -454,7 +454,7 @@ function CategoryCarousel({ category, products }: CategoryCarouselProps) {
             type="button"
             onClick={() => handleScroll('left')}
             aria-label="Ver productos anteriores"
-            className="absolute -left-3 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-stone-700 shadow-md border border-stone-200/80 flex items-center justify-center hover:bg-stone-50 hover:text-stone-900 hover:scale-105 active:scale-95 transition-all focus:outline-none cursor-pointer"
+            className="absolute -left-3 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-stone-700 shadow-md border border-stone-200/80 flex items-center justify-center hover:bg-stone-50 hover:text-stone-900 hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5 text-stone-800" />
           </button>
@@ -488,7 +488,7 @@ function CategoryCarousel({ category, products }: CategoryCarouselProps) {
             type="button"
             onClick={() => handleScroll('right')}
             aria-label="Ver siguientes productos"
-            className="absolute -right-3 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-stone-700 shadow-md border border-stone-200/80 flex items-center justify-center hover:bg-stone-50 hover:text-stone-900 hover:scale-105 active:scale-95 transition-all focus:outline-none cursor-pointer"
+            className="absolute -right-3 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-stone-700 shadow-md border border-stone-200/80 flex items-center justify-center hover:bg-stone-50 hover:text-stone-900 hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5 text-stone-800" />
           </button>

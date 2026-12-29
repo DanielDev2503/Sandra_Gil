@@ -1545,7 +1545,7 @@ export default function CatalogShell({
           </aside>
 
           {/* ── GRILLA PRINCIPAL DE PRODUCTOS A 4 COLUMNAS EN DESKTOP ───── */}
-          <main className="lg:col-span-3 space-y-6">
+          <main id="main-content" tabIndex={-1} className="lg:col-span-3 space-y-6">
             <h2 className="sr-only">Productos del Catálogo</h2>
             {/* Chips de Filtros Activos para remoción rápida */}
             {activeFiltersCount > 0 && (

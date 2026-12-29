@@ -26,7 +26,7 @@ const WA_EVENTOS_URL =
 
 export default function LinksPage() {
   return (
-    <main className="min-h-screen bg-[#FAF8F5] text-[#3D2B10] flex flex-col items-center justify-between px-4 py-10 sm:py-14">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#FAF8F5] text-[#3D2B10] flex flex-col items-center justify-between px-4 py-10 sm:py-14">
       <div className="w-full max-w-md mx-auto flex flex-col items-center">
         {/* Brand Header */}
         <Link

@@ -3,7 +3,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import SkeletonImage from '@/components/SkeletonImage';
-import { MessageCircle, Sparkles } from 'lucide-react';
+import ProductCardMedia from '@/components/ProductCardMedia';
+import WhatsAppQuoteLink from '@/components/WhatsAppQuoteLink';
+import { Sparkles } from 'lucide-react';
 import {
   AROMAS,
   formatAromaLabel,
@@ -77,11 +79,19 @@ export default function PersonalizadasProductCard({
     <div className="bg-white rounded-xl border border-stone-200/70 p-2.5 sm:p-3 flex flex-col justify-between hover:shadow-md transition-shadow group">
       <div>
         {/* Imagen cuadrada compacta */}
-        <Link
+        <ProductCardMedia
           href={`/productos/${product.slug}`}
           prefetch={false}
-          className="aspect-square w-full rounded-lg overflow-hidden relative mb-2 block bg-stone-100 group/img"
-          aria-label={`Ver detalles de ${displayName}`}
+          ariaLabel={`Ver detalles de ${displayName}`}
+          className="aspect-square w-full rounded-lg overflow-hidden mb-2 bg-stone-100 group/img"
+          badge={
+            <div className="absolute top-2 left-2 z-10 pointer-events-none">
+              <span className="bg-white/90 backdrop-blur-xs text-brand-brown border border-brand-gold/30 text-[9px] uppercase px-2 py-0.5 rounded-full font-medium shadow-2xs flex items-center gap-1">
+                <Sparkles className="w-2.5 h-2.5 text-brand-gold shrink-0" aria-hidden="true" />
+                Bajo Pedido
+              </span>
+            </div>
+          }
         >
           <SkeletonImage
             src={displayImage ?? ''}
@@ -91,15 +101,7 @@ export default function PersonalizadasProductCard({
             priority={priority}
             sizes="(max-width: 640px) 23vw, (max-width: 1024px) 18vw, 180px"
           />
-
-          {/* Badge superior discreto */}
-          <div className="absolute top-2 left-2 z-10 pointer-events-none">
-            <span className="bg-white/90 backdrop-blur-xs text-brand-brown border border-brand-gold/30 text-[9px] uppercase px-2 py-0.5 rounded-full font-medium shadow-2xs flex items-center gap-1">
-              <Sparkles className="w-2.5 h-2.5 text-brand-gold shrink-0" />
-              Bajo Pedido
-            </span>
-          </div>
-        </Link>
+        </ProductCardMedia>
 
         {/* Título limpio */}
         <Link href={`/productos/${product.slug}`} prefetch={false} className="block group/title">
@@ -168,10 +170,10 @@ export default function PersonalizadasProductCard({
 
       {/* Botón de Acción Cotiza por WhatsApp */}
       <div className="pt-1 border-t border-stone-100">
-        <a
+        <WhatsAppQuoteLink
           href={waLink}
-          target="_blank"
-          rel="noopener noreferrer"
+          label={isRecordatorioMode ? 'Cotizar por WhatsApp' : 'Cotizar'}
+          productName={displayName}
           onClick={() => {
             const qtyNum = parseInt(estimatedQty.replace(/\D/g, ''), 10) || 12;
             trackWhatsAppClick(
@@ -180,14 +182,8 @@ export default function PersonalizadasProductCard({
               qtyNum * 8000
             );
           }}
-          aria-label={`Cotizar ${displayName} por WhatsApp`}
           className="w-full rounded-full py-1.5 px-2 text-[10px] sm:text-xs font-medium text-amber-950 bg-amber-50/90 border border-amber-300 hover:bg-amber-100 flex items-center justify-center gap-1 transition-colors cursor-pointer active:scale-98 shadow-2xs"
-        >
-          <MessageCircle className="w-3.5 h-3.5 text-amber-800 shrink-0" />
-          <span className="truncate">
-            {isRecordatorioMode ? 'Cotizar por WhatsApp' : 'Cotizar'}
-          </span>
-        </a>
+        />
       </div>
     </div>
   );

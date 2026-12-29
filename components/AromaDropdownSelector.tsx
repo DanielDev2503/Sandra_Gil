@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useId } from 'react';
 import { ChevronDown, Check, Wind, Droplets, Search, X } from 'lucide-react';
 import {
   AROMA_FAMILIES,
@@ -37,6 +37,9 @@ export default function AromaDropdownSelector({
     if (norm === 'waxmell') return 'Wax Melt';
     return 'Vela';
   };
+  const baseId = useId();
+  const labelId = `${baseId}-label`;
+  const listboxId = `${baseId}-listbox`;
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFamily, setActiveFamily] = useState<'all' | AromaFamilyId>('all');
@@ -113,12 +116,12 @@ export default function AromaDropdownSelector({
     <div className={`space-y-3 font-sans ${className}`} ref={dropdownRef}>
       {/* ── DROPDOWN MENU SELECTOR ── */}
       <div className="bg-white rounded-xl border border-stone-200/90 p-3.5 sm:p-4 shadow-xs space-y-2 relative">
-        <label 
-          id="aroma-dropdown-label"
+        <label
+          id={labelId}
           className="text-xs font-bold uppercase tracking-wider text-stone-800 flex items-center justify-between"
         >
           <span className="flex items-center gap-1.5">
-            <Wind className="w-4 h-4 text-brand-gold shrink-0" />
+            <Wind className="w-4 h-4 text-brand-gold shrink-0" aria-hidden="true" />
             <span>
               {`Selecciona el Aroma de tu ${getTipoNombreSingular()} (${aromas.length} disponibles):`}
             </span>
@@ -136,7 +139,8 @@ export default function AromaDropdownSelector({
             }}
             aria-haspopup="listbox"
             aria-expanded={isOpen}
-            aria-labelledby="aroma-dropdown-label"
+            aria-controls={isOpen ? listboxId : undefined}
+            aria-describedby={labelId}
             className={`
               w-full min-h-[48px] sm:min-h-[52px] px-3.5 sm:px-4 py-2.5 rounded-xl text-left
               flex items-center justify-between gap-2.5
@@ -150,7 +154,7 @@ export default function AromaDropdownSelector({
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-amber-100/60 text-brand-gold flex items-center justify-center shrink-0 border border-amber-200/40">
-                <Droplets className="w-4 h-4 text-brand-gold" />
+                <Droplets className="w-4 h-4 text-brand-gold" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -172,6 +176,7 @@ export default function AromaDropdownSelector({
                 {isOpen ? 'Cerrar' : 'Cambiar aroma'}
               </span>
               <ChevronDown
+                aria-hidden="true"
                 className={`w-4 h-4 transition-transform duration-200 text-stone-500 ${
                   isOpen ? 'rotate-180 text-brand-gold' : ''
                 }`}
@@ -182,8 +187,9 @@ export default function AromaDropdownSelector({
           {/* Dropdown Menu Popover Options */}
           {isOpen && (
             <div
+              id={listboxId}
               role="listbox"
-              aria-labelledby="aroma-dropdown-label"
+              aria-labelledby={labelId}
               className="absolute z-50 left-0 right-0 mt-1.5 bg-white border border-stone-200 rounded-xl shadow-xl overflow-hidden max-h-[360px] flex flex-col divide-y divide-stone-100 animate-in fade-in zoom-in-95 duration-150"
             >
               {/* Header + Search bar for easy navigation across 28 aromas */}

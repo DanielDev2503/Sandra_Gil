@@ -9,7 +9,6 @@ import {
   Sparkles, 
   Eye, 
   ShoppingBag, 
-  MessageCircle, 
   Leaf, 
   Flame, 
   ShieldCheck, 
@@ -19,6 +18,8 @@ import {
 } from 'lucide-react';
 import SkeletonImage from './SkeletonImage';
 import CandleGlowPulse from './CandleGlowPulse';
+import ProductCardMedia from './ProductCardMedia';
+import WhatsAppQuoteLink from './WhatsAppQuoteLink';
 import { isSoapProduct } from '@/app/catalogo/CatalogShell';
 
 const WA_NUMBER = '573175752029';
@@ -201,10 +202,42 @@ export default function ProductCatalog({ products, showFilters = false }: Produc
                 className="group bg-white rounded-xl border border-brand-gold/20 overflow-hidden flex flex-col h-full hover:shadow-xl hover:border-brand-gold/60 transition-all duration-300"
               >
                 {/* ── BLOQUE 1: Imagen con aspect-[4/5] fijo y único badge estratégico ── */}
-                <Link 
-                  href={`/productos/${product.slug}`} 
-                  className="relative aspect-[4/5] block overflow-hidden bg-[#FAF8F5]"
-                  aria-label={`Ver detalles de ${product.nombre}`}
+                <ProductCardMedia
+                  href={`/productos/${product.slug}`}
+                  ariaLabel={`Ver detalles de ${product.nombre}`}
+                  className="aspect-[4/5] overflow-hidden bg-[#FAF8F5]"
+                  badge={
+                    <div className="absolute top-3 left-3 z-10 pointer-events-none">
+                      {isOutOfStock ? (
+                        <span className="bg-rose-700/90 backdrop-blur-xs text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                          Agotado
+                        </span>
+                      ) : isLowStock ? (
+                        <span className="bg-amber-600/95 backdrop-blur-xs text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                          Últimas {product.stock} unidades
+                        </span>
+                      ) : product.esBajoPedido ? (
+                        <span className="bg-stone-900/85 backdrop-blur-xs text-[#FAF8F5] px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider shadow-xs flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-brand-gold shrink-0" aria-hidden="true" />
+                          Bajo Pedido
+                        </span>
+                      ) : (
+                        <span className="bg-white/95 backdrop-blur-xs text-brand-brown border border-brand-gold/30 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-brand-gold shrink-0" aria-hidden="true" />
+                          {soap ? 'Jabón Botánico' : 'Vela Artesanal'}
+                        </span>
+                      )}
+                    </div>
+                  }
+                  overlay={
+                    <div className="absolute inset-0 bg-stone-950/20 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden sm:flex items-center justify-center pointer-events-none">
+                      <span className="bg-white text-stone-900 text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+                        <Eye className="w-3.5 h-3.5 text-brand-gold" aria-hidden="true" />
+                        <span>Ver Detalles</span>
+                      </span>
+                    </div>
+                  }
                 >
                   <SkeletonImage
                     src={displayImage ?? ''}
@@ -213,39 +246,7 @@ export default function ProductCatalog({ products, showFilters = false }: Produc
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                   />
-
-                  {/* 1 Único Badge Estratégico en esquina superior */}
-                  <div className="absolute top-3 left-3 z-10">
-                    {isOutOfStock ? (
-                      <span className="bg-rose-700/90 backdrop-blur-xs text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-xs">
-                        Agotado
-                      </span>
-                    ) : isLowStock ? (
-                      <span className="bg-amber-600/95 backdrop-blur-xs text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                        Últimas {product.stock} unidades
-                      </span>
-                    ) : product.esBajoPedido ? (
-                      <span className="bg-stone-900/85 backdrop-blur-xs text-[#FAF8F5] px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider shadow-xs flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-brand-gold shrink-0" />
-                        Bajo Pedido
-                      </span>
-                    ) : (
-                      <span className="bg-white/95 backdrop-blur-xs text-brand-brown border border-brand-gold/30 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-brand-gold shrink-0" />
-                        {soap ? 'Jabón Botánico' : 'Vela Artesanal'}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Desktop Quick View Overlay */}
-                  <div className="absolute inset-0 bg-stone-950/20 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden sm:flex items-center justify-center pointer-events-none">
-                    <span className="bg-white text-stone-900 text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-                      <Eye className="w-3.5 h-3.5 text-brand-gold" />
-                      <span>Ver Detalles</span>
-                    </span>
-                  </div>
-                </Link>
+                </ProductCardMedia>
 
                 {/* ── BLOQUES 2, 3 Y 4: Información, Descripción y Compra ── */}
                 <div className="p-5 flex-1 flex flex-col justify-between">
@@ -306,15 +307,14 @@ export default function ProductCatalog({ products, showFilters = false }: Produc
 
                     {/* Botones de Acción */}
                     {product.esBajoPedido ? (
-                      <a
+                      <WhatsAppQuoteLink
                         href={waLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        label="Cotizar por WhatsApp"
+                        productName={product.nombre}
+                        iconClassName="w-4 h-4 text-amber-700 shrink-0"
+                        labelClassName=""
                         className="w-full py-3.5 min-h-[44px] text-center text-xs uppercase tracking-wider font-medium rounded-full transition-all duration-300 bg-amber-50/80 border border-amber-300/80 text-amber-900 hover:bg-amber-100 hover:border-amber-400 shadow-xs hover:shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-98"
-                      >
-                        <MessageCircle className="w-4 h-4 text-amber-700" />
-                        <span>Cotizar por WhatsApp</span>
-                      </a>
+                      />
                     ) : (
                       <div className="grid grid-cols-2 gap-2 mt-2">
                         <button

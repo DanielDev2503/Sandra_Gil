@@ -61,10 +61,63 @@ export interface WebhookOrderRecord {
   items: WebhookOrderItem[];
 }
 
+export interface StockDecrementItem {
+  productId: string;
+  quantity: number;
+}
+
+export interface UpdatedProductStock {
+  id: string;
+  nombre: string;
+  stock: number;
+}
+
+export interface RawQueryExecutor {
+  $queryRaw<T = unknown>(query: TemplateStringsArray, ...values: unknown[]): Promise<T>;
+}
+
 export interface WebhookTransactionClient {
   markOrderPaidIfNotPaid: (orderId: string, transactionId: string) => Promise<number>;
-  findProductById: (productId: string) => Promise<{ id: string; nombre: string; stock: number } | null>;
-  updateProductStock: (productId: string, stock: number) => Promise<void>;
+  decrementProductStocks: (decrements: StockDecrementItem[]) => Promise<UpdatedProductStock[]>;
+}
+
+export function aggregateStockDecrements(
+  items: ReadonlyArray<{ producto_id: string; cantidad: number }>
+): StockDecrementItem[] {
+  const quantitiesByProduct = new Map<string, number>();
+
+  for (const item of items) {
+    if (!Number.isFinite(item.cantidad)) continue;
+    const current = quantitiesByProduct.get(item.producto_id) ?? 0;
+    quantitiesByProduct.set(item.producto_id, current + item.cantidad);
+  }
+
+  return Array.from(quantitiesByProduct.entries())
+    .filter(([, quantity]) => quantity > 0)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([productId, quantity]) => ({ productId, quantity }));
+}
+
+export async function decrementProductStocksBatch(
+  tx: RawQueryExecutor,
+  decrements: StockDecrementItem[]
+): Promise<UpdatedProductStock[]> {
+  if (decrements.length === 0) {
+    return [];
+  }
+
+  const productIds = decrements.map((item) => item.productId);
+  const quantities = decrements.map((item) => item.quantity);
+
+  return tx.$queryRaw<UpdatedProductStock[]>`
+    UPDATE "Producto" AS p
+    SET
+      "stock" = GREATEST(0, p."stock" - v.qty),
+      "updatedAt" = NOW()
+    FROM UNNEST(${productIds}::text[], ${quantities}::int[]) AS v(id, qty)
+    WHERE p."id" = v.id
+    RETURNING p."id", p."nombre", p."stock"
+  `;
 }
 
 export interface WompiWebhookDependencies {
@@ -261,16 +314,20 @@ export async function processWompiWebhook(
         return false;
       }
 
-      // Decrement product stock levels
-      for (const item of pedido.items) {
-        const product = await tx.findProductById(item.producto_id);
+      // Aggregate quantities per product and decrement stock in a single bulk SQL update
+      const stockDecrements = aggregateStockDecrements(pedido.items);
+      if (stockDecrements.length > 0) {
+        const updatedProducts = await tx.decrementProductStocks(stockDecrements);
+        const requestedById = new Map(
+          stockDecrements.map(({ productId, quantity }) => [productId, quantity])
+        );
 
-        if (!product) continue;
-
-        const newStock = Math.max(0, product.stock - item.cantidad);
-        await tx.updateProductStock(item.producto_id, newStock);
-
-        console.log(`📉 Reducido stock de "${product.nombre}": ${product.stock} -> ${newStock}`);
+        for (const product of updatedProducts) {
+          const decremented = requestedById.get(product.id) ?? 0;
+          console.log(
+            `📉 Reducido stock de "${product.nombre}" (-${decremented}): stock actual ${product.stock}`
+          );
+        }
       }
 
       return true;

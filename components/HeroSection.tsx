@@ -64,11 +64,11 @@ export default function HeroSection({ heroProduct = null }: HeroSectionProps) {
   }, [heroProduct]);
 
   const [activeIdx, setActiveIdx] = useState(0);
-
-  // Reiniciar índice si cambia el producto
-  useEffect(() => {
+  const [prevHeroProduct, setPrevHeroProduct] = useState(heroProduct);
+  if (prevHeroProduct !== heroProduct) {
+    setPrevHeroProduct(heroProduct);
     setActiveIdx(0);
-  }, [heroProduct]);
+  }
 
   // Transición automática suave si hay varias imágenes en el banner
   useEffect(() => {

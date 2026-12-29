@@ -1,15 +1,20 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/db';
 import CatalogShell from '@/app/catalogo/CatalogShell';
 import {
   CATEGORY_CONFIGS,
   getCategoryBySlug,
 } from '@/lib/catalog-config';
 import {
+  CATALOG_PAGE_SIZE,
+  getCatalogFacets,
+  queryCatalogPage,
+} from '@/lib/catalog-query';
+import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildProductJsonLd,
+  buildSharedCommercePolicyNodes,
   safeJsonLdStringify,
   SITE_URL,
 } from '@/lib/seo-schema';
@@ -93,53 +98,28 @@ export default async function CategoryCatalogPage({
         : '',
   };
 
-  const rawProducts = await prisma.producto.findMany({
-    where: {
-      activo: true,
-      esBajoPedido: false,
-    },
-    select: {
-      id: true,
-      slug: true,
-      nombre: true,
-      descripcion: true,
-      tipo: true,
-      aroma: true,
-      material: true,
-      precio: true,
-      esBajoPedido: true,
-      stock: true,
-      url_imagen: true,
-      imagenes: true,
-      activo: true,
-      temporada: true,
-    },
-    orderBy: {
-      nombre: 'asc',
-    },
-  });
-
-  const products = rawProducts.map((p) => ({
-    ...p,
-    url_imagen:
-      p.imagenes && p.imagenes.length > 0 ? p.imagenes[0] : p.url_imagen,
-    imagenes: undefined,
-    dimensiones: null,
-    descripcion: p.descripcion ? p.descripcion.slice(0, 160) : '',
-  }));
-
-  const categoryProducts = rawProducts.filter((p) => {
-    const tipoLower = (p.tipo || '').toLowerCase();
-    if (cat.dbTipo === 'VELA_ESCULPIDA') {
-      return p.tipo === 'VELA_ESCULPIDA' || p.tipo === 'VELA';
-    }
-    return tipoLower === cat.dbTipo.toLowerCase();
-  });
+  const [pageResult, facets] = await Promise.all([
+    queryCatalogPage(
+      {
+        tipos: [cat.dbTipo],
+        temporada: initialSearchParams.temporada || undefined,
+        aromas: initialSearchParams.aroma ? [initialSearchParams.aroma] : undefined,
+        materials: initialSearchParams.material
+          ? [initialSearchParams.material]
+          : undefined,
+        page: 1,
+        limit: CATALOG_PAGE_SIZE,
+      },
+      { descriptionMaxLen: 160 }
+    ),
+    getCatalogFacets({ lockedTipo: cat.dbTipo }),
+  ]);
 
   const pageUrl = `${SITE_URL}/catalogo/${cat.slug}`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
+      ...buildSharedCommercePolicyNodes(),
       {
         '@type': 'CollectionPage',
         '@id': `${pageUrl}#page`,
@@ -153,22 +133,25 @@ export default async function CategoryCatalogPage({
         '@type': 'ItemList',
         '@id': `${pageUrl}#productos`,
         name: cat.label,
-        itemListElement: categoryProducts.slice(0, 20).map((p, idx) => ({
+        itemListElement: pageResult.items.slice(0, 8).map((p, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
-          item: buildProductJsonLd({
-            id: p.id,
-            nombre: p.nombre,
-            slug: p.slug,
-            descripcion: p.descripcion,
-            precio: p.precio,
-            imagen:
-              p.imagenes && p.imagenes.length > 0 ? p.imagenes[0] : p.url_imagen,
-            tipo: p.tipo,
-            material: p.material,
-            stock: p.stock,
-            esBajoPedido: p.esBajoPedido,
-          }),
+          item: buildProductJsonLd(
+            {
+              id: p.id,
+              nombre: p.nombre,
+              slug: p.slug,
+              descripcion: p.descripcion,
+              precio: p.precio,
+              imagen: p.url_imagen,
+              tipo: p.tipo,
+              material: p.material,
+              stock: p.stock,
+              esBajoPedido: p.esBajoPedido,
+            },
+            undefined,
+            { usePolicyRefs: true }
+          ),
         })),
       },
       buildBreadcrumbJsonLd([
@@ -180,11 +163,19 @@ export default async function CategoryCatalogPage({
     ],
   };
 
+  const shellProducts = pageResult.items.map((p) => ({
+    ...p,
+    descripcion: '',
+  }));
+
   return (
     <>
       <CatalogShell
-        products={products}
+        products={shellProducts}
         initialSearchParams={initialSearchParams}
+        initialFacets={facets}
+        initialTotalCount={pageResult.totalCount}
+        initialHasMore={pageResult.hasMore}
         lockedCategory={cat}
       />
       <script

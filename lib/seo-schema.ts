@@ -57,9 +57,23 @@ export function truncateAtWord(text: string | null | undefined, maxLen = 140): s
   return `${cut}…`;
 }
 
-export function buildShippingDetails() {
+export const BRAND_ID = `${SITE_URL}/#brand` as const;
+export const ORGANIZATION_ID = `${SITE_URL}/#organization` as const;
+
+export const SHIPPING_POLICY_IDS = {
+  bogota: `${SITE_URL}/#envio-bogota`,
+  colombia: `${SITE_URL}/#envio-colombia`,
+} as const;
+
+export const RETURN_POLICY_IDS = {
+  standard: `${SITE_URL}/#politica-devoluciones`,
+  madeToOrder: `${SITE_URL}/#politica-devoluciones-bajo-pedido`,
+} as const;
+
+export function buildShippingDetails(includeIds = false) {
   return [
     {
+      ...(includeIds ? { '@id': SHIPPING_POLICY_IDS.bogota } : {}),
       '@type': 'OfferShippingDetails',
       shippingRate: {
         '@type': 'MonetaryAmount',
@@ -88,6 +102,7 @@ export function buildShippingDetails() {
       },
     },
     {
+      ...(includeIds ? { '@id': SHIPPING_POLICY_IDS.colombia } : {}),
       '@type': 'OfferShippingDetails',
       shippingRate: {
         '@type': 'MonetaryAmount',
@@ -117,9 +132,10 @@ export function buildShippingDetails() {
   ];
 }
 
-export function buildMerchantReturnPolicy(esBajoPedido = false) {
+export function buildMerchantReturnPolicy(esBajoPedido = false, includeId = false) {
   if (esBajoPedido) {
     return {
+      ...(includeId ? { '@id': RETURN_POLICY_IDS.madeToOrder } : {}),
       '@type': 'MerchantReturnPolicy',
       applicableCountry: 'CO',
       returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
@@ -128,6 +144,7 @@ export function buildMerchantReturnPolicy(esBajoPedido = false) {
   }
 
   return {
+    ...(includeId ? { '@id': RETURN_POLICY_IDS.standard } : {}),
     '@type': 'MerchantReturnPolicy',
     applicableCountry: 'CO',
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
@@ -138,9 +155,32 @@ export function buildMerchantReturnPolicy(esBajoPedido = false) {
   };
 }
 
+export function buildSharedCommercePolicyNodes(options?: {
+  includeMadeToOrder?: boolean;
+}) {
+  const nodes: Record<string, unknown>[] = [
+    {
+      '@id': BRAND_ID,
+      '@type': 'Brand',
+      name: 'Sandra Gil',
+    },
+    ...buildShippingDetails(true),
+    buildMerchantReturnPolicy(false, true),
+  ];
+  if (options?.includeMadeToOrder) {
+    nodes.push(buildMerchantReturnPolicy(true, true));
+  }
+  return nodes;
+}
+
+export interface BuildProductJsonLdOptions {
+  usePolicyRefs?: boolean;
+}
+
 export function buildProductJsonLd(
   product: SeoProductInput,
-  fallbackDescription?: string
+  fallbackDescription?: string,
+  options?: BuildProductJsonLdOptions
 ) {
   const cleanName = formatProductTitle(product.nombre);
   const category = getCategoryByDbTipo(product.tipo);
@@ -160,7 +200,10 @@ export function buildProductJsonLd(
     resolvedImages.length > 0 ? resolvedImages : [`${SITE_URL}/logo-sandra.png`];
 
   const productUrl = `${SITE_URL}/productos/${product.slug}`;
-  const cleanDesc = truncateAtWord(product.descripcion, 280);
+  const cleanDesc = truncateAtWord(
+    product.descripcion,
+    options?.usePolicyRefs ? 140 : 280
+  );
   const fallback =
     fallbackDescription ||
     `${cleanName} elaborado a mano en Bogotá por Sandra Gil. ${category.defaultMaterial}.`;
@@ -173,10 +216,12 @@ export function buildProductJsonLd(
     image: finalImages.length === 1 ? finalImages[0] : finalImages,
     sku: product.id || product.slug,
     url: productUrl,
-    brand: {
-      '@type': 'Brand',
-      name: 'Sandra Gil',
-    },
+    brand: options?.usePolicyRefs
+      ? { '@id': BRAND_ID }
+      : {
+          '@type': 'Brand',
+          name: 'Sandra Gil',
+        },
     material: product.material?.trim() || category.defaultMaterial,
   };
 
@@ -189,6 +234,21 @@ export function buildProductJsonLd(
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock';
 
+    const shippingDetails = options?.usePolicyRefs
+      ? [
+          { '@id': SHIPPING_POLICY_IDS.bogota },
+          { '@id': SHIPPING_POLICY_IDS.colombia },
+        ]
+      : buildShippingDetails();
+
+    const hasMerchantReturnPolicy = options?.usePolicyRefs
+      ? {
+          '@id': isMadeToOrder
+            ? RETURN_POLICY_IDS.madeToOrder
+            : RETURN_POLICY_IDS.standard,
+        }
+      : buildMerchantReturnPolicy(isMadeToOrder);
+
     baseProduct.offers = {
       '@type': 'Offer',
       price: product.precio,
@@ -196,12 +256,14 @@ export function buildProductJsonLd(
       availability,
       itemCondition: 'https://schema.org/NewCondition',
       url: productUrl,
-      seller: {
-        '@type': 'Organization',
-        name: 'Sandra Gil Velas Artesanales',
-      },
-      shippingDetails: buildShippingDetails(),
-      hasMerchantReturnPolicy: buildMerchantReturnPolicy(isMadeToOrder),
+      seller: options?.usePolicyRefs
+        ? { '@id': ORGANIZATION_ID }
+        : {
+            '@type': 'Organization',
+            name: 'Sandra Gil Velas Artesanales',
+          },
+      shippingDetails,
+      hasMerchantReturnPolicy,
     };
   }
 

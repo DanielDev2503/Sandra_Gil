@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, RotateCcw, Sparkles } from 'lucide-react';
 import SkeletonImage from '@/components/SkeletonImage';
@@ -8,7 +8,6 @@ import { useCart } from '@/context/CartContext';
 import {
   AROMA_FAMILIES,
   formatAromaLabel,
-  getAromaFamily,
   type AromaFamilyId,
 } from '@/lib/aromas';
 import {
@@ -18,92 +17,73 @@ import {
   isSoapTipo,
 } from '@/lib/catalog-config';
 import {
+  BUDGETS,
+  OCCASIONS,
+  type BudgetId,
+  type OccasionId,
+  type QuizProduct,
+} from '@/lib/quiz-scoring';
+import {
   trackQuizComplete,
   trackQuizStep,
   trackSelectItem,
 } from '@/lib/analytics';
 
-export interface QuizProduct {
-  id: string;
-  nombre: string;
-  slug: string;
-  precio: number | null;
-  url_imagen: string | null;
-  tipo: string | null;
-  aroma: string | null;
-  stock: number;
-}
+export type { QuizProduct };
 
-type OccasionId = 'regalo' | 'relajar' | 'decoracion' | 'sin-llama';
-type BudgetId = 'low' | 'mid' | 'high';
-
-const OCCASIONS: Array<{ id: OccasionId; label: string; hint: string }> = [
-  { id: 'regalo', label: 'Regalo especial', hint: 'Cumpleaños, fechas o detalles' },
-  { id: 'relajar', label: 'Relajar mi hogar', hint: 'Dormitorio, baño o descanso' },
-  { id: 'decoracion', label: 'Decoración y mesa', hint: 'Salas, repisas y centros de mesa' },
-  { id: 'sin-llama', label: 'Aroma sin llama', hint: 'Wax melts y pebeteros' },
-];
-
-const BUDGETS: Array<{ id: BudgetId; label: string; check: (price: number) => boolean }> = [
-  { id: 'low', label: 'Hasta $30.000', check: (p) => p <= 30000 },
-  { id: 'mid', label: '$30.000 – $50.000', check: (p) => p > 30000 && p <= 50000 },
-  { id: 'high', label: 'Más de $50.000', check: (p) => p > 50000 },
-];
-
-export default function CandleFinderQuiz({ products }: { products: QuizProduct[] }) {
+export default function CandleFinderQuiz() {
   const { addToCart } = useCart();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [occasion, setOccasion] = useState<OccasionId | null>(null);
   const [family, setFamily] = useState<AromaFamilyId | null>(null);
   const [budget, setBudget] = useState<BudgetId | null>(null);
+  const [recommendations, setRecommendations] = useState<QuizProduct[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
 
-  const recommendations = useMemo(() => {
-    if (step !== 4 || !products.length) return [];
-    const budgetDef = BUDGETS.find((b) => b.id === budget);
+  useEffect(() => {
+    if (step !== 4) return;
 
-    const scored = products
-      .filter((p) => (p.precio ?? 0) > 0 && p.stock > 0)
-      .map((p) => {
-        let score = 0;
-        const tipoLower = (p.tipo || '').toLowerCase();
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    if (occasion) params.set('occasion', occasion);
+    if (family) params.set('family', family);
+    if (budget) params.set('budget', budget);
 
-        if (occasion === 'sin-llama') {
-          if (tipoLower === 'waxmell' || tipoLower === 'pebetero') score += 5;
-        } else if (occasion === 'decoracion') {
-          if (tipoLower === 'vela_esculpida') score += 4;
-          if (tipoLower === 'vela_envase') score += 2;
-        } else if (occasion === 'relajar') {
-          if (tipoLower === 'vela_envase') score += 4;
-          if (tipoLower === 'waxmell') score += 2;
-        } else if (occasion === 'regalo') {
-          if (tipoLower === 'vela_envase') score += 3;
-          if (tipoLower === 'vela_esculpida') score += 3;
-          if (tipoLower === 'jabon') score += 2;
-        }
-
-        if (family && p.aroma && getAromaFamily(p.aroma).id === family) {
-          score += 4;
-        }
-
-        if (budgetDef && p.precio && budgetDef.check(p.precio)) {
-          score += 3;
-        }
-
-        return { product: p, score };
+    fetch(`/api/quiz-recommendations?${params.toString()}`, {
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<{ recommendations?: QuizProduct[] }>;
       })
-      .sort((a, b) => b.score - a.score || (a.product.precio ?? 0) - (b.product.precio ?? 0));
+      .then((data) => {
+        setRecommendations(Array.isArray(data.recommendations) ? data.recommendations : []);
+      })
+      .catch((err) => {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setHasError(true);
+        setRecommendations([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      });
 
-    return scored.slice(0, 3).map((s) => s.product);
-  }, [step, products, occasion, family, budget]);
+    return () => controller.abort();
+  }, [step, occasion, family, budget, retryToken]);
 
   const handleReset = () => {
     setStep(1);
     setOccasion(null);
     setFamily(null);
     setBudget(null);
+    setRecommendations([]);
+    setIsLoading(false);
+    setHasError(false);
   };
-
-  if (products.length < 3) return null;
 
   return (
     <section
@@ -222,6 +202,8 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
                       trackQuizStep('budget', opt.id);
                       trackQuizComplete(occasion || 'unknown', family || 'unknown', opt.id);
                       setBudget(opt.id);
+                      setIsLoading(true);
+                      setHasError(false);
                       setStep(4);
                     }}
                     className="text-center rounded-2xl border border-stone-200 hover:border-[#B88A32] bg-[#FAF8F5] hover:bg-[#F4EFE6] p-4 transition cursor-pointer"
@@ -237,11 +219,56 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
 
           {step === 4 && (
             <div className="space-y-4">
-              <p className="text-xs sm:text-sm text-[#5C4018]">
-                Te recomendamos estas <strong>3 piezas reales en stock</strong> listas para Envío Gratis en Bogotá y Sabana:
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {recommendations.map((p) => {
+              {isLoading ? (
+                <>
+                  <p className="text-xs sm:text-sm text-[#5C4018]" role="status" aria-live="polite">
+                    Buscando tus 3 recomendaciones ideales en stock…
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-busy="true">
+                    {[0, 1, 2].map((idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-2xl border border-stone-200/90 bg-[#FAF8F5] overflow-hidden animate-pulse"
+                      >
+                        <div className="aspect-[4/3] bg-stone-200/70" />
+                        <div className="p-3.5 space-y-2">
+                          <div className="h-3 w-20 bg-stone-200/80 rounded" />
+                          <div className="h-4 w-3/4 bg-stone-200 rounded" />
+                          <div className="h-3 w-1/2 bg-stone-200/70 rounded" />
+                          <div className="h-4 w-24 bg-stone-200 rounded mt-2" />
+                        </div>
+                        <div className="p-3.5 pt-0 grid grid-cols-2 gap-2">
+                          <div className="h-8 rounded-full bg-stone-200/80" />
+                          <div className="h-8 rounded-full bg-stone-200/80" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : hasError ? (
+                <div className="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-6 text-center space-y-3">
+                  <p className="text-xs sm:text-sm text-[#5C4018]">
+                    No pudimos cargar tus recomendaciones en este momento.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsLoading(true);
+                      setHasError(false);
+                      setRetryToken((prev) => prev + 1);
+                    }}
+                    className="rounded-full py-2 px-5 text-xs font-semibold uppercase tracking-wider bg-[#855E16] hover:bg-[#5C4018] text-white cursor-pointer"
+                  >
+                    Intentar de nuevo
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <p className="text-xs sm:text-sm text-[#5C4018]">
+                    Te recomendamos estas <strong>3 piezas reales en stock</strong> listas para Envío Gratis en Bogotá y Sabana:
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {recommendations.map((p) => {
                   const displayName = formatProductTitle(p.nombre);
                   const cat = getCategoryByDbTipo(p.tipo);
                   const soap = isSoapTipo(p.tipo);
@@ -344,7 +371,9 @@ export default function CandleFinderQuiz({ products }: { products: QuizProduct[]
                     </div>
                   );
                 })}
-              </div>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>

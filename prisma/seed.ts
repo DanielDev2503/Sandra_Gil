@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { buildPgPoolTlsOptions } from '../lib/db-tls';
 
 // Cargar .env manualmente si se ejecuta en Node.js standalone
 if (typeof process.loadEnvFile === 'function') {
@@ -11,18 +12,16 @@ if (typeof process.loadEnvFile === 'function') {
   }
 }
 
-const connectionString =
+const rawConnectionString =
   process.env.POSTGRES_URL_NON_POOLING ||
   process.env.DIRECT_URL ||
   process.env.DATABASE_URL!;
 
+const { connectionString, ssl } = buildPgPoolTlsOptions(rawConnectionString);
+
 const pool = new Pool({
-  connectionString: connectionString.includes('sslmode=')
-    ? connectionString
-    : `${connectionString}${connectionString.includes('?') ? '&' : '?'}sslmode=no-verify`,
-  ssl: {
-    rejectUnauthorized: false,
-  },
+  connectionString,
+  ssl,
 });
 
 const adapter = new PrismaPg(pool);

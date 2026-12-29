@@ -1,25 +1,21 @@
 import { PrismaClient } from '@prisma/client';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { buildPgPoolTlsOptions } from './db-tls';
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient | undefined };
 
 const getPrismaInstance = () => {
   // 1. Damos prioridad a DATABASE_URL (Transaction Pooler en puerto 6543)
-  let connectionString = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL;
+  const rawConnectionString = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL;
 
-  // 2. Garantizamos que el parámetro sslmode=no-verify esté presente si no viene en la URL
-  if (connectionString && !connectionString.includes('sslmode=')) {
-    const separator = connectionString.includes('?') ? '&' : '?';
-    connectionString += `${separator}sslmode=no-verify`;
-  }
+  // 2. Exigimos verificación TLS completa (sslmode=verify-full y rejectUnauthorized: true)
+  const { connectionString, ssl } = buildPgPoolTlsOptions(rawConnectionString);
 
   // 3. Instanciamos el Pool optimizado para Supavisor Transaction Pooler en Serverless
   const pool = new Pool({
     connectionString,
-    ssl: {
-      rejectUnauthorized: false,
-    },
+    ssl,
     // Limitar conexiones concurrentes por contenedor serverless para proteger la cuota de Supabase
     max: process.env.NODE_ENV === 'production' ? 2 : 5,
     idleTimeoutMillis: 10000,

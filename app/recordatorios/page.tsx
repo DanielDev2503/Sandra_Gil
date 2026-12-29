@@ -7,7 +7,12 @@ import Footer from '@/components/Footer';
 import RecordatoriosSection from '@/components/RecordatoriosSection';
 import { EVENTOS, isEventoSlug } from '@/lib/recordatorios-themes';
 import { AROMAS } from '@/lib/aromas';
-import { buildProductJsonLd, SITE_URL, truncateAtWord } from '@/lib/seo-schema';
+import {
+  buildProductJsonLd,
+  safeJsonLdStringify,
+  SITE_URL,
+  truncateAtWord,
+} from '@/lib/seo-schema';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -242,7 +247,7 @@ export default async function RecordatoriosPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+          __html: safeJsonLdStringify(jsonLd),
         }}
       />
     </div>

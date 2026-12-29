@@ -10,6 +10,7 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildProductJsonLd,
+  safeJsonLdStringify,
   SITE_URL,
 } from '@/lib/seo-schema';
 
@@ -189,7 +190,7 @@ export default async function CategoryCatalogPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+          __html: safeJsonLdStringify(jsonLd),
         }}
       />
     </>

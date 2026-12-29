@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import FAQClient from './FAQClient';
 import { prisma } from '@/lib/db';
 import { INITIAL_FAQS, type FAQItem } from '@/lib/faqs-data';
+import { safeJsonLdStringify } from '@/lib/seo-schema';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
@@ -89,7 +90,7 @@ export default async function FAQPage() {
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(faqSchema) }}
       />
 
       <Header />

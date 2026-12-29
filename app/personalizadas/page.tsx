@@ -15,6 +15,7 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildProductJsonLd,
+  safeJsonLdStringify,
   SITE_URL,
 } from '@/lib/seo-schema';
 import type { Metadata } from 'next';
@@ -414,7 +415,7 @@ export default async function PersonalizadasPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+          __html: safeJsonLdStringify(jsonLd),
         }}
       />
     </div>

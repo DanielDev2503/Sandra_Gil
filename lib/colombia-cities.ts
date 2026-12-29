@@ -128,6 +128,79 @@ export const COLOMBIA_CITIES: City[] = RAW_CITIES.map((c) => {
 }).sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
 
 /**
+ * Normalizes Colombian city/department names for accent- and case-insensitive matching
+ */
+function normalizeLocationText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export interface ShippingDestinationInput {
+  ciudadId?: string | null;
+  ciudad?: string | null;
+  departamento?: string | null;
+}
+
+/**
+ * Strictly resolves a shipping destination against COLOMBIA_CITIES without falling back
+ * to a default city. Returns null when the destination is unknown or inconsistent.
+ */
+export function resolveShippingCity(input: ShippingDestinationInput): City | null {
+  const normalizedCiudadId = input.ciudadId?.trim().toLowerCase() || '';
+  const normalizedCiudad = input.ciudad ? normalizeLocationText(input.ciudad) : '';
+  const normalizedDepartamento = input.departamento
+    ? normalizeLocationText(input.departamento)
+    : '';
+
+  if (normalizedCiudadId) {
+    const cityById = COLOMBIA_CITIES.find((c) => c.id === normalizedCiudadId);
+    if (!cityById) {
+      return null;
+    }
+
+    if (normalizedCiudad && normalizeLocationText(cityById.name) !== normalizedCiudad) {
+      return null;
+    }
+
+    if (
+      normalizedDepartamento &&
+      normalizeLocationText(cityById.departamento) !== normalizedDepartamento
+    ) {
+      return null;
+    }
+
+    return cityById;
+  }
+
+  if (!normalizedCiudad) {
+    return null;
+  }
+
+  const matches = COLOMBIA_CITIES.filter((c) => {
+    if (normalizeLocationText(c.name) !== normalizedCiudad) {
+      return false;
+    }
+    if (normalizedDepartamento) {
+      return normalizeLocationText(c.departamento) === normalizedDepartamento;
+    }
+    return true;
+  });
+
+  return matches.length === 1 ? matches[0] : null;
+}
+
+/**
+ * Returns the authoritative shipping cost for a resolved City from SHIPPING_ZONES
+ */
+export function getAuthoritativeShippingCost(city: City): number {
+  return SHIPPING_ZONES[city.zone].cost;
+}
+
+/**
  * Find city object by id or name
  */
 export function getCityById(cityId: string): City {

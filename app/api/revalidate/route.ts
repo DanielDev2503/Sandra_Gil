@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
+import { verifyRevalidationSecret } from '@/lib/revalidation-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,9 +32,7 @@ async function handleRevalidation(req: NextRequest) {
     secret = secret || authHeader.substring(7).trim();
   }
 
-  const expectedSecret = process.env.REVALIDATION_SECRET || 'sandra_gil_cache_token_2026';
-
-  if (!secret || secret !== expectedSecret) {
+  if (!verifyRevalidationSecret(secret, process.env.REVALIDATION_SECRET)) {
     console.warn('[Revalidate] Intento de revalidación no autorizado o secreto no configurado.');
     return NextResponse.json({ message: 'Token de revalidación inválido o ausente' }, { status: 401 });
   }

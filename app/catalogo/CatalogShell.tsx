@@ -1691,11 +1691,11 @@ export default function CatalogShell({
                 <div
                   className={`grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-3.5 xl:gap-4 transition-opacity duration-150 ${isLoadingFilter ? 'opacity-60' : 'opacity-100'}`}
                 >
-                  {filteredAndSortedProducts.slice(0, visibleCount).map((product) => (
+                  {filteredAndSortedProducts.slice(0, visibleCount).map((product, index) => (
                     <CatalogProductCard
                       key={product.id}
                       product={product}
-                      priority={false}
+                      priority={index < 2}
                     />
                   ))}
                 </div>

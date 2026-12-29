@@ -27,6 +27,7 @@ import {
   getCategoryByDbTipo,
   type CategoryConfig,
 } from '@/lib/catalog-config';
+import type { CatalogFacets, CatalogPageResult } from '@/lib/catalog-query';
 
 export type TipoProducto = 'VELA' | 'VELA_ENVASE' | 'VELA_ESCULPIDA' | 'JABON' | 'pebetero' | 'waxmell';
 
@@ -56,6 +57,9 @@ interface CatalogShellProps {
     aroma?: string;
     material?: string;
   };
+  initialFacets?: CatalogFacets;
+  initialTotalCount?: number;
+  initialHasMore?: boolean;
   lockedCategory?: CategoryConfig;
 }
 
@@ -411,9 +415,13 @@ export { CatalogProductCard as ProductCard };
 export default function CatalogShell({
   products,
   initialSearchParams,
+  initialFacets,
+  initialTotalCount,
+  initialHasMore,
   lockedCategory,
 }: CatalogShellProps) {
   const router = useRouter();
+  const isServerPaginated = Boolean(initialFacets);
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -427,8 +435,14 @@ export default function CatalogShell({
     [products]
   );
 
-  // ── 2. RANGOS ABSOLUTOS Y METADATOS EXTRAÍDOS ────────────────────────
+  // ── 2. RANGOS ABSOLUTOS Y METADATOS EXTRAÍDOS (O CALCULADOS EN SERVIDOR) ─
   const { minPriceAbsolute, maxPriceAbsolute } = useMemo(() => {
+    if (initialFacets) {
+      return {
+        minPriceAbsolute: initialFacets.minPriceAbsolute,
+        maxPriceAbsolute: initialFacets.maxPriceAbsolute,
+      };
+    }
     const validPrices = directProducts
       .map((p) => p.precio)
       .filter((pr): pr is number => typeof pr === 'number' && pr > 0);
@@ -437,10 +451,11 @@ export default function CatalogShell({
       minPriceAbsolute: Math.floor(Math.min(...validPrices)),
       maxPriceAbsolute: Math.ceil(Math.max(...validPrices)),
     };
-  }, [directProducts]);
+  }, [initialFacets, directProducts]);
 
   // Contadores dinámicos por Categoría / Tipo (Excluyendo bajo pedido)
   const categoryCounts = useMemo(() => {
+    if (initialFacets) return initialFacets.categoryCounts;
     let envase = 0;
     let esculpida = 0;
     let jabon = 0;
@@ -469,10 +484,11 @@ export default function CatalogShell({
       pebetero,
       waxmell,
     };
-  }, [directProducts]);
+  }, [initialFacets, directProducts]);
 
   // Contadores dinámicos por Temporada (Excluyendo bajo pedido)
   const temporadaCounts = useMemo(() => {
+    if (initialFacets) return initialFacets.temporadaCounts;
     return {
       TODAS: directProducts.length,
       navidad: directProducts.filter((p) => p.temporada === 'navidad').length,
@@ -480,10 +496,11 @@ export default function CatalogShell({
       amor_amistad: directProducts.filter((p) => p.temporada === 'amor_amistad').length,
       primavera: directProducts.filter((p) => p.temporada === 'primavera').length,
     };
-  }, [directProducts]);
+  }, [initialFacets, directProducts]);
 
   // Lista dinámica de aromas únicos con conteo
   const aromaList = useMemo(() => {
+    if (initialFacets) return initialFacets.aromaList;
     const map = new Map<string, number>();
     for (const p of directProducts) {
       const raw = p.aroma?.trim();
@@ -494,10 +511,11 @@ export default function CatalogShell({
     return Array.from(map.entries())
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [directProducts]);
+  }, [initialFacets, directProducts]);
 
   // Lista dinámica de materiales únicos con conteo
   const materialList = useMemo(() => {
+    if (initialFacets) return initialFacets.materialList;
     const map = new Map<string, number>();
     for (const p of directProducts) {
       const raw = p.material?.trim();
@@ -508,7 +526,11 @@ export default function CatalogShell({
     return Array.from(map.entries())
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [directProducts]);
+  }, [initialFacets, directProducts]);
+
+  const catalogTotalCount = initialFacets
+    ? initialFacets.catalogTotalCount
+    : directProducts.length;
 
   // ── 3. ESTADO DE FILTROS SINCRONIZADO CON URL ───────────────────────
   const rawUrlTipo = initialSearchParams?.tipo || '';
@@ -539,18 +561,87 @@ export default function CatalogShell({
     'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre-asc' | 'nombre-desc'
   >('relevancia');
 
+  // Estado de paginación bajo demanda (alimentado por /api/catalogo)
+  const [serverItems, setServerItems] = useState<Product[]>(directProducts);
+  const [serverTotalCount, setServerTotalCount] = useState<number>(
+    initialTotalCount ?? directProducts.length
+  );
+  const [serverPage, setServerPage] = useState<number>(1);
+  const [serverHasMore, setServerHasMore] = useState<boolean>(Boolean(initialHasMore));
+  const [isLoadingFilter, setIsLoadingFilter] = useState<boolean>(false);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  const isLoadingMoreRef = useRef<boolean>(false);
+
+  const buildFilterKey = useCallback(
+    (
+      types: string[],
+      temporada: string,
+      aromas: string[],
+      materials: string[],
+      range: [number, number],
+      sort: string,
+      q: string
+    ) =>
+      JSON.stringify({
+        types,
+        temporada,
+        aromas,
+        materials,
+        min: range[0] > minPriceAbsolute ? range[0] : null,
+        max: range[1] < maxPriceAbsolute ? range[1] : null,
+        sort,
+        q: q.trim(),
+      }),
+    [minPriceAbsolute, maxPriceAbsolute]
+  );
+
+  const initialFilterKey = useMemo(
+    () =>
+      buildFilterKey(
+        initialTypes,
+        initialTemporada,
+        initialAromas,
+        initialMaterials,
+        [minPriceAbsolute, maxPriceAbsolute],
+        'relevancia',
+        ''
+      ),
+    [
+      buildFilterKey,
+      initialTypes,
+      initialTemporada,
+      initialAromas,
+      initialMaterials,
+      minPriceAbsolute,
+      maxPriceAbsolute,
+    ]
+  );
+
+  const lastFetchedKeyRef = useRef<string>(initialFilterKey);
+
   // Sincronización segura de props de URL durante el render (patrón oficial React sin cascada de useEffect)
   const urlSyncKey = `${lockedCategory?.dbTipo || ''}|${rawUrlTipo}|${rawUrlTemporada}|${rawUrlAroma}|${rawUrlMaterial}`;
   const [prevUrlSyncKey, setPrevUrlSyncKey] = useState(urlSyncKey);
   if (prevUrlSyncKey !== urlSyncKey) {
     setPrevUrlSyncKey(urlSyncKey);
-    setSelectedTypes(lockedCategory ? [lockedCategory.dbTipo] : parseValidUrlTypes(rawUrlTipo));
+    const nextTypes = lockedCategory ? [lockedCategory.dbTipo] : parseValidUrlTypes(rawUrlTipo);
     const validTemps = ['navidad', 'otono', 'amor_amistad', 'primavera'];
-    setSelectedTemporada(
-      rawUrlTemporada && validTemps.includes(rawUrlTemporada) ? rawUrlTemporada : 'TODAS'
-    );
-    setSelectedAromas(rawUrlAroma ? [rawUrlAroma] : []);
-    setSelectedMaterials(rawUrlMaterial ? [rawUrlMaterial] : []);
+    const nextTemp =
+      rawUrlTemporada && validTemps.includes(rawUrlTemporada) ? rawUrlTemporada : 'TODAS';
+    const nextAromas = rawUrlAroma ? [rawUrlAroma] : [];
+    const nextMaterials = rawUrlMaterial ? [rawUrlMaterial] : [];
+    setSelectedTypes(nextTypes);
+    setSelectedTemporada(nextTemp);
+    setSelectedAromas(nextAromas);
+    setSelectedMaterials(nextMaterials);
+    setPriceRange([minPriceAbsolute, maxPriceAbsolute]);
+    if (isServerPaginated) {
+      setServerItems(directProducts);
+      setServerTotalCount(initialTotalCount ?? directProducts.length);
+      setServerPage(1);
+      setServerHasMore(Boolean(initialHasMore));
+      setVisibleCount(8);
+    }
   }
 
   // Estado de apertura de acordeones
@@ -674,8 +765,155 @@ export default function CatalogShell({
     searchQuery,
   ]);
 
-  // ── 4. FILTRADO Y ORDENAMIENTO EN TIEMPO REAL ───────────────────────
+  // ── 4. FILTRADO Y ORDENAMIENTO EN TIEMPO REAL / PAGINACIÓN API ───────
+  const buildCatalogApiUrl = useCallback(
+    (pageNum: number) => {
+      const params = new URLSearchParams();
+      if (selectedTypes.length > 0) params.set('tipo', selectedTypes.join(','));
+      if (selectedTemporada && selectedTemporada !== 'TODAS') {
+        params.set('temporada', selectedTemporada);
+      }
+      if (selectedAromas.length > 0) params.set('aroma', selectedAromas.join(','));
+      if (selectedMaterials.length > 0) params.set('material', selectedMaterials.join(','));
+      if (priceRange[0] > minPriceAbsolute) params.set('minPrice', String(priceRange[0]));
+      if (priceRange[1] < maxPriceAbsolute) params.set('maxPrice', String(priceRange[1]));
+      if (searchQuery.trim()) params.set('q', searchQuery.trim());
+      if (sortOrder !== 'relevancia') params.set('sort', sortOrder);
+      params.set('page', String(pageNum));
+      params.set('limit', '24');
+      return `/api/catalogo?${params.toString()}`;
+    },
+    [
+      selectedTypes,
+      selectedTemporada,
+      selectedAromas,
+      selectedMaterials,
+      priceRange,
+      minPriceAbsolute,
+      maxPriceAbsolute,
+      searchQuery,
+      sortOrder,
+    ]
+  );
+
+  const currentFilterKey = useMemo(
+    () =>
+      buildFilterKey(
+        selectedTypes,
+        selectedTemporada,
+        selectedAromas,
+        selectedMaterials,
+        priceRange,
+        sortOrder,
+        searchQuery
+      ),
+    [
+      buildFilterKey,
+      selectedTypes,
+      selectedTemporada,
+      selectedAromas,
+      selectedMaterials,
+      priceRange,
+      sortOrder,
+      searchQuery,
+    ]
+  );
+
+  // Actualizar ref cuando cambian props de navegación SSR
+  useEffect(() => {
+    lastFetchedKeyRef.current = initialFilterKey;
+  }, [initialFilterKey]);
+
+  // Solicitar página 1 al API cuando cambian filtros en modo paginado en servidor
+  useEffect(() => {
+    if (!isServerPaginated) return;
+    if (currentFilterKey === lastFetchedKeyRef.current) return;
+
+    const controller = new AbortController();
+    const delayMs = searchQuery.trim() !== '' || priceRange[1] < maxPriceAbsolute ? 220 : 0;
+
+    const timer = setTimeout(() => {
+      setIsLoadingFilter(true);
+      fetch(buildCatalogApiUrl(1), { signal: controller.signal })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json() as Promise<CatalogPageResult>;
+        })
+        .then((data) => {
+          lastFetchedKeyRef.current = currentFilterKey;
+          setServerItems(data.items);
+          setServerTotalCount(data.totalCount);
+          setServerPage(data.page);
+          setServerHasMore(data.hasMore);
+          setVisibleCount(Math.max(8, data.items.length));
+        })
+        .catch((err) => {
+          if (err instanceof Error && err.name === 'AbortError') return;
+          console.error('Error filtering catalog:', err);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setIsLoadingFilter(false);
+          }
+        });
+    }, delayMs);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    isServerPaginated,
+    currentFilterKey,
+    buildCatalogApiUrl,
+    searchQuery,
+    priceRange,
+    maxPriceAbsolute,
+  ]);
+
+  const fetchNextServerPage = useCallback(() => {
+    if (!isServerPaginated || !serverHasMore || isLoadingMoreRef.current || isLoadingFilter) {
+      return;
+    }
+    isLoadingMoreRef.current = true;
+    setIsLoadingMore(true);
+
+    const nextPage = serverPage + 1;
+    fetch(buildCatalogApiUrl(nextPage))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<CatalogPageResult>;
+      })
+      .then((data) => {
+        setServerItems((prev) => {
+          const seen = new Set(prev.map((item) => item.id));
+          const merged = [...prev];
+          for (const item of data.items) {
+            if (!seen.has(item.id)) {
+              seen.add(item.id);
+              merged.push(item);
+            }
+          }
+          return merged;
+        });
+        setServerTotalCount(data.totalCount);
+        setServerPage(data.page);
+        setServerHasMore(data.hasMore);
+        setVisibleCount((prev) => prev + data.items.length);
+      })
+      .catch((err) => {
+        console.error('Error loading more catalog items:', err);
+      })
+      .finally(() => {
+        isLoadingMoreRef.current = false;
+        setIsLoadingMore(false);
+      });
+  }, [isServerPaginated, serverHasMore, isLoadingFilter, serverPage, buildCatalogApiUrl]);
+
   const filteredAndSortedProducts = useMemo(() => {
+    if (isServerPaginated) {
+      return serverItems;
+    }
     let result = directProducts.filter((p) => {
       // Búsqueda por texto (nombre, aroma, material)
       if (searchQuery.trim()) {
@@ -758,6 +996,8 @@ export default function CatalogShell({
 
     return result;
   }, [
+    isServerPaginated,
+    serverItems,
     directProducts,
     searchQuery,
     selectedTypes,
@@ -768,9 +1008,16 @@ export default function CatalogShell({
     sortOrder,
   ]);
 
+  const displayedTotalCount = isServerPaginated
+    ? serverTotalCount
+    : filteredAndSortedProducts.length;
+  const hasMoreToShow =
+    visibleCount < filteredAndSortedProducts.length ||
+    (isServerPaginated && serverHasMore);
+
   // Carga progresiva de tarjetas solo después de interacción para mantener DOM liviano y CLS 0 en carga inicial
   useEffect(() => {
-    if (hasInteracted || visibleCount >= filteredAndSortedProducts.length) return;
+    if (hasInteracted || !hasMoreToShow) return;
 
     const onFirstInteraction = () => {
       setHasInteracted(true);
@@ -783,17 +1030,21 @@ export default function CatalogShell({
     return () => {
       events.forEach((ev) => window.removeEventListener(ev, onFirstInteraction));
     };
-  }, [hasInteracted, visibleCount, filteredAndSortedProducts.length]);
+  }, [hasInteracted, hasMoreToShow, filteredAndSortedProducts.length]);
 
   useEffect(() => {
     if (!hasInteracted) return;
     const sentinel = loadMoreRef.current;
-    if (!sentinel || visibleCount >= filteredAndSortedProducts.length) return;
+    if (!sentinel || !hasMoreToShow) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setVisibleCount((prev) => Math.min(prev + 24, filteredAndSortedProducts.length));
+          if (visibleCount < filteredAndSortedProducts.length) {
+            setVisibleCount((prev) => Math.min(prev + 24, filteredAndSortedProducts.length));
+          } else if (isServerPaginated && serverHasMore) {
+            fetchNextServerPage();
+          }
         }
       },
       { rootMargin: '150px' }
@@ -801,7 +1052,15 @@ export default function CatalogShell({
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasInteracted, visibleCount, filteredAndSortedProducts.length]);
+  }, [
+    hasInteracted,
+    hasMoreToShow,
+    visibleCount,
+    filteredAndSortedProducts.length,
+    isServerPaginated,
+    serverHasMore,
+    fetchNextServerPage,
+  ]);
 
   // ── 5. COMPONENTE DE CONTENIDO DE FILTROS (REUTILIZABLE DESKTOP Y MÓVIL) ──
   const FilterContent = (
@@ -1217,7 +1476,7 @@ export default function CatalogShell({
         <div className="flex items-center justify-between pb-3.5 border-b border-stone-200/60 mb-5 gap-4">
           <div className="flex items-center gap-3">
             <span className="text-xs sm:text-sm text-stone-500 font-light">
-              Mostrando <strong className="font-semibold text-stone-900">{filteredAndSortedProducts.length}</strong> de {directProducts.length} piezas
+              Mostrando <strong className="font-semibold text-stone-900">{displayedTotalCount}</strong> de {catalogTotalCount} piezas
             </span>
           </div>
 
@@ -1371,7 +1630,9 @@ export default function CatalogShell({
             ) : (
               <>
                 {/* Cuadrícula de 4 Columnas en Desktop (`lg:grid-cols-4` o `lg:grid-cols-3 xl:grid-cols-4`) y 2 en Móvil (`grid-cols-2`) */}
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-3.5 xl:gap-4">
+                <div
+                  className={`grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-3.5 xl:gap-4 transition-opacity duration-150 ${isLoadingFilter ? 'opacity-60' : 'opacity-100'}`}
+                >
                   {filteredAndSortedProducts.slice(0, visibleCount).map((product) => (
                     <CatalogProductCard
                       key={product.id}
@@ -1380,8 +1641,12 @@ export default function CatalogShell({
                     />
                   ))}
                 </div>
-                {visibleCount < filteredAndSortedProducts.length && (
-                  <div ref={loadMoreRef} className="h-10 w-full" aria-hidden="true" />
+                {hasMoreToShow && (
+                  <div ref={loadMoreRef} className="h-10 w-full flex items-center justify-center" aria-hidden={!isLoadingMore}>
+                    {isLoadingMore && (
+                      <span className="text-xs text-stone-500 font-light">Cargando más piezas…</span>
+                    )}
+                  </div>
                 )}
               </>
             )}
@@ -1467,7 +1732,7 @@ export default function CatalogShell({
                 onClick={() => setIsMobileFilterOpen(false)}
                 className="flex-1 py-3 px-6 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold uppercase tracking-wider transition active:scale-98 text-center shadow-md cursor-pointer"
               >
-                Ver {filteredAndSortedProducts.length} productos
+                Ver {displayedTotalCount} productos
               </button>
             </div>
           </div>

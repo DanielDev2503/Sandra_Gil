@@ -1,6 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProductJsonLd, safeJsonLdStringify } from '@/lib/seo-schema';
+import {
+  buildProductJsonLd,
+  buildSharedCommercePolicyNodes,
+  RETURN_POLICY_IDS,
+  safeJsonLdStringify,
+  SHIPPING_POLICY_IDS,
+} from '@/lib/seo-schema';
 
 const CLOSING_SCRIPT_MARKER =
   '</script><div data-audit-marker="jsonld-breakout"></div>';
@@ -79,5 +85,48 @@ describe('buildProductJsonLd with untrusted review text', () => {
       parsed.review[0].reviewBody,
       `Great candle ${CLOSING_SCRIPT_MARKER}`
     );
+  });
+});
+
+describe('buildProductJsonLd policy @id references', () => {
+  it('uses @id references when usePolicyRefs is true and keeps inline objects by default', () => {
+    const inlineProduct = buildProductJsonLd({
+      id: 'prod-1',
+      nombre: 'Vela Lavanda',
+      slug: 'vela-lavanda',
+      precio: 38000,
+      tipo: 'VELA_ENVASE',
+      stock: 5,
+    }) as { offers: { shippingDetails: Array<Record<string, unknown>>; hasMerchantReturnPolicy: Record<string, unknown> } };
+
+    assert.equal(inlineProduct.offers.shippingDetails[0]['@type'], 'OfferShippingDetails');
+    assert.equal(inlineProduct.offers.hasMerchantReturnPolicy['@type'], 'MerchantReturnPolicy');
+
+    const refProduct = buildProductJsonLd(
+      {
+        id: 'prod-1',
+        nombre: 'Vela Lavanda',
+        slug: 'vela-lavanda',
+        precio: 38000,
+        tipo: 'VELA_ENVASE',
+        stock: 5,
+      },
+      undefined,
+      { usePolicyRefs: true }
+    ) as { offers: { shippingDetails: Array<Record<string, unknown>>; hasMerchantReturnPolicy: Record<string, unknown> } };
+
+    assert.deepEqual(refProduct.offers.shippingDetails, [
+      { '@id': SHIPPING_POLICY_IDS.bogota },
+      { '@id': SHIPPING_POLICY_IDS.colombia },
+    ]);
+    assert.deepEqual(refProduct.offers.hasMerchantReturnPolicy, {
+      '@id': RETURN_POLICY_IDS.standard,
+    });
+
+    const sharedNodes = buildSharedCommercePolicyNodes();
+    assert.equal(sharedNodes.length, 4);
+    assert.equal(sharedNodes[1]['@id'], SHIPPING_POLICY_IDS.bogota);
+    assert.equal(sharedNodes[2]['@id'], SHIPPING_POLICY_IDS.colombia);
+    assert.equal(sharedNodes[3]['@id'], RETURN_POLICY_IDS.standard);
   });
 });

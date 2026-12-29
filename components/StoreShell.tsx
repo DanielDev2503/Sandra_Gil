@@ -5,7 +5,7 @@ import Header from './Header';
 import HeroBannerCarousel from './HeroBannerCarousel';
 import HomeTypeCarousels, { GroupedProducts, ColeccionCarousel, CarouselProduct } from './HomeTypeCarousels';
 import SensoryWorkshopSection from './SensoryWorkshopSection';
-import CandleFinderQuiz, { type QuizProduct } from './CandleFinderQuiz';
+import CandleFinderQuiz from './CandleFinderQuiz';
 import Footer from './Footer';
 import CandleGlowPulse from './CandleGlowPulse';
 import { CATEGORY_CONFIGS } from '@/lib/catalog-config';
@@ -28,7 +28,7 @@ interface ResenaItem {
 interface StoreShellProps {
   groupedProducts: GroupedProducts;
   masVendidos?: CarouselProduct[];
-  quizProducts?: QuizProduct[];
+  hasQuizProducts?: boolean;
   colecciones?: ColeccionCarousel[];
   categoryOrder?: (keyof GroupedProducts)[];
   resenas?: ResenaItem[];
@@ -37,7 +37,7 @@ interface StoreShellProps {
 export default function StoreShell({
   groupedProducts,
   masVendidos = [],
-  quizProducts = [],
+  hasQuizProducts = false,
   colecciones,
   categoryOrder,
   resenas = [],
@@ -123,7 +123,7 @@ export default function StoreShell({
         />
 
         {/* 3. Buscador Guiado de 3 pasos */}
-        {quizProducts.length >= 3 && <CandleFinderQuiz products={quizProducts} />}
+        {hasQuizProducts && <CandleFinderQuiz />}
 
         {/* 4. SECCIÓN DE ALTO TICKET: "Velas Personalizadas y Eventos" */}
         <section className="bg-[#2C2A29] text-[#FAF8F5] py-8 sm:py-12 relative overflow-hidden border-b border-stone-800">

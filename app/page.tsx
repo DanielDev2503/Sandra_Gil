@@ -5,6 +5,7 @@ import { INITIAL_FAQS } from '@/lib/faqs-data';
 import {
   buildFaqJsonLd,
   buildProductJsonLd,
+  buildSharedCommercePolicyNodes,
   safeJsonLdStringify,
   SITE_URL,
 } from '@/lib/seo-schema';
@@ -46,11 +47,87 @@ function fisherYatesShuffle<T>(array: T[]): T[] {
   return result;
 }
 
+const CAROUSEL_PRODUCT_SELECT = {
+  id: true,
+  nombre: true,
+  slug: true,
+  precio: true,
+  url_imagen: true,
+  tipo: true,
+  esBajoPedido: true,
+  aroma: true,
+  stock: true,
+} as const;
+
+const CAROUSEL_QUERY_TAKE = 18;
+
 export default async function Home() {
-  // Consulta optimizada a Prisma: únicamente productos activos y campos estrictamente necesarios
-  const [rawProducts, resenas, rawColecciones] = await Promise.all([
+  // Consultas acotadas por categoría: únicamente campos usados por HomeTypeCarousels (sin descripcion ni material)
+  const [
+    rawBajoPedido,
+    rawVelasEnvase,
+    rawJabones,
+    rawPebeteros,
+    rawWaxMelts,
+    rawVelasEsculpidas,
+    jsonLdProducts,
+    resenas,
+    rawColecciones,
+  ] = await Promise.all([
     prisma.producto.findMany({
-      where: { activo: true },
+      where: { activo: true, esBajoPedido: true },
+      select: CAROUSEL_PRODUCT_SELECT,
+      orderBy: { nombre: 'asc' },
+      take: CAROUSEL_QUERY_TAKE,
+    }),
+    prisma.producto.findMany({
+      where: { activo: true, esBajoPedido: false, tipo: 'VELA_ENVASE' },
+      select: CAROUSEL_PRODUCT_SELECT,
+      orderBy: { nombre: 'asc' },
+      take: CAROUSEL_QUERY_TAKE,
+    }),
+    prisma.producto.findMany({
+      where: {
+        activo: true,
+        esBajoPedido: false,
+        OR: [
+          { tipo: 'JABON' },
+          { nombre: { contains: 'jabon', mode: 'insensitive' } },
+        ],
+      },
+      select: CAROUSEL_PRODUCT_SELECT,
+      orderBy: { nombre: 'asc' },
+      take: CAROUSEL_QUERY_TAKE,
+    }),
+    prisma.producto.findMany({
+      where: { activo: true, esBajoPedido: false, tipo: 'pebetero' },
+      select: CAROUSEL_PRODUCT_SELECT,
+      orderBy: { nombre: 'asc' },
+      take: CAROUSEL_QUERY_TAKE,
+    }),
+    prisma.producto.findMany({
+      where: { activo: true, esBajoPedido: false, tipo: 'waxmell' },
+      select: CAROUSEL_PRODUCT_SELECT,
+      orderBy: { nombre: 'asc' },
+      take: CAROUSEL_QUERY_TAKE,
+    }),
+    prisma.producto.findMany({
+      where: {
+        activo: true,
+        esBajoPedido: false,
+        tipo: { in: ['VELA_ESCULPIDA', 'VELA'] },
+      },
+      select: CAROUSEL_PRODUCT_SELECT,
+      orderBy: { nombre: 'asc' },
+      take: CAROUSEL_QUERY_TAKE,
+    }),
+    prisma.producto.findMany({
+      where: {
+        activo: true,
+        esBajoPedido: false,
+        precio: { gt: 0 },
+        stock: { gt: 0 },
+      },
       select: {
         id: true,
         nombre: true,
@@ -59,12 +136,12 @@ export default async function Home() {
         precio: true,
         url_imagen: true,
         tipo: true,
-        esBajoPedido: true,
-        aroma: true,
         material: true,
         stock: true,
+        esBajoPedido: true,
       },
       orderBy: { nombre: 'asc' },
+      take: 10,
     }),
     prisma.resena.findMany({
       select: {
@@ -98,19 +175,10 @@ export default async function Home() {
           where: {
             producto: { activo: true },
           },
+          take: 6,
           select: {
             producto: {
-              select: {
-                id: true,
-                nombre: true,
-                slug: true,
-                precio: true,
-                url_imagen: true,
-                tipo: true,
-                esBajoPedido: true,
-                aroma: true,
-                stock: true,
-              },
+              select: CAROUSEL_PRODUCT_SELECT,
             },
           },
         },
@@ -126,35 +194,12 @@ export default async function Home() {
     }))
     .filter((c) => c.productos.length > 0);
 
-  // Clasificación estricta: aislar productos bajo pedido para evitar duplicidades
-  const isBajoPedido = (p: { esBajoPedido?: boolean | null }) => Boolean(p.esBajoPedido);
-
-  const productosBajoPedido = fisherYatesShuffle(rawProducts.filter(isBajoPedido)).slice(0, 6);
-  const productosVelasEnvase = fisherYatesShuffle(
-    rawProducts.filter((p) => !isBajoPedido(p) && p.tipo === 'VELA_ENVASE')
-  ).slice(0, 6);
-  const productosJabones = fisherYatesShuffle(
-    rawProducts.filter(
-      (p) => !isBajoPedido(p) && (p.tipo === 'JABON' || (p.nombre && p.nombre.toLowerCase().includes('jabon')))
-    )
-  ).slice(0, 6);
-  const productosPebeteros = fisherYatesShuffle(
-    rawProducts.filter((p) => !isBajoPedido(p) && p.tipo?.toLowerCase() === 'pebetero')
-  ).slice(0, 6);
-  const productosWaxMelts = fisherYatesShuffle(
-    rawProducts.filter((p) => !isBajoPedido(p) && p.tipo?.toLowerCase() === 'waxmell')
-  ).slice(0, 6);
-  const productosVelasEsculpidas = fisherYatesShuffle(
-    rawProducts.filter(
-      (p) =>
-        !isBajoPedido(p) &&
-        p.tipo?.toLowerCase() !== 'pebetero' &&
-        p.tipo?.toLowerCase() !== 'waxmell' &&
-        (p.tipo === 'VELA_ESCULPIDA' ||
-          p.tipo === 'VELA' ||
-          (!p.tipo && !p.nombre.toLowerCase().includes('jabon')))
-    )
-  ).slice(0, 6);
+  const productosBajoPedido = fisherYatesShuffle(rawBajoPedido).slice(0, 6);
+  const productosVelasEnvase = fisherYatesShuffle(rawVelasEnvase).slice(0, 6);
+  const productosJabones = fisherYatesShuffle(rawJabones).slice(0, 6);
+  const productosPebeteros = fisherYatesShuffle(rawPebeteros).slice(0, 6);
+  const productosWaxMelts = fisherYatesShuffle(rawWaxMelts).slice(0, 6);
+  const productosVelasEsculpidas = fisherYatesShuffle(rawVelasEsculpidas).slice(0, 6);
 
   // Agrupación estricta de productos por tipo para los carruseles del Home (cap a 6 por carrusel)
   const groupedProducts = {
@@ -167,27 +212,21 @@ export default async function Home() {
   };
 
   // Selección evergreen de "Más Vendidos / Listos para Regalar" (sin depender de temporada)
-  const directInStock = rawProducts.filter(
-    (p) => !isBajoPedido(p) && (p.precio ?? 0) > 0 && p.stock > 0
-  );
+  const isDirectInStock = (p: { precio: number | null; stock: number }) =>
+    (p.precio ?? 0) > 0 && p.stock > 0;
   const masVendidos = [
-    ...directInStock.filter((p) => p.tipo === 'VELA_ENVASE').slice(0, 3),
-    ...directInStock.filter((p) => p.tipo === 'VELA_ESCULPIDA').slice(0, 2),
-    ...directInStock.filter((p) => p.tipo?.toLowerCase() === 'waxmell').slice(0, 1),
-    ...directInStock.filter((p) => p.tipo === 'JABON').slice(0, 1),
-    ...directInStock.filter((p) => p.tipo?.toLowerCase() === 'pebetero').slice(0, 1),
+    ...rawVelasEnvase.filter(isDirectInStock).slice(0, 3),
+    ...rawVelasEsculpidas
+      .filter((p) => p.tipo === 'VELA_ESCULPIDA' && isDirectInStock(p))
+      .slice(0, 2),
+    ...rawWaxMelts.filter(isDirectInStock).slice(0, 1),
+    ...rawJabones
+      .filter((p) => p.tipo === 'JABON' && isDirectInStock(p))
+      .slice(0, 1),
+    ...rawPebeteros.filter(isDirectInStock).slice(0, 1),
   ].slice(0, 8);
 
-  const quizProducts = directInStock.map((p) => ({
-    id: p.id,
-    nombre: p.nombre,
-    slug: p.slug,
-    precio: p.precio,
-    url_imagen: p.url_imagen,
-    tipo: p.tipo,
-    aroma: p.aroma,
-    stock: p.stock,
-  }));
+  const hasQuizProducts = jsonLdProducts.length >= 3;
 
   const categoryOrder = [
     'VELA_ENVASE',
@@ -206,25 +245,30 @@ export default async function Home() {
   const pageJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
+      ...buildSharedCommercePolicyNodes(),
       {
         '@type': 'ItemList',
         '@id': `${siteUrl}/#catalogo-destacado`,
         name: 'Catálogo Destacado de Sandra Gil Velas Artesanales',
-        itemListElement: directInStock.slice(0, 10).map((p, index) => ({
+        itemListElement: jsonLdProducts.map((p, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          item: buildProductJsonLd({
-            id: p.id,
-            nombre: p.nombre,
-            slug: p.slug,
-            descripcion: p.descripcion,
-            precio: p.precio,
-            imagen: p.url_imagen,
-            tipo: p.tipo,
-            material: p.material,
-            stock: p.stock,
-            esBajoPedido: p.esBajoPedido,
-          }),
+          item: buildProductJsonLd(
+            {
+              id: p.id,
+              nombre: p.nombre,
+              slug: p.slug,
+              descripcion: p.descripcion,
+              precio: p.precio,
+              imagen: p.url_imagen,
+              tipo: p.tipo,
+              material: p.material,
+              stock: p.stock,
+              esBajoPedido: p.esBajoPedido,
+            },
+            undefined,
+            { usePolicyRefs: true }
+          ),
         })),
       },
       buildFaqJsonLd(INITIAL_FAQS.slice(0, 8), `${siteUrl}/#faqs`),
@@ -236,7 +280,7 @@ export default async function Home() {
       <StoreShell
         groupedProducts={groupedProducts}
         masVendidos={masVendidos}
-        quizProducts={quizProducts}
+        hasQuizProducts={hasQuizProducts}
         colecciones={coleccionesCuradas}
         categoryOrder={[...categoryOrder]}
         resenas={resenas}

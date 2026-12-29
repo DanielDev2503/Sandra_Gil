@@ -237,7 +237,7 @@ El acceso a PostgreSQL en `lib/db.ts` implementa el estándar oficial de **Prism
 - **Driver Adapter**: Se utiliza `@prisma/adapter-pg` en combinación con la librería nativa `pg` (`Pool`).
 - **Connection Pooling**: El pool maneja de forma eficiente las conexiones hacia Supabase (`POSTGRES_PRISMA_URL` con PgBouncer en el puerto `6543`).
 - **Migraciones y Direct Connection**: `prisma.config.ts` utiliza `POSTGRES_URL_NON_POOLING` (puerto directo `5432`) para la ejecución segura de migraciones y scripts de seed.
-- **Configuración SSL**: Configuración explícita `sslmode=no-verify` con `rejectUnauthorized: false` para evitar interrupciones por renovación de certificados CA en entornos serverless.
+- **Configuración SSL**: Verificación TLS estricta (`sslmode=verify-full` y `rejectUnauthorized: true`) con soporte opcional de CA raíz mediante `DATABASE_CA_CERT` o `PGSSLROOTCERT`.
 
 ---
 

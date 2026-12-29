@@ -2,6 +2,11 @@
 
 import Script from 'next/script';
 import { useEffect } from 'react';
+import {
+  buildGoogleCustomerReviewsOptInConfig,
+  buildGoogleCustomerReviewsOptInScript,
+  type GoogleCustomerReviewsOptInInput,
+} from '@/lib/google-customer-reviews';
 
 declare global {
   interface Window {
@@ -23,13 +28,7 @@ declare global {
   }
 }
 
-interface GoogleCustomerReviewsOptInProps {
-  orderId: string;
-  email: string;
-  deliveryCountry?: string;
-  estimatedDeliveryDate: string;
-  products?: Array<{ gtin: string }>;
-}
+type GoogleCustomerReviewsOptInProps = GoogleCustomerReviewsOptInInput;
 
 export default function GoogleCustomerReviewsOptIn({
   orderId,
@@ -38,20 +37,23 @@ export default function GoogleCustomerReviewsOptIn({
   estimatedDeliveryDate,
   products,
 }: GoogleCustomerReviewsOptInProps) {
+  const serializedProducts = products ? JSON.stringify(products) : '';
+
   useEffect(() => {
+    const config = buildGoogleCustomerReviewsOptInConfig({
+      orderId,
+      email,
+      deliveryCountry,
+      estimatedDeliveryDate,
+      products,
+    });
+
     // Definir la función global requerida por Google platform.js (?onload=renderOptIn)
     window.renderOptIn = function () {
       if (window.gapi && typeof window.gapi.load === 'function') {
         window.gapi.load('surveyoptin', function () {
           if (window.gapi?.surveyoptin) {
-            window.gapi.surveyoptin.render({
-              merchant_id: 5860719569,
-              order_id: orderId,
-              email: email,
-              delivery_country: deliveryCountry,
-              estimated_delivery_date: estimatedDeliveryDate,
-              ...(products && products.length > 0 ? { products } : {}),
-            });
+            window.gapi.surveyoptin.render(config);
           }
         });
       }
@@ -61,32 +63,22 @@ export default function GoogleCustomerReviewsOptIn({
     if (window.gapi && typeof window.gapi.load === 'function') {
       window.renderOptIn();
     }
-  }, [orderId, email, deliveryCountry, estimatedDeliveryDate, products ? JSON.stringify(products) : '']);
+  }, [orderId, email, deliveryCountry, estimatedDeliveryDate, serializedProducts, products]);
+
+  const inlineScriptHtml = buildGoogleCustomerReviewsOptInScript({
+    orderId,
+    email,
+    deliveryCountry,
+    estimatedDeliveryDate,
+    products,
+  });
 
   return (
     <>
       {/* Declaración inicial inline de window.renderOptIn para el crawler y ejecución inmediata */}
       <script
         dangerouslySetInnerHTML={{
-          __html: `
-            window.renderOptIn = function() {
-              if (window.gapi && typeof window.gapi.load === 'function') {
-                window.gapi.load('surveyoptin', function() {
-                  if (window.gapi && window.gapi.surveyoptin) {
-                    window.gapi.surveyoptin.render({
-                      "merchant_id": 5860719569,
-                      "order_id": ${JSON.stringify(orderId)},
-                      "email": ${JSON.stringify(email)},
-                      "delivery_country": ${JSON.stringify(deliveryCountry)},
-                      "estimated_delivery_date": ${JSON.stringify(estimatedDeliveryDate)}${
-                        products && products.length > 0 ? `, "products": ${JSON.stringify(products)}` : ''
-                      }
-                    });
-                  }
-                });
-              }
-            };
-          `,
+          __html: inlineScriptHtml,
         }}
       />
       {/* Script oficial de Google APIs con callback renderOptIn */}

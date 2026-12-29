@@ -3,6 +3,7 @@
 import React, { Suspense, useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import AccessibleOverlay, { AccessibleOverlayClose } from '@/components/AccessibleOverlay';
 import { useCartActions } from '@/context/CartContext';
 import {
   Sparkles,
@@ -778,27 +779,6 @@ export default function CatalogShell({
     setSearchQuery('');
     syncUrl([], 'TODAS', [], []);
   };
-
-  // Bloquear scroll de fondo al abrir el Drawer móvil
-  useEffect(() => {
-    if (isMobileFilterOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isMobileFilterOpen]);
-
-  // Cerrar Drawer con tecla ESC
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsMobileFilterOpen(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
   // Contador de filtros activos
   const activeFiltersCount = useMemo(() => {
@@ -1740,65 +1720,62 @@ export default function CatalogShell({
       </div>
 
       {/* ── 6. DRAWER LATERAL / SLIDE-OVER EN MÓVIL (< lg) ──────────────── */}
-      {isMobileFilterOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true">
-          {/* Backdrop con desenfoque suave */}
-          <div
-            className="fixed inset-0 bg-stone-950/60 backdrop-blur-xs transition-opacity duration-300"
-            onClick={() => setIsMobileFilterOpen(false)}
-            aria-hidden="true"
-          />
-
-          {/* Panel Lateral Deslizable */}
-          <div className="relative w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-300">
-            {/* Cabecera del Drawer */}
-            <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/80">
-              <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-brand-gold" />
-                <span className="font-serif font-medium text-stone-900 text-base">Filtros</span>
-                {activeFiltersCount > 0 && (
-                  <span className="bg-amber-100 text-amber-900 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    {activeFiltersCount}
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsMobileFilterOpen(false)}
-                className="p-1.5 text-stone-500 hover:text-stone-900 rounded-full hover:bg-stone-200/60 transition cursor-pointer"
-                aria-label="Cerrar filtros"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Contenido scrolleable con acordeones */}
-            <div className="flex-1 overflow-y-auto p-5 scrollbar-thin">
-              {FilterContent}
-            </div>
-
-            {/* Barra Inferior Fija de Acción */}
-            <div className="p-4 border-t border-stone-200 bg-stone-50 flex items-center gap-3">
-              {activeFiltersCount > 0 && (
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="px-4 py-3 rounded-full border border-stone-300 text-stone-700 text-xs font-semibold uppercase tracking-wider hover:bg-stone-100 transition active:scale-98"
-                >
-                  Limpiar
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsMobileFilterOpen(false)}
-                className="flex-1 py-3 px-6 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold uppercase tracking-wider transition active:scale-98 text-center shadow-md cursor-pointer"
-              >
-                Ver {displayedTotalCount} productos
-              </button>
-            </div>
+      <AccessibleOverlay
+        open={isMobileFilterOpen}
+        onOpenChange={setIsMobileFilterOpen}
+        variant="drawer-left"
+        title="Filtros"
+        responsiveClassName="lg:hidden"
+        overlayClassName="bg-stone-950/60 backdrop-blur-xs transition-opacity duration-300"
+        contentClassName="w-full max-w-xs sm:max-w-sm bg-white shadow-2xl flex flex-col animate-in slide-in-from-left duration-300"
+      >
+        {/* Cabecera del Drawer */}
+        <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/80">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-brand-gold" />
+            <span className="font-serif font-medium text-stone-900 text-base">Filtros</span>
+            {activeFiltersCount > 0 && (
+              <span className="bg-amber-100 text-amber-900 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                {activeFiltersCount}
+              </span>
+            )}
           </div>
+          <AccessibleOverlayClose asChild>
+            <button
+              type="button"
+              className="p-1.5 text-stone-500 hover:text-stone-900 rounded-full hover:bg-stone-200/60 transition cursor-pointer"
+              aria-label="Cerrar filtros"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </AccessibleOverlayClose>
         </div>
-      )}
+
+        {/* Contenido scrolleable con acordeones */}
+        <div className="flex-1 overflow-y-auto p-5 scrollbar-thin">
+          {FilterContent}
+        </div>
+
+        {/* Barra Inferior Fija de Acción */}
+        <div className="p-4 border-t border-stone-200 bg-stone-50 flex items-center gap-3">
+          {activeFiltersCount > 0 && (
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="px-4 py-3 rounded-full border border-stone-300 text-stone-700 text-xs font-semibold uppercase tracking-wider hover:bg-stone-100 transition active:scale-98"
+            >
+              Limpiar
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsMobileFilterOpen(false)}
+            className="flex-1 py-3 px-6 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold uppercase tracking-wider transition active:scale-98 text-center shadow-md cursor-pointer"
+          >
+            Ver {displayedTotalCount} productos
+          </button>
+        </div>
+      </AccessibleOverlay>
 
       <Footer />
     </div>

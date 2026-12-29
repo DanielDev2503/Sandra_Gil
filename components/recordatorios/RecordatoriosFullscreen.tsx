@@ -5,6 +5,10 @@ import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, MessageCircle, X } from 'lucide-react';
 import SkeletonImage from '@/components/SkeletonImage';
+import AccessibleOverlay, {
+  AccessibleOverlayClose,
+  AccessibleOverlayTitle,
+} from '@/components/AccessibleOverlay';
 import {
   EVENTOS,
   EVENTOS_BY_SLUG,
@@ -48,32 +52,6 @@ export default function RecordatoriosFullscreen({
   const dialogScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!activo) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    const focusTimer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
-    }, 30);
-
-    return () => {
-      window.clearTimeout(focusTimer);
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [activo, onClose]);
-
-  useEffect(() => {
     if (activo && dialogScrollRef.current) {
       dialogScrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -85,19 +63,32 @@ export default function RecordatoriosFullscreen({
     : [];
 
   return (
-    <AnimatePresence>
-      {evento && (
+    <AccessibleOverlay
+      open={Boolean(evento)}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      variant="fullscreen"
+      title={evento?.nombre ?? 'Recordatorios'}
+      customTitle
+      PresenceWrapper={AnimatePresence}
+      forceMount
+      contentAsChild
+      showOverlay={false}
+      onOpenAutoFocus={(event) => {
+        event.preventDefault();
+        closeButtonRef.current?.focus();
+      }}
+    >
+      {evento ? (
         <motion.div
           key="recordatorios-fullscreen-dialog"
           ref={dialogScrollRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="recordatorios-dialog-title"
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
           transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-          className="fixed inset-0 z-50 overflow-y-auto bg-[var(--evt-bg)] text-[var(--evt-text)]"
+          className="bg-[var(--evt-bg)] text-[var(--evt-text)]"
           style={
             {
               '--evt-bg': evento.theme.bg,
@@ -126,16 +117,17 @@ export default function RecordatoriosFullscreen({
             }}
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-3">
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={onClose}
-                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[40px] rounded-md text-xs uppercase tracking-wider font-semibold hover:bg-black/5 focus:outline-none focus-visible:ring-2 transition-colors cursor-pointer"
-                style={{ color: evento.theme.text }}
-              >
-                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Volver</span>
-              </button>
+              <AccessibleOverlayClose asChild>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[40px] rounded-md text-xs uppercase tracking-wider font-semibold hover:bg-black/5 focus:outline-none focus-visible:ring-2 transition-colors cursor-pointer"
+                  style={{ color: evento.theme.text }}
+                >
+                  <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Volver</span>
+                </button>
+              </AccessibleOverlayClose>
 
               <span
                 aria-hidden="true"
@@ -181,15 +173,16 @@ export default function RecordatoriosFullscreen({
                 })}
               </nav>
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Cerrar vista de recordatorios"
-                className="md:hidden shrink-0 p-2 min-w-[40px] min-h-[40px] rounded-md hover:bg-black/5 flex items-center justify-center cursor-pointer"
-                style={{ color: evento.theme.text }}
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <AccessibleOverlayClose asChild>
+                <button
+                  type="button"
+                  aria-label="Cerrar vista de recordatorios"
+                  className="md:hidden shrink-0 p-2 min-w-[40px] min-h-[40px] rounded-md hover:bg-black/5 flex items-center justify-center cursor-pointer"
+                  style={{ color: evento.theme.text }}
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </AccessibleOverlayClose>
             </div>
           </div>
 
@@ -216,13 +209,15 @@ export default function RecordatoriosFullscreen({
                   )}
                 </p>
 
-                <h2
-                  id="recordatorios-dialog-title"
-                  className="text-2xl sm:text-4xl font-serif font-light tracking-tight"
-                  style={{ color: evento.theme.text }}
-                >
-                  {evento.nombre}
-                </h2>
+                <AccessibleOverlayTitle asChild>
+                  <h2
+                    id="recordatorios-dialog-title"
+                    className="text-2xl sm:text-4xl font-serif font-light tracking-tight"
+                    style={{ color: evento.theme.text }}
+                  >
+                    {evento.nombre}
+                  </h2>
+                </AccessibleOverlayTitle>
 
                 <p
                   className="font-serif italic text-sm sm:text-base leading-relaxed"
@@ -407,7 +402,7 @@ export default function RecordatoriosFullscreen({
             )}
           </div>
         </motion.div>
-      )}
-    </AnimatePresence>
+      ) : null}
+    </AccessibleOverlay>
   );
 }

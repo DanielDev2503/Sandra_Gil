@@ -43,11 +43,12 @@ export default function PoliticaCookiesPage() {
               </p>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-xs border-collapse">
+                  <caption className="sr-only">Cookies estrictamente necesarias</caption>
                   <thead>
                     <tr className="bg-stone-100">
-                      <th className="border border-stone-200 px-3 py-2 text-left">Cookie</th>
-                      <th className="border border-stone-200 px-3 py-2 text-left">Finalidad</th>
-                      <th className="border border-stone-200 px-3 py-2 text-left">Duración</th>
+                      <th scope="col" className="border border-stone-200 px-3 py-2 text-left">Cookie</th>
+                      <th scope="col" className="border border-stone-200 px-3 py-2 text-left">Finalidad</th>
+                      <th scope="col" className="border border-stone-200 px-3 py-2 text-left">Duración</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -78,11 +79,12 @@ export default function PoliticaCookiesPage() {
               </p>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-xs border-collapse">
+                  <caption className="sr-only">Cookies de análisis y rendimiento</caption>
                   <thead>
                     <tr className="bg-stone-100">
-                      <th className="border border-stone-200 px-3 py-2 text-left">Proveedor</th>
-                      <th className="border border-stone-200 px-3 py-2 text-left">Finalidad</th>
-                      <th className="border border-stone-200 px-3 py-2 text-left">Duración</th>
+                      <th scope="col" className="border border-stone-200 px-3 py-2 text-left">Proveedor</th>
+                      <th scope="col" className="border border-stone-200 px-3 py-2 text-left">Finalidad</th>
+                      <th scope="col" className="border border-stone-200 px-3 py-2 text-left">Duración</th>
                     </tr>
                   </thead>
                   <tbody>

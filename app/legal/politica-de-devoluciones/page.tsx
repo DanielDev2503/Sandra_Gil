@@ -40,9 +40,9 @@ export default function PoliticaDevolucionesPage() {
           <RotateCcw className="w-3.5 h-3.5 text-amber-700 shrink-0" />
           <span>Estatuto del Consumidor · Ley 1480 de 2011</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-serif font-light text-stone-900 tracking-tight leading-tight">
+        <h2 className="text-3xl sm:text-4xl font-serif font-light text-stone-900 tracking-tight leading-tight">
           Política de Devoluciones, Garantías y Derecho de Retracto
-        </h1>
+        </h2>
         <p className="text-xs sm:text-sm text-stone-500 leading-relaxed font-light">
           Última actualización: enero de {currentYear} · Sandra Gil Velas Artesanales · Bogotá D.C., Colombia
         </p>
@@ -58,9 +58,9 @@ export default function PoliticaDevolucionesPage() {
           <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center">
             <RotateCcw className="w-5 h-5 text-brand-gold" />
           </div>
-          <h2 className="font-serif text-base font-semibold text-stone-900">
+          <h3 className="font-serif text-base font-semibold text-stone-900">
             Derecho de Retracto
-          </h2>
+          </h3>
           <div className="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md inline-block">
             5 días hábiles
           </div>
@@ -74,9 +74,9 @@ export default function PoliticaDevolucionesPage() {
           <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center">
             <Truck className="w-5 h-5" />
           </div>
-          <h2 className="font-serif text-base font-semibold text-stone-900">
+          <h3 className="font-serif text-base font-semibold text-stone-900">
             Daños en Transporte
-          </h2>
+          </h3>
           <div className="text-xs font-semibold text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded-md inline-block">
             Reporte en 48 horas
           </div>
@@ -90,9 +90,9 @@ export default function PoliticaDevolucionesPage() {
           <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center">
             <ShieldCheck className="w-5 h-5 text-amber-600" />
           </div>
-          <h2 className="font-serif text-base font-semibold text-stone-900">
+          <h3 className="font-serif text-base font-semibold text-stone-900">
             Garantía Legal
-          </h2>
+          </h3>
           <div className="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md inline-block">
             Ley 1480 de 2011
           </div>
@@ -120,18 +120,18 @@ export default function PoliticaDevolucionesPage() {
 
         {/* Section 1: Derecho de Retracto */}
         <section className="space-y-3.5">
-          <h2 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
             <RotateCcw className="w-5 h-5 text-brand-gold shrink-0" />
             <span>1. Derecho de Retracto (Artículo 47 de la Ley 1480 de 2011)</span>
-          </h2>
+          </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
             De conformidad con el artículo 47 de la Ley 1480 de 2011 (Estatuto del Consumidor de Colombia), en las compras efectuadas mediante comercio electrónico o venta a distancia, el consumidor tiene el derecho de retractarse de la compra y solicitar la devolución íntegra del dinero pagado.
           </p>
 
           <div className="bg-stone-50 border border-stone-200/80 rounded-xl p-4 space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-800">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-800">
               Condiciones Obligatorias para la Validez del Retracto:
-            </h3>
+            </h4>
             <ul className="text-xs sm:text-sm text-stone-700 space-y-2 list-none pl-0">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
@@ -159,10 +159,10 @@ export default function PoliticaDevolucionesPage() {
 
         {/* Section 2: Daños en Transporte */}
         <section className="space-y-3.5 pt-6 border-t border-stone-100">
-          <h2 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
             <Truck className="w-5 h-5 text-brand-gold shrink-0" />
             <span>2. Productos Dañados en Transporte o Defectos al Recibir</span>
-          </h2>
+          </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
             En Sandra Gil empacamos cada una de nuestras velas en envases de vidrio y cerámica con sistemas de amortiguación reforzada multicapa para envíos nacionales (Servientrega) y entregas locales en Bogotá. No obstante, si el producto sufre algún percance durante el traslado físico:
           </p>
@@ -188,9 +188,9 @@ export default function PoliticaDevolucionesPage() {
           </div>
 
           <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-900">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-900">
               Opciones de Solución para el Cliente (Sin Costo Adicional):
-            </h3>
+            </h4>
             <p className="text-xs sm:text-sm text-stone-700 leading-relaxed font-light">
               Tras validar la evidencia, el Comprador podrá elegir sin cargo alguno entre:
             </p>
@@ -207,10 +207,10 @@ export default function PoliticaDevolucionesPage() {
 
         {/* Section 3: Excepciones */}
         <section className="space-y-3.5 pt-6 border-t border-stone-100">
-          <h2 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
             <span>3. Excepciones al Derecho de Retracto</span>
-          </h2>
+          </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
             De conformidad con el numeral 3 y los parágrafos del <strong>Artículo 47 de la Ley 1480 de 2011</strong>, existen excepciones expresas en las que <strong>no opera el derecho de retracto</strong>:
           </p>
@@ -235,10 +235,10 @@ export default function PoliticaDevolucionesPage() {
 
         {/* Section 4: Garantía Legal */}
         <section className="space-y-3.5 pt-6 border-t border-stone-100">
-          <h2 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-brand-gold shrink-0" />
             <span>4. Garantía Legal de Fabricación (Artículo 7 de la Ley 1480)</span>
-          </h2>
+          </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
             Nuestros productos cuentan con garantía legal de conformidad con las directrices de la Superintendencia de Industria y Comercio (SIC):
           </p>
@@ -266,10 +266,10 @@ export default function PoliticaDevolucionesPage() {
 
         {/* Section 5: Procedimiento Paso a Paso */}
         <section className="space-y-3.5 pt-6 border-t border-stone-100">
-          <h2 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
             <Clock className="w-5 h-5 text-brand-gold shrink-0" />
             <span>5. Procedimiento de Solicitud y Canal de Contacto</span>
-          </h2>
+          </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
             Para iniciar cualquier trámite de retracto, reporte de daño en transporte o garantía legal, sigue estos sencillos pasos:
           </p>
@@ -307,10 +307,10 @@ export default function PoliticaDevolucionesPage() {
 
         {/* Section 6: Reembolsos vía Wompi */}
         <section className="space-y-3.5 pt-6 border-t border-stone-100">
-          <h2 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
             <FileText className="w-5 h-5 text-brand-gold shrink-0" />
             <span>6. Reembolsos y Reversión del Pago (Wompi)</span>
-          </h2>
+          </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
             En caso de proceder el reembolso (por retracto, garantía o daño comprobado en transporte), los fondos se reintegrarán conforme al <strong>Decreto 587 de 2016</strong> y los estándares de nuestra pasarela de pagos <strong>Wompi by Bancolombia</strong>:
           </p>
@@ -322,10 +322,10 @@ export default function PoliticaDevolucionesPage() {
 
         {/* Section 7: Ente de Control */}
         <section className="space-y-3.5 pt-6 border-t border-stone-100">
-          <h2 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-serif font-semibold text-stone-900 flex items-center gap-2">
             <HelpCircle className="w-5 h-5 text-brand-gold shrink-0" />
             <span>7. Protección al Consumidor y Autoridad Competente</span>
-          </h2>
+          </h3>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
             Sandra Gil Velas Artesanales opera bajo estricto apego a las disposiciones de la legislación colombiana. Para conocer a fondo tus derechos y deberes como consumidor, o en caso de requerir orientación oficial, puedes acudir a la <strong>Superintendencia de Industria y Comercio (SIC)</strong> en su portal oficial:{' '}
             <a
@@ -344,9 +344,9 @@ export default function PoliticaDevolucionesPage() {
       {/* CTA Box WhatsApp Direct */}
       <div className="bg-[#2C2A29] text-[#FAF8F5] p-6 sm:p-8 rounded-2xl space-y-4 shadow-sm border border-stone-800">
         <div className="space-y-1">
-          <h3 className="text-lg sm:text-xl font-serif text-brand-gold">
+          <h4 className="text-lg sm:text-xl font-serif text-brand-gold">
             ¿Necesitas ayuda con un pedido o tienes dudas sobre tu devolución?
-          </h3>
+          </h4>
           <p className="text-xs sm:text-sm text-stone-300 leading-relaxed font-light">
             Escríbenos directamente por WhatsApp. Te brindamos atención personalizada de lunes a sábado de 8:00 a.m. a 6:00 p.m. (hora Colombia).
           </p>

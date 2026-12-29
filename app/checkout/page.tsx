@@ -270,6 +270,9 @@ export default function CheckoutPage() {
 
       {/* Main Content */}
       <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <h1 className="text-2xl sm:text-3xl font-serif font-light text-stone-900 mb-6">
+          Finalizar Compra
+        </h1>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           
           {/* Left Column: Form */}
@@ -540,7 +543,7 @@ export default function CheckoutPage() {
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-xs font-medium text-stone-900 truncate">{item.nombre}</h4>
+                    <h3 className="text-xs font-medium text-stone-900 truncate">{item.nombre}</h3>
                     {item.variacionNombre && (
                       <p className="text-[10px] text-[#B88A32] font-semibold mt-0.5">{item.variacionNombre}</p>
                     )}

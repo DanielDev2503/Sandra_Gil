@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
 import { CheckCircle2, XCircle, Clock, MessageSquare, ShoppingBag, Truck, User } from 'lucide-react';
 import Link from 'next/link';
@@ -12,6 +13,20 @@ interface ConfirmationPageProps {
 }
 
 export const revalidate = 0; // Dynamic rendering for real-time status check
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: {
+      absolute: 'Confirmación de Pedido | Sandra Gil Velas',
+    },
+    description:
+      'Consulta el estado de tu pago y el resumen de tu pedido de velas artesanales en Sandra Gil Velas.',
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 function getEstimatedDeliveryDate(orderDate: Date = new Date(), ciudad?: string): string {
   const date = new Date(orderDate);
@@ -129,7 +144,7 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
               <div className="flex flex-col items-center">
                 <CheckCircle2 className="w-16 h-16 text-amber-500 mb-2" />
                 <span className="text-xs uppercase tracking-widest font-semibold text-amber-600">Pago Aprobado</span>
-                <h2 className="text-2xl sm:text-3xl font-serif text-stone-900 mt-1">¡Gracias por tu compra!</h2>
+                <h1 className="text-2xl sm:text-3xl font-serif text-stone-900 mt-1">¡Gracias por tu compra!</h1>
                 <p className="text-sm text-stone-500 mt-2 max-w-md">
                   Hemos confirmado tu pago. Ya estamos preparando tus velas aromáticas artesanales con todo el amor y detalle.
                 </p>
@@ -140,7 +155,7 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
               <div className="flex flex-col items-center">
                 <XCircle className="w-16 h-16 text-red-500 mb-2" />
                 <span className="text-xs uppercase tracking-widest font-semibold text-red-600">Pago Rechazado</span>
-                <h2 className="text-2xl sm:text-3xl font-serif text-stone-900 mt-1">El pago no se pudo procesar</h2>
+                <h1 className="text-2xl sm:text-3xl font-serif text-stone-900 mt-1">El pago no se pudo procesar</h1>
                 <p className="text-sm text-stone-500 mt-2 max-w-md">
                   Wompi no pudo completar la transacción. Tu pedido ha quedado registrado como pendiente. Puedes intentarlo de nuevo o contactarnos.
                 </p>
@@ -161,7 +176,7 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
               <div className="flex flex-col items-center">
                 <Clock className="w-16 h-16 text-amber-500 mb-2" />
                 <span className="text-xs uppercase tracking-widest font-semibold text-amber-600">Pago en Verificación</span>
-                <h2 className="text-2xl sm:text-3xl font-serif text-stone-900 mt-1">Tu pago está pendiente</h2>
+                <h1 className="text-2xl sm:text-3xl font-serif text-stone-900 mt-1">Tu pago está pendiente</h1>
                 <p className="text-sm text-stone-500 mt-2 max-w-md">
                   La transacción está siendo procesada por Wompi (Nequi/PSE). En cuanto confirmemos la aprobación, iniciaremos el envío.
                 </p>
@@ -192,9 +207,9 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-stone-250/70">
             {/* Delivery Info */}
             <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#A68F81] flex items-center gap-1.5">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#A68F81] flex items-center gap-1.5">
                 <Truck className="w-4 h-4" /> Detalles de Envío
-              </h3>
+              </h2>
               <div className="text-sm text-stone-700 space-y-1 bg-stone-50 p-4 rounded-sm border border-stone-200/40">
                 <p className="font-semibold text-stone-900">{pedido.cliente_nombre}</p>
                 <p>{pedido.direccion_envio}</p>
@@ -209,9 +224,9 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
 
             {/* Contact & Payment Info */}
             <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#A68F81] flex items-center gap-1.5">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#A68F81] flex items-center gap-1.5">
                 <User className="w-4 h-4" /> Datos de Contacto
-              </h3>
+              </h2>
               <div className="text-sm text-stone-700 space-y-2.5 bg-stone-50 p-4 rounded-sm border border-stone-200/40">
                 <div>
                   <span className="text-xs text-stone-400 block">Celular del Cliente</span>
@@ -231,9 +246,9 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
 
           {/* Order Summary & Pricing */}
           <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#A68F81] flex items-center gap-1.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#A68F81] flex items-center gap-1.5">
               <ShoppingBag className="w-4 h-4" /> Resumen de Compra
-            </h3>
+            </h2>
             
             <div className="border border-stone-200 rounded-sm overflow-hidden">
               <div className="divide-y divide-stone-150 bg-stone-50/50 p-4 space-y-3">

@@ -948,20 +948,9 @@ export default function ProductDetailShell({
                 return (
                   <div
                     key={p.id}
-                    className="group bg-white rounded-lg border border-stone-200/60 overflow-hidden flex flex-col h-full hover:shadow-md transition-all duration-300"
+                    className="relative group bg-white rounded-lg border border-stone-200/60 overflow-hidden flex flex-col h-full hover:shadow-md transition-all duration-300 focus-within:ring-2 focus-within:ring-brand-gold focus-within:ring-offset-2"
                   >
-                    <Link
-                      href={`/productos/${p.slug}`}
-                      onClick={() =>
-                        trackSelectItem('related_products', {
-                          id: p.id,
-                          name: formatProductTitle(p.nombre),
-                          category: p.tipo || undefined,
-                          price: p.precio ?? 0,
-                        })
-                      }
-                      className="relative aspect-square block overflow-hidden bg-stone-100"
-                    >
+                    <div className="relative aspect-square block overflow-hidden bg-stone-100">
                       <SkeletonImage
                         src={displayImage ?? ''}
                         alt={buildProductImageAlt(p)}
@@ -969,30 +958,31 @@ export default function ProductDetailShell({
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       />
-                      <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-0.5 rounded-full shadow-xs border border-stone-100">
+                      <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-0.5 rounded-full shadow-xs border border-stone-100 pointer-events-none">
                         <span className="text-[9px] font-bold text-stone-600 uppercase tracking-wider">
                           {soap ? 'Jabón' : p.tipo?.toLowerCase() === 'pebetero' ? 'Pebetero' : p.tipo?.toLowerCase() === 'waxmell' ? 'Wax Melt' : p.esBajoPedido ? 'Especial' : 'Vela'}
                         </span>
                       </div>
-                    </Link>
+                    </div>
 
                     <div className="p-4 flex-1 flex flex-col justify-between">
                       <div>
-                        <Link
-                          href={`/productos/${p.slug}`}
-                          onClick={() =>
-                            trackSelectItem('related_products', {
-                              id: p.id,
-                              name: formatProductTitle(p.nombre),
-                              category: p.tipo || undefined,
-                              price: p.precio ?? 0,
-                            })
-                          }
-                        >
-                          <h3 className="font-serif font-medium text-stone-900 text-sm hover:text-brand-gold transition duration-200 line-clamp-1">
+                        <h3 className="font-serif font-medium text-stone-900 text-sm line-clamp-1">
+                          <Link
+                            href={`/productos/${p.slug}`}
+                            onClick={() =>
+                              trackSelectItem('related_products', {
+                                id: p.id,
+                                name: formatProductTitle(p.nombre),
+                                category: p.tipo || undefined,
+                                price: p.precio ?? 0,
+                              })
+                            }
+                            className="after:absolute after:inset-0 after:z-10 hover:text-brand-gold group-hover:text-brand-gold transition duration-200 focus-visible:outline-none"
+                          >
                             {formatProductTitle(p.nombre)}
-                          </h3>
-                        </Link>
+                          </Link>
+                        </h3>
                         {p.dimensiones && <p className="text-[10px] text-muted mt-1">Medida: {p.dimensiones}</p>}
                       </div>
 
@@ -1005,20 +995,12 @@ export default function ProductDetailShell({
                           </span>
                         )}
 
-                        <Link
-                          href={`/productos/${p.slug}`}
-                          onClick={() =>
-                            trackSelectItem('related_products', {
-                              id: p.id,
-                              name: formatProductTitle(p.nombre),
-                              category: p.tipo || undefined,
-                              price: p.precio ?? 0,
-                            })
-                          }
-                          className="text-[10px] uppercase font-bold text-brand-gold hover:text-brand-brown transition"
+                        <span
+                          aria-hidden="true"
+                          className="text-[10px] uppercase font-bold text-brand-gold group-hover:text-brand-brown transition"
                         >
                           Ver más →
-                        </Link>
+                        </span>
                       </div>
                     </div>
                   </div>

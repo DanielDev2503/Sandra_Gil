@@ -1,6 +1,6 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import Link from 'next/link';
+import NavLink from '@/components/NavLink';
 import { Scale } from 'lucide-react';
 
 const LEGAL_LINKS = [
@@ -31,15 +31,20 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           {/* Legal sub-nav */}
-          <nav className="flex flex-wrap gap-2 mb-10 pb-6 border-b border-stone-200">
+          <nav
+            aria-label="Documentos legales"
+            className="flex flex-wrap gap-2 mb-10 pb-6 border-b border-stone-200"
+          >
             {LEGAL_LINKS.map(({ href, label }) => (
-              <Link
+              <NavLink
                 key={href}
                 href={href}
-                className="px-4 py-2 text-xs uppercase tracking-wider font-medium rounded-full bg-stone-100 text-stone-600 hover:bg-brand-gold hover:text-white transition-all duration-200"
+                className="px-4 py-2 text-xs uppercase tracking-wider font-medium rounded-full transition-all duration-200"
+                activeClassName="bg-brand-gold text-white"
+                inactiveClassName="bg-stone-100 text-stone-600 hover:bg-brand-gold hover:text-white"
               >
                 {label}
-              </Link>
+              </NavLink>
             ))}
           </nav>
 

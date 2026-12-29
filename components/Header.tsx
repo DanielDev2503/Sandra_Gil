@@ -15,16 +15,17 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import AnnouncementBar from './AnnouncementBar';
 import AccessibleOverlay, { AccessibleOverlayClose } from './AccessibleOverlay';
+import NavLink, { isNavLinkActive } from './NavLink';
 
 const WA_NUMBER = '573175752029';
 
-interface NavLink {
+interface HeaderNavItem {
   href: string;
   label: string;
   isExternal?: boolean;
 }
 
-const NAV_LINKS: NavLink[] = [
+const NAV_LINKS: HeaderNavItem[] = [
   { href: '/', label: 'Inicio' },
   { href: '/catalogo', label: 'Catálogo' },
   { href: '/recordatorios', label: 'Recordatorios' },
@@ -68,7 +69,7 @@ export default function Header() {
   const [velasFlyoutOpen, setVelasFlyoutOpen] = useState(false);
 
   // Estado para el acordeón de Catálogo en drawer móvil
-  const isCatalogoActive = pathname.startsWith('/catalogo');
+  const isCatalogoActive = isNavLinkActive(pathname, '/catalogo');
   const [mobileCatalogoOpen, setMobileCatalogoOpen] = useState(isCatalogoActive);
 
   const catalogContainerRef = useRef<HTMLDivElement>(null);
@@ -126,10 +127,7 @@ export default function Header() {
   }, []);
 
   // Detección estandarizada de ruta activa
-  const isLinkActive = (href: string): boolean => {
-    if (href === '/') return pathname === '/';
-    return pathname.startsWith(href);
-  };
+  const isLinkActive = (href: string): boolean => isNavLinkActive(pathname, href);
 
   return (
     <>
@@ -207,13 +205,12 @@ export default function Header() {
                       }
                     }}
                   >
-                    <Link
+                    <NavLink
                       href="/catalogo"
                       prefetch={false}
-                      className={`min-h-[44px] inline-flex items-center transition-colors duration-200 uppercase tracking-wider ${isCatalogoActive
-                          ? 'text-[#855E16] font-medium'
-                          : 'text-stone-700 hover:text-[#855E16] group-hover:text-[#855E16] font-normal'
-                        }`}
+                      className="min-h-[44px] inline-flex items-center transition-colors duration-200 uppercase tracking-wider"
+                      activeClassName="text-[#855E16] font-medium"
+                      inactiveClassName="text-stone-700 hover:text-[#855E16] group-hover:text-[#855E16] font-normal"
                     >
                       <span className="relative py-1">
                         {link.label}
@@ -221,7 +218,7 @@ export default function Header() {
                           <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#855E16] rounded-full" />
                         )}
                       </span>
-                    </Link>
+                    </NavLink>
 
                     <button
                       ref={catalogToggleRef}
@@ -274,17 +271,20 @@ export default function Header() {
                     >
                       <div className="bg-[#FAF8F5]/98 backdrop-blur-md border border-stone-200/80 rounded-2xl shadow-xl shadow-stone-900/10 p-2 text-stone-700">
                         {/* Opción 1: Ver Todo el Catálogo (Enlace directo superior sin emojis) */}
-                        <Link
+                        <NavLink
                           href="/catalogo"
+                          exact
                           prefetch={false}
                           onClick={() => {
                             setCatalogDropdownOpen(false);
                             setVelasFlyoutOpen(false);
                           }}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider text-stone-800 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors"
+                          activeClassName="bg-amber-50 text-amber-900"
+                          inactiveClassName="text-stone-800 hover:bg-amber-50 hover:text-amber-900"
                         >
                           Ver Todo el Catálogo
-                        </Link>
+                        </NavLink>
 
                         {/* Separador elegante */}
                         <div className="my-1 border-t border-stone-200/60" />
@@ -344,7 +344,7 @@ export default function Header() {
                           >
                             <div className="bg-[#FAF8F5]/98 backdrop-blur-md border border-stone-200/80 rounded-2xl shadow-xl shadow-stone-900/10 p-2 space-y-1">
                               {/* Velas Esculpidas */}
-                              <Link
+                              <NavLink
                                 href="/catalogo/velas-esculpidas"
                                 prefetch={false}
                                 onClick={() => {
@@ -352,6 +352,7 @@ export default function Header() {
                                   setVelasFlyoutOpen(false);
                                 }}
                                 className="block px-3.5 py-2 rounded-xl transition-colors hover:bg-amber-50 group/subitem"
+                                activeClassName="bg-amber-50"
                               >
                                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-800 group-hover/subitem:text-amber-800">
                                   Velas Esculpidas
@@ -359,10 +360,10 @@ export default function Header() {
                                 <p className="text-[11px] text-stone-500 font-normal tracking-normal lowercase first-letter:uppercase">
                                   Figuras y flores artesanales
                                 </p>
-                              </Link>
+                              </NavLink>
 
                               {/* Velas en Envase */}
-                              <Link
+                              <NavLink
                                 href="/catalogo/velas-en-envase"
                                 prefetch={false}
                                 onClick={() => {
@@ -370,6 +371,7 @@ export default function Header() {
                                   setVelasFlyoutOpen(false);
                                 }}
                                 className="block px-3.5 py-2 rounded-xl transition-colors hover:bg-amber-50 group/subitem"
+                                activeClassName="bg-amber-50"
                               >
                                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-800 group-hover/subitem:text-amber-800">
                                   Velas en Envase
@@ -377,10 +379,10 @@ export default function Header() {
                                 <p className="text-[11px] text-stone-500 font-normal tracking-normal lowercase first-letter:uppercase">
                                   Aromaterapia en frascos de vidrio
                                 </p>
-                              </Link>
+                              </NavLink>
 
                               {/* Velas Bajo Pedido (Sin badge "A MEDIDA") */}
-                              <Link
+                              <NavLink
                                 href="/personalizadas"
                                 prefetch={false}
                                 onClick={() => {
@@ -388,6 +390,7 @@ export default function Header() {
                                   setVelasFlyoutOpen(false);
                                 }}
                                 className="block px-3.5 py-2 rounded-xl transition-colors hover:bg-amber-50 group/subitem"
+                                activeClassName="bg-amber-50"
                               >
                                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-800 group-hover/subitem:text-amber-800">
                                   Velas Bajo Pedido
@@ -395,49 +398,55 @@ export default function Header() {
                                 <p className="text-[11px] text-stone-500 font-normal tracking-normal lowercase first-letter:uppercase">
                                   Diseños únicos para eventos
                                 </p>
-                              </Link>
+                              </NavLink>
                             </div>
                           </div>
                         </div>
 
                         {/* Opción 3: Jabones Artesanales */}
-                        <Link
+                        <NavLink
                           href="/catalogo/jabones-artesanales"
                           prefetch={false}
                           onClick={() => {
                             setCatalogDropdownOpen(false);
                             setVelasFlyoutOpen(false);
                           }}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider text-stone-700 hover:bg-amber-50 hover:text-amber-800 transition-colors"
+                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors"
+                          activeClassName="bg-amber-50 text-amber-800"
+                          inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                         >
                           Jabones Artesanales
-                        </Link>
+                        </NavLink>
 
                         {/* Opción 4: Pebeteros */}
-                        <Link
+                        <NavLink
                           href="/catalogo/pebeteros"
                           prefetch={false}
                           onClick={() => {
                             setCatalogDropdownOpen(false);
                             setVelasFlyoutOpen(false);
                           }}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider text-stone-700 hover:bg-amber-50 hover:text-amber-800 transition-colors"
+                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors"
+                          activeClassName="bg-amber-50 text-amber-800"
+                          inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                         >
                           Pebeteros
-                        </Link>
+                        </NavLink>
 
                         {/* Opción 5: Wax Melts */}
-                        <Link
+                        <NavLink
                           href="/catalogo/wax-melts"
                           prefetch={false}
                           onClick={() => {
                             setCatalogDropdownOpen(false);
                             setVelasFlyoutOpen(false);
                           }}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider text-stone-700 hover:bg-amber-50 hover:text-amber-800 transition-colors"
+                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors"
+                          activeClassName="bg-amber-50 text-amber-800"
+                          inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                         >
                           Wax Melts
-                        </Link>
+                        </NavLink>
                       </div>
                     </div>
                   </div>
@@ -446,14 +455,13 @@ export default function Header() {
 
               const isActive = isLinkActive(link.href);
               return (
-                <Link
+                <NavLink
                   key={link.href}
                   href={link.href}
                   prefetch={false}
-                  className={`transition-colors duration-200 min-h-[44px] inline-flex items-center ${isActive
-                      ? 'text-[#855E16] font-medium'
-                      : 'text-stone-700 hover:text-[#855E16] font-normal'
-                    }`}
+                  className="transition-colors duration-200 min-h-[44px] inline-flex items-center"
+                  activeClassName="text-[#855E16] font-medium"
+                  inactiveClassName="text-stone-700 hover:text-[#855E16] font-normal"
                 >
                   <span className="relative py-1">
                     {link.label}
@@ -461,7 +469,7 @@ export default function Header() {
                       <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#855E16] rounded-full" />
                     )}
                   </span>
-                </Link>
+                </NavLink>
               );
             })}
           </nav>
@@ -516,7 +524,10 @@ export default function Header() {
         </div>
 
             {/* Drawer Navigation */}
-            <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+            <nav
+              aria-label="Navegación móvil"
+              className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto"
+            >
               {NAV_LINKS.map((link) => {
                 if (link.isExternal) {
                   return (
@@ -556,94 +567,107 @@ export default function Header() {
 
                       {mobileCatalogoOpen && (
                         <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-amber-200/70 ml-4">
-                          <Link
+                          <NavLink
                             href="/catalogo"
+                            exact
                             prefetch={false}
                             onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs font-semibold text-stone-800 hover:bg-amber-50 hover:text-amber-900"
+                            className="block px-3 py-2 rounded-md text-xs font-semibold"
+                            activeClassName="bg-amber-50 text-amber-900"
+                            inactiveClassName="text-stone-800 hover:bg-amber-50 hover:text-amber-900"
                           >
                             Ver Todo el Catálogo
-                          </Link>
+                          </NavLink>
 
                           <div className="pt-2 pb-0.5 px-3 text-[10px] uppercase font-bold tracking-wider text-amber-800/80">
                             Velas
                           </div>
-                          <Link
+                          <NavLink
                             href="/catalogo/velas-esculpidas"
                             prefetch={false}
                             onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
+                            className="block px-3 py-2 rounded-md text-xs"
+                            activeClassName="bg-amber-50 text-amber-800 font-medium"
+                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                           >
                             Velas Esculpidas
-                          </Link>
-                          <Link
+                          </NavLink>
+                          <NavLink
                             href="/catalogo/velas-en-envase"
                             prefetch={false}
                             onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
+                            className="block px-3 py-2 rounded-md text-xs"
+                            activeClassName="bg-amber-50 text-amber-800 font-medium"
+                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                           >
                             Velas en Envase
-                          </Link>
-                          <Link
+                          </NavLink>
+                          <NavLink
                             href="/personalizadas"
                             prefetch={false}
                             onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
+                            className="block px-3 py-2 rounded-md text-xs"
+                            activeClassName="bg-amber-50 text-amber-800 font-medium"
+                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                           >
                             Velas Bajo Pedido
-                          </Link>
+                          </NavLink>
 
                           <div className="pt-2 pb-0.5 px-3 text-[10px] uppercase font-bold tracking-wider text-amber-800/80">
                             Cuidado Personal
                           </div>
-                          <Link
+                          <NavLink
                             href="/catalogo/jabones-artesanales"
                             prefetch={false}
                             onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
+                            className="block px-3 py-2 rounded-md text-xs"
+                            activeClassName="bg-amber-50 text-amber-800 font-medium"
+                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                           >
                             Jabones Artesanales
-                          </Link>
+                          </NavLink>
 
                           <div className="pt-2 pb-0.5 px-3 text-[10px] uppercase font-bold tracking-wider text-amber-800/80">
                             Aromaterapia
                           </div>
-                          <Link
+                          <NavLink
                             href="/catalogo/pebeteros"
                             prefetch={false}
                             onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
+                            className="block px-3 py-2 rounded-md text-xs"
+                            activeClassName="bg-amber-50 text-amber-800 font-medium"
+                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                           >
                             Pebeteros
-                          </Link>
-                          <Link
+                          </NavLink>
+                          <NavLink
                             href="/catalogo/wax-melts"
                             prefetch={false}
                             onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs text-stone-700 hover:bg-amber-50 hover:text-amber-800"
+                            className="block px-3 py-2 rounded-md text-xs"
+                            activeClassName="bg-amber-50 text-amber-800 font-medium"
+                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                           >
                             Wax Melts
-                          </Link>
+                          </NavLink>
                         </div>
                       )}
                     </div>
                   );
                 }
 
-                const isActive = isLinkActive(link.href);
                 return (
-                  <Link
+                  <NavLink
                     key={link.href}
                     href={link.href}
                     prefetch={false}
                     onClick={closeMobileMenu}
-                    className={`flex items-center px-4 py-3.5 min-h-[44px] rounded-lg text-sm transition-all duration-200 ${isActive
-                        ? 'bg-amber-50 text-[#855E16] font-medium'
-                        : 'text-stone-700 hover:bg-stone-100 hover:text-[#855E16] font-normal'
-                      }`}
+                    className="flex items-center px-4 py-3.5 min-h-[44px] rounded-lg text-sm transition-all duration-200"
+                    activeClassName="bg-amber-50 text-[#855E16] font-medium"
+                    inactiveClassName="text-stone-700 hover:bg-stone-100 hover:text-[#855E16] font-normal"
                   >
                     <span>{link.label}</span>
-                  </Link>
+                  </NavLink>
                 );
               })}
             </nav>

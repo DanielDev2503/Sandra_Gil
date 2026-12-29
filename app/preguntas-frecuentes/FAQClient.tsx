@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   Search,
   X,
-  ChevronDown,
   Sparkles,
   MessageCircle,
   HelpCircle,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { FAQItem } from '@/lib/faqs-data';
 import { FAQ_CATEGORIES } from '@/lib/faqs-data';
+import AccordionItem from '@/components/ui/AccordionItem';
 
 interface FAQClientProps {
   initialFaqs: FAQItem[];
@@ -103,19 +103,21 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
   return (
     <div className="w-full bg-[#FAF8F5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-        {/* Mobile Header (< lg) */}
-        <div className="lg:hidden mb-4">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-full border border-brand-gold/30 shadow-xs mb-2">
-            <Sparkles className="w-3 h-3 text-brand-gold" />
-            <span className="text-[10px] font-bold text-brand-brown uppercase tracking-widest font-sans">
-              Centro de Ayuda
+        {/* Responsive Page Header (single h1 across viewports) */}
+        <div className="mb-4 lg:mb-6">
+          <div className="inline-flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3 py-1 bg-white/90 rounded-full border border-brand-gold/30 shadow-xs mb-2 lg:mb-2.5">
+            <Sparkles className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-brand-gold shrink-0" aria-hidden="true" />
+            <span className="text-[10px] sm:text-xs font-bold text-brand-brown uppercase tracking-widest font-sans">
+              <span className="lg:hidden">Centro de Ayuda</span>
+              <span className="hidden lg:inline">Centro de Ayuda &amp; Guía Artesanal</span>
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-light text-stone-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl xl:text-4xl font-serif font-light text-stone-900 tracking-tight">
             Preguntas <span className="italic font-normal text-brand-gold">Frecuentes</span>
           </h1>
-          <p className="mt-1 text-stone-600 text-xs font-sans font-light">
-            Respuestas sobre nuestras velas de cera de soya, envíos en Bogotá y pedidos especiales.
+          <p className="mt-1 lg:mt-2 text-stone-600 text-xs sm:text-sm max-w-xl font-sans font-light leading-relaxed">
+            Encuentra respuestas inmediatas sobre nuestras velas de cera de soya, envíos en Bogotá,
+            formas de pago seguras y el cuidado ideal para tu vela.
           </p>
         </div>
 
@@ -123,22 +125,6 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-start">
           {/* ── LEFT COLUMN: PREGUNTAS (lg:col-span-7 xl:col-span-8 order-2 lg:order-1) ── */}
           <div className="lg:col-span-7 xl:col-span-8 order-2 lg:order-1">
-            {/* Desktop Header */}
-            <div className="hidden lg:block mb-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/90 rounded-full border border-brand-gold/30 shadow-xs mb-2.5">
-                <Sparkles className="w-3.5 h-3.5 text-brand-gold shrink-0" />
-                <span className="text-[10px] sm:text-xs font-bold text-brand-brown uppercase tracking-widest font-sans">
-                  Centro de Ayuda & Guía Artesanal
-                </span>
-              </div>
-              <h1 className="text-3xl xl:text-4xl font-serif font-light text-stone-900 tracking-tight">
-                Preguntas <span className="italic font-normal text-brand-gold">Frecuentes</span>
-              </h1>
-              <p className="mt-2 text-stone-600 text-xs sm:text-sm max-w-xl font-sans font-light leading-relaxed">
-                Encuentra respuestas inmediatas sobre nuestras velas de cera de soya, envíos en Bogotá,
-                formas de pago seguras y el cuidado ideal para tu vela.
-              </p>
-            </div>
 
             {/* Results Counter / Filter Status */}
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-stone-200/60 text-xs text-stone-500">
@@ -172,89 +158,33 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
 
             {/* Accordions */}
             {filteredFaqs.length > 0 ? (
-              <div className="space-y-3">
-                {filteredFaqs.map((faq, index) => {
-                  const isOpen = !!openIds[faq.id];
-                  return (
-                    <motion.div
-                      key={faq.id}
-                      layout
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2, delay: index * 0.02 }}
-                      className={`rounded-2xl border transition-all duration-200 bg-white overflow-hidden ${
-                        isOpen
-                          ? 'border-brand-gold/40 shadow-sm ring-1 ring-brand-gold/15'
-                          : 'border-stone-200/80 hover:border-brand-gold/30 shadow-xs'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleAccordion(faq.id)}
-                        aria-expanded={isOpen}
-                        aria-controls={`faq-answer-${faq.id}`}
-                        className="w-full text-left p-3.5 sm:p-4.5 flex items-start justify-between gap-3 cursor-pointer select-none group"
+              <section aria-labelledby="faq-list-heading">
+                <h2 id="faq-list-heading" className="sr-only">
+                  Lista de preguntas frecuentes
+                </h2>
+                <div className="space-y-3">
+                  {filteredFaqs.map((faq, index) => {
+                    const isOpen = !!openIds[faq.id];
+                    return (
+                      <AccordionItem
+                        key={faq.id}
+                        id={`faq-${faq.id}`}
+                        headingLevel="h3"
+                        eyebrow={faq.categoria}
+                        title={faq.pregunta}
+                        icon={<HelpCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+                        isOpen={isOpen}
+                        onToggle={() => toggleAccordion(faq.id)}
+                        animationDelay={index * 0.02}
                       >
-                        <div className="flex items-start gap-2.5 sm:gap-3">
-                          <div
-                            className={`mt-0.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                              isOpen
-                                ? 'bg-brand-gold text-white shadow-xs'
-                                : 'bg-stone-100 text-stone-400 group-hover:bg-brand-gold/15 group-hover:text-brand-gold'
-                            }`}
-                          >
-                            <HelpCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                          </div>
-                          <div>
-                            <span className="inline-block text-[10px] uppercase tracking-wider font-semibold text-brand-gold mb-0.5">
-                              {faq.categoria}
-                            </span>
-                            <h2
-                              className={`font-serif text-sm sm:text-base leading-snug transition-colors duration-200 ${
-                                isOpen
-                                  ? 'text-brand-brown font-medium'
-                                  : 'text-stone-800 group-hover:text-brand-brown'
-                              }`}
-                            >
-                              {faq.pregunta}
-                            </h2>
-                          </div>
-                        </div>
-
-                        <div
-                          className={`p-1 sm:p-1.5 rounded-full transition-transform duration-300 shrink-0 mt-0.5 ${
-                            isOpen
-                              ? 'rotate-180 bg-brand-gold/10 text-brand-gold'
-                              : 'text-stone-400 group-hover:text-stone-600 group-hover:bg-stone-100'
-                          }`}
-                        >
-                          <ChevronDown className="w-4 h-4" />
-                        </div>
-                      </button>
-
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            id={`faq-answer-${faq.id}`}
-                            key="content"
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25, ease: [0.04, 0.62, 0.23, 0.98] }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-3.5 pb-4 sm:px-4.5 sm:pb-5 pt-1 sm:pl-11 border-t border-stone-100">
-                              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-sans font-light">
-                                {renderFormattedAnswer(faq.respuesta)}
-                              </p>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  );
-                })}
-              </div>
+                        <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-sans font-light">
+                          {renderFormattedAnswer(faq.respuesta)}
+                        </p>
+                      </AccordionItem>
+                    );
+                  })}
+                </div>
+              </section>
             ) : (
               /* Empty state */
               <motion.div
@@ -265,9 +195,9 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
                 <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-3 text-brand-gold border border-brand-gold/20">
                   <Search className="w-5 h-5" />
                 </div>
-                <h3 className="font-serif text-base sm:text-lg font-medium text-stone-800">
+                <h2 className="font-serif text-base sm:text-lg font-medium text-stone-800">
                   No encontramos preguntas para tu búsqueda
-                </h3>
+                </h2>
                 <p className="mt-1 text-xs text-stone-500 max-w-md mx-auto font-sans">
                   No hay resultados para <span className="font-semibold text-stone-700">&quot;{searchQuery}&quot;</span> en la categoría seleccionada.
                 </p>
@@ -302,9 +232,9 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
                     <span className="text-[10px] font-bold uppercase tracking-widest text-brand-gold">
                       Asesoría Directa
                     </span>
-                    <h4 className="text-sm font-serif font-light text-white mt-0.5">
+                    <h2 className="text-sm font-serif font-light text-white mt-0.5">
                       ¿Dudas o pedidos especiales?
-                    </h4>
+                    </h2>
                     <p className="text-[11px] text-stone-300 font-sans mt-0.5">
                       Escríbenos por WhatsApp y te asesoramos al instante.
                     </p>
@@ -360,9 +290,9 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
             {/* Category Filter Pills & Expand/Collapse */}
             <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200/80 shadow-xs">
               <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-stone-700 font-sans">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-stone-700 font-sans">
                   Categorías
-                </h3>
+                </h2>
                 {/* Quick Actions (Expand/Collapse all) */}
                 <div className="flex items-center gap-1.5 text-[10px] text-stone-500 font-sans">
                   <button
@@ -455,9 +385,9 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
                   </span>
                 </div>
                 <div>
-                  <h3 className="font-serif text-base font-light text-[#FAF8F5] leading-snug">
+                  <h2 className="font-serif text-base font-light text-[#FAF8F5] leading-snug">
                     ¿Dudas o pedidos especiales?
-                  </h3>
+                  </h2>
                   <p className="mt-1 text-[11px] text-stone-300 font-sans font-light leading-relaxed">
                     Sandra Gil y nuestro equipo te asesoran al instante por WhatsApp en aromas, cotizaciones o envíos.
                   </p>

@@ -138,7 +138,7 @@ export default function CartDrawer() {
                   </div>
                   <div className="flex-1 flex flex-col justify-between min-h-[5rem]">
                     <div>
-                      <h4 className="font-serif font-medium text-stone-900 text-sm leading-snug">{formatProductTitle(item.nombre)}</h4>
+                      <h3 className="font-serif font-medium text-stone-900 text-sm leading-snug">{formatProductTitle(item.nombre)}</h3>
                       {item.variacionNombre && (
                         <p className="text-[10px] text-brand-gold font-semibold uppercase tracking-wider mt-0.5">
                           {item.variacionNombre}

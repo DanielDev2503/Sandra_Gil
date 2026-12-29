@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Header from '@/components/Header';
+import FormField from '@/components/ui/FormField';
+import LiveRegion from '@/components/ui/LiveRegion';
+import StarRatingGroup from '@/components/ui/StarRatingGroup';
 
 import Footer from '@/components/Footer';
 import { useCart } from '@/context/CartContext';
@@ -79,54 +82,6 @@ interface ProductDetailShellProps {
   availableAromas?: string[];
   relatedProducts?: Product[];
   variaciones?: Variacion[];
-}
-
-// ── Star Rating Input Component ────────────────────────
-function StarRatingInput({
-  value,
-  onChange,
-}: {
-  value: number;
-  onChange: (rating: number) => void;
-}) {
-  const [hovered, setHovered] = useState(0);
-
-  return (
-    <div className="flex items-center gap-1">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
-          key={star}
-          type="button"
-          onClick={() => onChange(star)}
-          onMouseEnter={() => setHovered(star)}
-          onMouseLeave={() => setHovered(0)}
-          className="p-0.5 transition-transform duration-150 hover:scale-110 cursor-pointer"
-          aria-label={`${star} estrella${star > 1 ? 's' : ''}`}
-        >
-          <Star
-            className={`w-6 h-6 transition-colors duration-150 ${
-              star <= (hovered || value)
-                ? 'text-amber-400 fill-current'
-                : 'text-stone-300'
-            }`}
-          />
-        </button>
-      ))}
-      {value > 0 && (
-        <span className="ml-2 text-xs text-stone-500 font-sans">
-          {value === 1
-            ? 'Mala'
-            : value === 2
-              ? 'Regular'
-              : value === 3
-                ? 'Buena'
-                : value === 4
-                  ? 'Muy buena'
-                  : 'Excelente'}
-        </span>
-      )}
-    </div>
-  );
 }
 
 // ── Star Rating Display Component ──────────────────────
@@ -213,7 +168,16 @@ export default function ProductDetailShell({
   const [reviewComentario, setReviewComentario] = useState('');
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewError, setReviewError] = useState('');
+  const [reviewFieldErrors, setReviewFieldErrors] = useState<{
+    autor?: string;
+    calificacion?: string;
+    comentario?: string;
+  }>({});
   const [reviewSuccess, setReviewSuccess] = useState(false);
+
+  const reviewAutorRef = useRef<HTMLInputElement>(null);
+  const reviewRatingRef = useRef<HTMLInputElement>(null);
+  const reviewComentarioRef = useRef<HTMLTextAreaElement>(null);
 
   // Gallery images
   const galleryImages: string[] =
@@ -281,16 +245,27 @@ export default function ProductDetailShell({
     setReviewError('');
     setReviewSuccess(false);
 
+    const nextFieldErrors: { autor?: string; calificacion?: string; comentario?: string } = {};
     if (!reviewAutor.trim()) {
-      setReviewError('Ingresa tu nombre.');
-      return;
+      nextFieldErrors.autor = 'Ingresa tu nombre.';
     }
     if (reviewCalificacion < 1 || reviewCalificacion > 5) {
-      setReviewError('Selecciona una calificación de 1 a 5 estrellas.');
-      return;
+      nextFieldErrors.calificacion = 'Selecciona una calificación de 1 a 5 estrellas.';
     }
     if (!reviewComentario.trim()) {
-      setReviewError('Escribe un comentario.');
+      nextFieldErrors.comentario = 'Escribe un comentario.';
+    }
+
+    setReviewFieldErrors(nextFieldErrors);
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      if (nextFieldErrors.autor) {
+        reviewAutorRef.current?.focus();
+      } else if (nextFieldErrors.calificacion) {
+        reviewRatingRef.current?.focus();
+      } else if (nextFieldErrors.comentario) {
+        reviewComentarioRef.current?.focus();
+      }
       return;
     }
 
@@ -824,58 +799,100 @@ export default function ProductDetailShell({
                 {resenas.length === 0 ? 'Sé el primero en compartir tu experiencia' : 'Deja tu opinión'}
               </h3>
 
-              <form onSubmit={handleSubmitReview} className="space-y-4">
-                <div>
-                  <label htmlFor="review-autor" className="block text-xs font-medium text-stone-600 mb-1 font-sans">
-                    Tu nombre
-                  </label>
-                  <input
-                    id="review-autor"
-                    type="text"
-                    value={reviewAutor}
-                    onChange={(e) => setReviewAutor(e.target.value)}
-                    placeholder="Ej: María García"
-                    className="w-full px-3.5 py-3 border border-stone-300 rounded-sm text-base sm:text-sm min-h-[44px] font-sans text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-gold/40 focus:border-brand-gold transition bg-white"
-                  />
-                </div>
+              <form onSubmit={handleSubmitReview} noValidate className="space-y-4">
+                <FormField
+                  id="review-autor"
+                  label="Tu nombre"
+                  required
+                  error={reviewFieldErrors.autor}
+                  labelClassName="block text-xs font-medium text-stone-600 mb-1 font-sans"
+                  errorClassName="text-xs text-red-600 mt-1 font-sans"
+                >
+                  {(fieldProps) => (
+                    <input
+                      ref={reviewAutorRef}
+                      type="text"
+                      autoComplete="name"
+                      value={reviewAutor}
+                      onChange={(e) => {
+                        setReviewAutor(e.target.value);
+                        if (reviewFieldErrors.autor) {
+                          setReviewFieldErrors((prev) => ({ ...prev, autor: undefined }));
+                        }
+                      }}
+                      placeholder="Ej: María García"
+                      className={`w-full px-3.5 py-3 border rounded-sm text-base sm:text-sm min-h-[44px] font-sans text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-gold/40 focus:border-brand-gold transition bg-white ${
+                        reviewFieldErrors.autor ? 'border-red-400' : 'border-stone-300'
+                      }`}
+                      {...fieldProps}
+                    />
+                  )}
+                </FormField>
 
-                <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1 font-sans">
-                    Calificación
-                  </label>
-                  <StarRatingInput value={reviewCalificacion} onChange={setReviewCalificacion} />
-                </div>
+                <StarRatingGroup
+                  legend="Calificación"
+                  value={reviewCalificacion}
+                  onChange={(rating) => {
+                    setReviewCalificacion(rating);
+                    if (reviewFieldErrors.calificacion) {
+                      setReviewFieldErrors((prev) => ({ ...prev, calificacion: undefined }));
+                    }
+                  }}
+                  required
+                  error={reviewFieldErrors.calificacion}
+                  firstInputRef={reviewRatingRef}
+                />
 
-                <div>
-                  <label htmlFor="review-comentario" className="block text-xs font-medium text-stone-600 mb-1 font-sans">
-                    Tu comentario
-                  </label>
-                  <textarea
-                    id="review-comentario"
-                    value={reviewComentario}
-                    onChange={(e) => setReviewComentario(e.target.value)}
-                    placeholder="¿Qué te pareció el producto? Cuéntanos tu experiencia..."
-                    rows={3}
-                    className="w-full px-3.5 py-3 border border-stone-300 rounded-sm text-base sm:text-sm font-sans text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-gold/40 focus:border-brand-gold transition bg-white resize-none"
-                  />
-                </div>
+                <FormField
+                  id="review-comentario"
+                  label="Tu comentario"
+                  required
+                  error={reviewFieldErrors.comentario}
+                  labelClassName="block text-xs font-medium text-stone-600 mb-1 font-sans"
+                  errorClassName="text-xs text-red-600 mt-1 font-sans"
+                >
+                  {(fieldProps) => (
+                    <textarea
+                      ref={reviewComentarioRef}
+                      value={reviewComentario}
+                      onChange={(e) => {
+                        setReviewComentario(e.target.value);
+                        if (reviewFieldErrors.comentario) {
+                          setReviewFieldErrors((prev) => ({ ...prev, comentario: undefined }));
+                        }
+                      }}
+                      placeholder="¿Qué te pareció el producto? Cuéntanos tu experiencia..."
+                      rows={3}
+                      className={`w-full px-3.5 py-3 border rounded-sm text-base sm:text-sm font-sans text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-gold/40 focus:border-brand-gold transition bg-white resize-none ${
+                        reviewFieldErrors.comentario ? 'border-red-400' : 'border-stone-300'
+                      }`}
+                      {...fieldProps}
+                    />
+                  )}
+                </FormField>
 
-                {reviewError && (
-                  <p className="text-xs text-red-500 font-sans">{reviewError}</p>
-                )}
+                <LiveRegion role="alert" politeness="assertive">
+                  {reviewError ? (
+                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-sm px-3 py-2 font-sans">
+                      {reviewError}
+                    </p>
+                  ) : null}
+                </LiveRegion>
 
-                {reviewSuccess && (
-                  <p className="text-xs text-amber-700 font-sans font-medium">
-                    ¡Gracias por tu opinión! Tu reseña ha sido publicada.
-                  </p>
-                )}
+                <LiveRegion role="status" politeness="polite">
+                  {reviewSuccess ? (
+                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-sm px-3 py-2 font-sans font-medium">
+                      ¡Gracias por tu opinión! Tu reseña ha sido publicada.
+                    </p>
+                  ) : null}
+                </LiveRegion>
 
                 <button
                   type="submit"
                   disabled={reviewSubmitting}
                   className="w-full py-3.5 min-h-[44px] bg-brand-brown hover:bg-brand-gold text-white text-xs uppercase tracking-widest font-bold rounded-full shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer disabled:bg-stone-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-98"
                 >
-                  <Send className="w-4 h-4 shrink-0" />
+                  <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
                   {reviewSubmitting ? 'Enviando...' : 'Publicar Opinión'}
                 </button>
               </form>

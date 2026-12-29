@@ -5,7 +5,7 @@ import { prisma } from '@/lib/db';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RecordatoriosSection from '@/components/RecordatoriosSection';
-import { EVENTOS, isEventoSlug } from '@/lib/recordatorios-themes';
+import { EVENTOS } from '@/lib/recordatorios-themes';
 import { AROMAS } from '@/lib/aromas';
 import {
   buildProductJsonLd,
@@ -14,8 +14,7 @@ import {
   truncateAtWord,
 } from '@/lib/seo-schema';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 300;
 
 const WA_NUMBER = '573175752029';
 
@@ -51,16 +50,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RecordatoriosPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ evento?: string | string[] }>;
-}) {
-  const resolvedParams = await searchParams;
-  const rawEvento = Array.isArray(resolvedParams?.evento)
-    ? resolvedParams.evento[0]
-    : resolvedParams?.evento;
-  const initialEvento = isEventoSlug(rawEvento) ? rawEvento : null;
+export default async function RecordatoriosPage() {
 
   const [rawProducts, rawAromas] = await Promise.all([
     prisma.producto.findMany({
@@ -238,7 +228,6 @@ export default async function RecordatoriosPage({
             tiposRecordatorio: p.tiposRecordatorio,
           }))}
           aromas={aromas}
-          initialEvento={initialEvento}
         />
       </main>
 

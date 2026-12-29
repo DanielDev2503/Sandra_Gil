@@ -67,7 +67,7 @@ interface MockDbState {
   products: Map<string, MockProductRecord>;
   productStock: number;
   transactionId: string | null;
-  revalidatedPaths: string[];
+  revalidatedPaths: Array<{ path: string; type?: 'layout' | 'page' }>;
   automationCalls: Array<{ url: string; payload: Record<string, unknown> }>;
   txQueryCount: number;
   decrementCalls: StockDecrementItem[][];
@@ -221,8 +221,8 @@ function createMockHarness(initialOverrides?: {
       }
       return 0;
     },
-    revalidatePath: (path: string) => {
-      state.revalidatedPaths.push(path);
+    revalidatePath: (path: string, type?: 'layout' | 'page') => {
+      state.revalidatedPaths.push({ path, type });
     },
     notifyAutomation: async (url, payload) => {
       state.automationCalls.push({ url, payload });
@@ -269,10 +269,12 @@ describe('processWompiWebhook hardening and atomic idempotency', () => {
     assert.equal(state.transactionId, 'tx-valid-1');
     assert.equal(state.productStock, 8);
     assert.deepEqual(state.revalidatedPaths, [
-      '/',
-      '/catalogo',
-      '/personalizadas',
-      '/productos/vela-artesanal-lavanda',
+      { path: '/', type: undefined },
+      { path: '/catalogo', type: undefined },
+      { path: '/catalogo/[categoria]', type: 'page' },
+      { path: '/personalizadas', type: undefined },
+      { path: '/recordatorios', type: undefined },
+      { path: '/productos/vela-artesanal-lavanda', type: undefined },
     ]);
     assert.equal(state.automationCalls.length, 1);
   });
@@ -467,7 +469,7 @@ describe('processWompiWebhook hardening and atomic idempotency', () => {
     // Stock must decrease by 2 (10 -> 8), never by 4 (10 -> 6)
     assert.equal(state.productStock, 8);
     // Revalidation and Make automation must execute only once
-    assert.equal(state.revalidatedPaths.length, 4);
+    assert.equal(state.revalidatedPaths.length, 6);
     assert.equal(state.automationCalls.length, 1);
   });
 

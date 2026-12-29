@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { useCart } from '@/context/CartContext';
@@ -14,7 +14,7 @@ import {
   Search,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import SkeletonImage from '@/components/SkeletonImage';
 import {
   AROMAS,
@@ -412,6 +412,36 @@ export function CatalogProductCard({ product, priority = false }: CatalogProduct
 
 export { CatalogProductCard as ProductCard };
 
+interface CatalogUrlParamsSnapshot {
+  tipo: string;
+  temporada: string;
+  aroma: string;
+  material: string;
+  queryString: string;
+}
+
+function CatalogSearchParamsSync({
+  onSyncParams,
+}: {
+  onSyncParams: (snapshot: CatalogUrlParamsSnapshot) => void;
+}) {
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
+
+  useEffect(() => {
+    const params = new URLSearchParams(queryString);
+    onSyncParams({
+      tipo: params.get('tipo') || '',
+      temporada: params.get('temporada') || '',
+      aroma: params.get('aroma') || '',
+      material: params.get('material') || '',
+      queryString,
+    });
+  }, [queryString, onSyncParams]);
+
+  return null;
+}
+
 export default function CatalogShell({
   products,
   initialSearchParams,
@@ -618,6 +648,29 @@ export default function CatalogShell({
   );
 
   const lastFetchedKeyRef = useRef<string>(initialFilterKey);
+  const lastWrittenQueryRef = useRef<string | null>(null);
+
+  const handleSyncFromSearchParams = useCallback(
+    ({ tipo, temporada, aroma, material, queryString }: CatalogUrlParamsSnapshot) => {
+      if (lastWrittenQueryRef.current !== null && queryString === lastWrittenQueryRef.current) {
+        return;
+      }
+      lastWrittenQueryRef.current = queryString;
+
+      const nextTypes = lockedCategory ? [lockedCategory.dbTipo] : parseValidUrlTypes(tipo);
+      const validTemps = ['navidad', 'otono', 'amor_amistad', 'primavera'];
+      const nextTemp = temporada && validTemps.includes(temporada) ? temporada : 'TODAS';
+      const nextAromas = aroma ? [aroma] : [];
+      const nextMaterials = material ? [material] : [];
+
+      setSelectedTypes(nextTypes);
+      setSelectedTemporada(nextTemp);
+      setSelectedAromas(nextAromas);
+      setSelectedMaterials(nextMaterials);
+      setPriceRange([minPriceAbsolute, maxPriceAbsolute]);
+    },
+    [lockedCategory, minPriceAbsolute, maxPriceAbsolute]
+  );
 
   // Sincronización segura de props de URL durante el render (patrón oficial React sin cascada de useEffect)
   const urlSyncKey = `${lockedCategory?.dbTipo || ''}|${rawUrlTipo}|${rawUrlTemporada}|${rawUrlAroma}|${rawUrlMaterial}`;
@@ -669,12 +722,14 @@ export default function CatalogShell({
       if (types.length === 1) {
         const cat = getCategoryByDbTipo(types[0]);
         const qs = params.toString();
+        lastWrittenQueryRef.current = qs;
         router.replace(`/catalogo/${cat.slug}${qs ? `?${qs}` : ''}`, { scroll: false });
         return;
       }
 
       if (types.length > 1) params.set('tipo', types.join(','));
       const qs = params.toString();
+      lastWrittenQueryRef.current = qs;
       router.replace(`/catalogo${qs ? `?${qs}` : ''}`, { scroll: false });
     },
     [router]
@@ -1437,6 +1492,9 @@ export default function CatalogShell({
 
   return (
     <div className="flex-1 flex flex-col min-h-screen bg-brand-cream">
+      <Suspense fallback={null}>
+        <CatalogSearchParamsSync onSyncParams={handleSyncFromSearchParams} />
+      </Suspense>
       <Header />
 
       {/* ── CONTENEDOR PRINCIPAL: TOOLBAR + SIDEBAR + PRODUCTOS ─────────── */}

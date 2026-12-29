@@ -10,8 +10,7 @@ import {
   SITE_URL,
 } from '@/lib/seo-schema';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0; // SSR en tiempo real: consulta directa a Supabase en cada petición para reflejar cambios instantáneamente
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   metadataBase: new URL(

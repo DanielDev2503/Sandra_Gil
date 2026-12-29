@@ -93,8 +93,7 @@ const VOLUME_PACKS = [
   },
 ];
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 300;
 
 const WA_NUMBER = '573175752029';
 

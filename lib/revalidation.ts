@@ -100,12 +100,22 @@ export async function processRevalidationRequest(
     // 2. Revalidar explícitamente páginas clave de catálogo y storefront
     deps.revalidatePath('/', 'page');
     deps.revalidatePath('/catalogo', 'page');
+    deps.revalidatePath('/catalogo/[categoria]', 'page');
     deps.revalidatePath('/personalizadas', 'page');
+    deps.revalidatePath('/recordatorios', 'page');
     deps.revalidatePath('/preguntas-frecuentes', 'page');
-    revalidatedPaths.push('/', '/catalogo', '/personalizadas', '/preguntas-frecuentes');
+    const corePaths = [
+      '/',
+      '/catalogo',
+      '/catalogo/[categoria]',
+      '/personalizadas',
+      '/recordatorios',
+      '/preguntas-frecuentes',
+    ];
+    revalidatedPaths.push(...corePaths);
 
     // 3. Revalidar ruta personalizada si se especifica
-    if (path && !['/', '/catalogo', '/personalizadas', '/preguntas-frecuentes'].includes(path)) {
+    if (path && !corePaths.includes(path)) {
       deps.revalidatePath(path);
       revalidatedPaths.push(path);
     }

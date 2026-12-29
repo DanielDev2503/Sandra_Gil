@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { prisma } from '@/lib/db';
 import ProductDetailShell from './ProductDetailShell';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { DEFAULT_BOTANICAL_AROMAS } from '@/lib/aromas';
+import {
+  fetchProductSecondaryData,
+  lookupProductBySlugOrId,
+} from '@/lib/product-detail-query';
 import {
   formatProductTitle,
   getCategoryByDbTipo,
@@ -29,39 +33,14 @@ export function generateStaticParams() {
 }
 
 
+const getProductBySlugOrId = cache(async (slug: string) =>
+  lookupProductBySlugOrId(prisma, slug)
+);
+
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
 
-  let product = await prisma.producto.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      slug: true,
-      nombre: true,
-      descripcion: true,
-      tipo: true,
-      activo: true,
-      url_imagen: true,
-      imagenes: true,
-    },
-  });
-
-  // Fallback metadata lookup if requested by legacy id
-  if (!product) {
-    product = await prisma.producto.findUnique({
-      where: { id: slug },
-      select: {
-        id: true,
-        slug: true,
-        nombre: true,
-        descripcion: true,
-        tipo: true,
-        activo: true,
-        url_imagen: true,
-        imagenes: true,
-      },
-    });
-  }
+  const { product } = await getProductBySlugOrId(slug);
 
   if (!product || !product.activo) {
     return {
@@ -135,56 +114,17 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
 
-  // Query database for product with reviews and active variations by slug with explicit select
-  const product = await prisma.producto.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      slug: true,
-      nombre: true,
-      descripcion: true,
-      tipo: true,
-      aroma: true,
-      material: true,
-      dimensiones: true,
-      precio: true,
-      esBajoPedido: true,
-      stock: true,
-      url_imagen: true,
-      imagenes: true,
-      activo: true,
-      resenas: {
-        select: {
-          id: true,
-          producto_id: true,
-          autor: true,
-          calificacion: true,
-          comentario: true,
-          creado_en: true,
-        },
-        orderBy: { creado_en: 'desc' },
-      },
-      variaciones: {
-        where: { activo: true },
-        select: {
-          id: true,
-          nombre: true,
-          imagen: true,
-          precio: true,
-        },
-        orderBy: { createdAt: 'asc' },
-      },
-    },
-  });
+  // Deduplicated request-scoped product lookup shared with generateMetadata
+  const { product, matchedBy } = await getProductBySlugOrId(slug);
+
+  if (!product) {
+    notFound();
+  }
 
   // Fallback para URLs indexadas previamente con UUID (Redirección 301 SEO)
-  if (!product) {
-    const productoPorId = await prisma.producto.findUnique({
-      where: { id: slug },
-      select: { slug: true },
-    });
-    if (productoPorId?.slug) {
-      permanentRedirect(`/productos/${productoPorId.slug}`);
+  if (matchedBy === 'id') {
+    if (product.slug) {
+      permanentRedirect(`/productos/${product.slug}`);
     }
     notFound();
   }
@@ -196,67 +136,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const resenas = product.resenas || [];
   const variaciones = product.variaciones || [];
 
-  // Fetch all active aromas from DB (Fuente única de verdad)
-  let availableAromas: string[] = [];
-  try {
-    const aromasDb = await prisma.aroma.findMany({
-      where: { activo: true },
-      select: { nombre: true },
-      orderBy: { nombre: 'asc' },
-    });
-    availableAromas = aromasDb.map((a: { nombre: string }) => a.nombre);
-  } catch (err) {
-    console.error('Error fetching from Aroma model:', err);
-  }
-
-  if (availableAromas.length === 0) {
-    availableAromas = [...DEFAULT_BOTANICAL_AROMAS];
-  }
-
-  // Fetch up to 4 other active products for the "Productos que te pueden interesar" section with explicit select
-  let relatedProducts: Array<{
-    id: string;
-    slug: string;
-    nombre: string;
-    descripcion: string;
-    tipo?: string | null;
-    precio: number | null;
-    esBajoPedido: boolean;
-    stock: number;
-    url_imagen: string | null;
-    imagenes: string[];
-    activo: boolean;
-    aroma: string | null;
-    material: string | null;
-    dimensiones: string | null;
-  }> = [];
-  try {
-    relatedProducts = await prisma.producto.findMany({
-      where: {
-        activo: true,
-        id: { not: product.id },
-      },
-      select: {
-        id: true,
-        slug: true,
-        nombre: true,
-        descripcion: true,
-        tipo: true,
-        precio: true,
-        esBajoPedido: true,
-        stock: true,
-        url_imagen: true,
-        imagenes: true,
-        activo: true,
-        aroma: true,
-        material: true,
-        dimensiones: true,
-      },
-      take: 4,
-    });
-  } catch (relatedError) {
-    console.error('Error fetching related products:', relatedError);
-  }
+  // Fetch active aromas and up to 4 related products concurrently (2-way Promise.all)
+  const { availableAromas, relatedProducts } = await fetchProductSecondaryData(
+    prisma,
+    product.id
+  );
 
   // Schema.org Structured Data (centralizado con shippingDetails Bogotá/Nacional y returnPolicy Ley 1480)
   const cleanName = formatProductTitle(product.nombre);

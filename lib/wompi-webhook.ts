@@ -9,6 +9,7 @@ export const REQUIRED_SIGNATURE_PROPERTIES = [
 
 const HEX_SHA256_REGEX = /^[0-9a-f]{64}$/;
 const EXPECTED_CURRENCY = 'COP';
+export const DEFAULT_AUTOMATION_TIMEOUT_MS = 5000;
 
 export const WompiWebhookSchema = z.object({
   event: z.literal('transaction.updated'),
@@ -120,12 +121,74 @@ export async function decrementProductStocksBatch(
   `;
 }
 
+export interface AutomationWebhookResponse {
+  ok: boolean;
+  status?: number;
+  statusText: string;
+}
+
+export interface SendAutomationWebhookOptions {
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+export async function sendAutomationWebhook(
+  url: string,
+  payload: Record<string, unknown>,
+  options?: SendAutomationWebhookOptions
+): Promise<AutomationWebhookResponse> {
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_AUTOMATION_TIMEOUT_MS;
+  const fetchImpl = options?.fetchImpl ?? fetch;
+
+  const response = await fetchImpl(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+
+  // Release the response stream promptly so keep-alive sockets do not linger post-response
+  await response.body?.cancel().catch(() => {});
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    statusText: response.statusText,
+  };
+}
+
+function isTimeoutError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const name = (error as { name?: unknown }).name;
+  return name === 'TimeoutError' || name === 'AbortError';
+}
+
+function getSafeErrorSummary(error: unknown): string {
+  if (!error || typeof error !== 'object') {
+    return 'UnknownError';
+  }
+  const errObj = error as { name?: unknown; cause?: unknown };
+  const name = typeof errObj.name === 'string' && errObj.name.length > 0 ? errObj.name : 'Error';
+  const causeCode =
+    errObj.cause &&
+    typeof errObj.cause === 'object' &&
+    typeof (errObj.cause as { code?: unknown }).code === 'string'
+      ? (errObj.cause as { code: string }).code
+      : undefined;
+
+  return causeCode ? `${name} (${causeCode})` : name;
+}
+
 export interface WompiWebhookDependencies {
   findOrderById: (orderId: string) => Promise<WebhookOrderRecord | null>;
   runTransaction: <T>(fn: (tx: WebhookTransactionClient) => Promise<T>) => Promise<T>;
   markOrderFailedIfNotPaid: (orderId: string, transactionId: string) => Promise<number>;
   revalidatePath: (path: string, type?: 'layout' | 'page') => void;
-  notifyAutomation?: (url: string, payload: Record<string, unknown>) => Promise<{ ok: boolean; statusText: string }>;
+  notifyAutomation?: (
+    url: string,
+    payload: Record<string, unknown>
+  ) => Promise<AutomationWebhookResponse>;
+  scheduleAfter?: (task: () => void | Promise<void>) => void;
   env: {
     WOMPI_EVENTS_SECRET?: string;
     MAKE_WEBHOOK_URL?: string;
@@ -360,60 +423,84 @@ export async function processWompiWebhook(
       console.warn('⚠️ Advertencia al revalidar caché en Edge:', revalErr);
     }
 
-    // 5. Trigger outgoing automation webhook (Make.com / Zapier)
-    const makeWebhookUrl = deps.env.MAKE_WEBHOOK_URL;
-
-    const outboundPayload = {
-      evento: 'pedido_pagado',
-      pedido: {
-        id: pedido.id,
-        cliente: {
-          nombre: pedido.cliente_nombre,
-          email: pedido.cliente_email,
-          telefono: pedido.cliente_telefono,
-        },
-        envio: {
-          ciudad: pedido.ciudad,
-          direccion: pedido.direccion_envio,
-          notas: pedido.notas_entrega,
-        },
-        valores: {
-          productos: pedido.total_productos,
-          envio: pedido.costo_envio,
-          total: pedido.total_pagado,
-        },
-        pagos: {
-          proveedor: 'wompi',
-          transaccion_id: transaction.id,
-          fecha_pago: new Date().toISOString(),
-        },
-        items: pedido.items.map((item) => ({
-          id: item.producto.id,
-          nombre: item.producto.nombre,
-          aroma: item.aroma ?? item.producto.aroma ?? null,
-          cantidad: item.cantidad,
-          precio_unitario: item.precio_unitario,
-          subtotal: item.precio_unitario * item.cantidad,
-          variacion_nombre: item.variacion_nombre ?? null,
-          variacion_imagen: item.variacion_imagen ?? null,
-        })),
-      },
-    };
+    // 5. Schedule outgoing automation webhook (Make.com / Zapier) after HTTP 200 response
+    const makeWebhookUrl = deps.env.MAKE_WEBHOOK_URL?.trim();
 
     if (makeWebhookUrl && deps.notifyAutomation) {
-      try {
-        console.log('🚀 Enviando payload de automatización a Make/Zapier...');
-        const automationResponse = await deps.notifyAutomation(makeWebhookUrl, outboundPayload);
-        if (automationResponse.ok) {
-          console.log('✅ Notificación a Make/Zapier enviada correctamente.');
-        } else {
-          console.error(
-            '❌ Error al enviar notificación a Make/Zapier:',
-            automationResponse.statusText
+      const notifyAutomation = deps.notifyAutomation;
+      const outboundPayload = {
+        evento: 'pedido_pagado',
+        pedido: {
+          id: pedido.id,
+          cliente: {
+            nombre: pedido.cliente_nombre,
+            email: pedido.cliente_email,
+            telefono: pedido.cliente_telefono,
+          },
+          envio: {
+            ciudad: pedido.ciudad,
+            direccion: pedido.direccion_envio,
+            notas: pedido.notas_entrega,
+          },
+          valores: {
+            productos: pedido.total_productos,
+            envio: pedido.costo_envio,
+            total: pedido.total_pagado,
+          },
+          pagos: {
+            proveedor: 'wompi',
+            transaccion_id: transaction.id,
+            fecha_pago: new Date().toISOString(),
+          },
+          items: pedido.items.map((item) => ({
+            id: item.producto.id,
+            nombre: item.producto.nombre,
+            aroma: item.aroma ?? item.producto.aroma ?? null,
+            cantidad: item.cantidad,
+            precio_unitario: item.precio_unitario,
+            subtotal: item.precio_unitario * item.cantidad,
+            variacion_nombre: item.variacion_nombre ?? null,
+            variacion_imagen: item.variacion_imagen ?? null,
+          })),
+        },
+      };
+
+      const runAutomation = async () => {
+        try {
+          console.log(
+            `🚀 Enviando payload de automatización a Make/Zapier para el pedido ${orderId}...`
           );
+          const automationResponse = await notifyAutomation(makeWebhookUrl, outboundPayload);
+          if (automationResponse.ok) {
+            console.log(
+              `✅ Notificación a Make/Zapier enviada correctamente para el pedido ${orderId}.`
+            );
+          } else {
+            const statusInfo =
+              typeof automationResponse.status === 'number'
+                ? `HTTP ${automationResponse.status} ${automationResponse.statusText}`.trim()
+                : automationResponse.statusText;
+            console.error(
+              `❌ Error al enviar notificación a Make/Zapier para el pedido ${orderId}: ${statusInfo}`
+            );
+          }
+        } catch (autoErr) {
+          if (isTimeoutError(autoErr)) {
+            console.error(
+              `⏱️ Timeout al enviar notificación a Make/Zapier para el pedido ${orderId}.`
+            );
+          } else {
+            console.error(
+              `❌ Error de red al conectar con Make/Zapier para el pedido ${orderId}: ${getSafeErrorSummary(autoErr)}`
+            );
+          }
         }
-      } catch (autoErr) {
-        console.error('❌ Error de red al conectar con Make/Zapier:', autoErr);
+      };
+
+      if (deps.scheduleAfter) {
+        deps.scheduleAfter(runAutomation);
+      } else {
+        void runAutomation();
       }
     } else {
       console.log('📝 MAKE_WEBHOOK_URL no configurada (omitiendo disparo de automatización).');

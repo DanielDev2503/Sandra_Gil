@@ -1,7 +1,11 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/db';
-import { decrementProductStocksBatch, processWompiWebhook } from '@/lib/wompi-webhook';
+import {
+  decrementProductStocksBatch,
+  processWompiWebhook,
+  sendAutomationWebhook,
+} from '@/lib/wompi-webhook';
 
 export async function POST(req: Request) {
   try {
@@ -46,14 +50,8 @@ export async function POST(req: Request) {
         return updated.count;
       },
       revalidatePath,
-      notifyAutomation: async (url, payload) => {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        return { ok: response.ok, statusText: response.statusText };
-      },
+      scheduleAfter: after,
+      notifyAutomation: (url, payload) => sendAutomationWebhook(url, payload),
       env: {
         WOMPI_EVENTS_SECRET: process.env.WOMPI_EVENTS_SECRET,
         MAKE_WEBHOOK_URL: process.env.MAKE_WEBHOOK_URL,

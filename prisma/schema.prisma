@@ -47,6 +47,16 @@ model Producto {
   updatedAt         DateTime            @updatedAt @default(now())
 
   @@index([esRecordatorio])
+  @@index([activo])
+  @@index([tipo])
+  @@index([temporada])
+  @@index([esBajoPedido])
+  @@index([nombre])
+  @@index([activo, stock])
+  @@index([activo, esBajoPedido])
+  @@index([activo, esBajoPedido, nombre])
+  @@index([activo, tipo])
+  @@index([tiposRecordatorio], type: Gin)
 }
 
 model VariacionProducto {
@@ -98,6 +108,11 @@ model Pedido {
   numero_guia          String?
   notas_admin          String?
   items                ItemPedido[]
+
+  @@index([creado_en])
+  @@index([creado_en, estado_pago])
+  @@index([estado_pago])
+  @@index([estado_envio])
 }
 
 model ItemPedido {
@@ -112,6 +127,9 @@ model ItemPedido {
   variacion_id      String?   // ID de la variación seleccionada
   variacion_nombre  String?   // Snapshot inmutable para historial
   variacion_imagen  String?   // Snapshot inmutable para historial
+
+  @@index([pedido_id])
+  @@index([producto_id])
 }
 
 model Resena {
@@ -122,6 +140,9 @@ model Resena {
   calificacion Int      // Valor de 1 a 5
   comentario   String
   creado_en    DateTime @default(now())
+
+  @@index([producto_id])
+  @@index([creado_en(sort: Desc)])
 }
 
 model FAQ {
@@ -159,4 +180,6 @@ model ColeccionProducto {
   producto    Producto  @relation(fields: [productoId], references: [id], onDelete: Cascade)
 
   @@unique([coleccionId, productoId])
+  @@index([coleccionId, orden])
+  @@index([productoId])
 }

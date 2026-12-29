@@ -9,7 +9,7 @@ import {
   type RevalidationDependencies,
 } from '../lib/revalidation';
 
-const CONFIGURED_SECRET = 'a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e3d2c1b0';
+const CONFIGURED_SECRET = 'a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e3d2c1b0'; // gitleaks:allow
 const LEGACY_FALLBACK_SECRET = 'sandra_gil_cache_token_2026';
 
 function createMockDeps(secret?: string): {

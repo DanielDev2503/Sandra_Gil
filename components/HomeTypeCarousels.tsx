@@ -4,7 +4,9 @@ import React, { useRef, useState, useEffect, useMemo, useCallback, useId } from 
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import ProductCardMedia from '@/components/ProductCardMedia';
+import WhatsAppQuoteLink from '@/components/WhatsAppQuoteLink';
 import { useCartActions } from '@/context/CartContext';
 import {
   AROMAS,
@@ -210,7 +212,7 @@ const CarouselProductCard = React.memo(function CarouselProductCard({
     <div className="group/card bg-white rounded-xl border border-stone-200/70 overflow-hidden flex flex-col justify-between hover:shadow-lg hover:border-brand-gold/40 transition-all duration-300 w-full flex-1">
       <div>
         {/* 1. Imagen aspect-[4/3] con esquinas redondeadas superiores */}
-        <Link
+        <ProductCardMedia
           href={`/productos/${product.slug}`}
           prefetch={false}
           onClick={() =>
@@ -221,8 +223,11 @@ const CarouselProductCard = React.memo(function CarouselProductCard({
               price: product.precio ?? 0,
             })
           }
-          className="relative aspect-[4/3] w-full block overflow-hidden bg-stone-100 rounded-t-xl group/img"
-          aria-label={`Ver detalles de ${product.nombre}`}
+          ariaLabel={`Ver detalles de ${displayName}`}
+          className="aspect-[4/3] w-full overflow-hidden bg-stone-100 rounded-t-xl group/img"
+          overlay={
+            <div className="absolute inset-0 bg-stone-950/10 opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none" />
+          }
         >
           <Image
             src={imageUrl}
@@ -232,8 +237,7 @@ const CarouselProductCard = React.memo(function CarouselProductCard({
             sizes="(max-width: 640px) 18vw, (max-width: 1024px) 16vw, 180px"
             className="object-cover object-center transition-transform duration-500 ease-out group-hover/img:scale-105"
           />
-          <div className="absolute inset-0 bg-stone-950/10 opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none" />
-        </Link>
+        </ProductCardMedia>
 
         {/* 2. Cuerpo: Título y Selector de Aroma */}
         <div className="p-2.5 sm:p-3 pb-1">
@@ -313,17 +317,13 @@ const CarouselProductCard = React.memo(function CarouselProductCard({
                 Bajo Pedido
               </span>
             </div>
-            <a
+            <WhatsAppQuoteLink
               href={waLink}
-              target="_blank"
-              rel="noopener noreferrer"
+              label="Cotiza por WhatsApp"
+              productName={displayName}
               onClick={() => trackWhatsAppClick('home_carousel_bajo_pedido', displayName)}
-              aria-label={`Cotizar ${displayName} por WhatsApp`}
               className="bg-amber-50/90 border border-amber-300 text-amber-950 hover:bg-amber-100 rounded-full py-1.5 px-3 text-[10px] sm:text-xs font-medium w-full flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer active:scale-98 shadow-2xs"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-amber-800 shrink-0" />
-              <span className="truncate">Cotiza por WhatsApp</span>
-            </a>
+            />
           </div>
         ) : (
           <div>

@@ -14,6 +14,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import AnnouncementBar from './AnnouncementBar';
+import AccessibleOverlay, { AccessibleOverlayClose } from './AccessibleOverlay';
 
 const WA_NUMBER = '573175752029';
 
@@ -109,18 +110,6 @@ export default function Header() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
-
-  // Prevent body scroll when mobile menu is open
-  useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [mobileMenuOpen]);
 
   const closeMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
@@ -411,6 +400,7 @@ export default function Header() {
 
             {/* Mobile hamburger button (visible up to lg breakpoint: block lg:hidden) */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(true)}
               className="block lg:hidden p-2.5 min-w-[44px] min-h-[44px] text-stone-700 hover:text-[#855E16] hover:bg-stone-100/80 rounded-full transition-all duration-200 flex items-center justify-center cursor-pointer"
               aria-label="Abrir menú de navegación"
@@ -422,37 +412,36 @@ export default function Header() {
       </header>
 
       {/* Mobile Menu Overlay + Drawer (up to lg:hidden) */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300"
-            onClick={closeMobileMenu}
-            aria-hidden="true"
-          />
-
-          {/* Drawer */}
-          <div className="absolute top-0 right-0 w-80 max-w-[85vw] h-full bg-[#FAF8F5] shadow-2xl flex flex-col animate-[slideIn_0.25s_ease-out]">
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200/60">
-              <div className="flex items-center gap-2">
-                <Image
-                  src="/logo-sandra.webp"
-                  alt="Sandra Gil"
-                  width={36}
-                  height={36}
-                  className="object-contain"
-                />
-                <span className="font-serif text-sm font-light tracking-wider text-stone-900" aria-hidden="true">SANDRA GIL</span>
-              </div>
-              <button
-                onClick={closeMobileMenu}
-                className="p-2 min-w-[44px] min-h-[44px] text-stone-500 hover:text-stone-800 hover:bg-stone-100 rounded-full transition flex items-center justify-center cursor-pointer"
-                aria-label="Cerrar menú"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
+      <AccessibleOverlay
+        open={mobileMenuOpen}
+        onOpenChange={setMobileMenuOpen}
+        variant="drawer-right"
+        title="Menú de navegación"
+        responsiveClassName="lg:hidden"
+        contentClassName="w-80 max-w-[85vw] bg-[#FAF8F5] shadow-2xl flex flex-col animate-[slideIn_0.25s_ease-out]"
+      >
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200/60">
+          <div className="flex items-center gap-2">
+            <Image
+              src="/logo-sandra.webp"
+              alt="Sandra Gil"
+              width={36}
+              height={36}
+              className="object-contain"
+            />
+            <span className="font-serif text-sm font-light tracking-wider text-stone-900" aria-hidden="true">SANDRA GIL</span>
+          </div>
+          <AccessibleOverlayClose asChild>
+            <button
+              type="button"
+              className="p-2 min-w-[44px] min-h-[44px] text-stone-500 hover:text-stone-800 hover:bg-stone-100 rounded-full transition flex items-center justify-center cursor-pointer"
+              aria-label="Cerrar menú"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </AccessibleOverlayClose>
+        </div>
 
             {/* Drawer Navigation */}
             <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
@@ -599,9 +588,7 @@ export default function Header() {
                 Asesoría por WhatsApp
               </a>
             </div>
-          </div>
-        </div>
-      )}
+      </AccessibleOverlay>
     </>
   );
 }

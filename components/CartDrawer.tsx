@@ -8,6 +8,7 @@ import SkeletonImage from './SkeletonImage';
 import { buildProductImageAlt, formatProductTitle } from '@/lib/catalog-config';
 import { formatAromaLabel } from '@/lib/aromas';
 import { trackCtaIntent, trackViewCart, trackWhatsAppClick } from '@/lib/analytics';
+import AccessibleOverlay, { AccessibleOverlayClose } from './AccessibleOverlay';
 
 const WA_NUMBER = '573175752029';
 
@@ -70,50 +71,34 @@ export default function CartDrawer() {
     .filter((item) => !cart.some((c) => c.id === item.id) && (item.precio ?? 0) > 0)
     .slice(0, 2);
 
-  // Bloquear scroll de fondo y habilitar cierre con tecla Escape cuando el drawer esté activo
-  useEffect(() => {
-    if (!isCartOpen) return;
-
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeCart();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isCartOpen, closeCart]);
-
-  if (!isCartOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-[60] overflow-hidden" role="dialog" aria-modal="true" aria-label="Carrito de compras">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/45 backdrop-blur-xs transition-opacity duration-300"
-        onClick={closeCart}
-      />
-
-      <div className="absolute inset-y-0 right-0 flex max-w-full pl-6 sm:pl-10">
-        {/* Panel */}
-        <div className="w-full max-w-md transform bg-[#FAF8F5] shadow-2xl transition-all duration-300 ease-in-out flex flex-col h-full border-l border-stone-200">
-          {/* Header */}
-          <div className="px-6 py-5 border-b border-stone-200/80 bg-white flex items-center justify-between">
-            <h2 className="text-xl font-serif font-medium text-stone-900 flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-brand-gold" />
-              Tu Carrito ({cartCount})
-            </h2>
-            <button
-              onClick={closeCart}
-              aria-label="Cerrar carrito"
-              className="p-2 rounded-full hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition-all duration-200 cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+    <AccessibleOverlay
+      open={isCartOpen}
+      onOpenChange={(open) => {
+        if (!open) closeCart();
+      }}
+      variant="drawer-right"
+      title="Carrito de compras"
+      zIndexClassName="z-[60]"
+      overlayClassName="bg-black/45 backdrop-blur-xs transition-opacity duration-300"
+      contentClassName="w-[calc(100vw-1.5rem)] sm:w-full max-w-md transform bg-[#FAF8F5] shadow-2xl transition-all duration-300 ease-in-out flex flex-col border-l border-stone-200"
+    >
+      {/* Header */}
+      <div className="px-6 py-5 border-b border-stone-200/80 bg-white flex items-center justify-between">
+        <h2 className="text-xl font-serif font-medium text-stone-900 flex items-center gap-2">
+          <ShoppingBag className="w-5 h-5 text-brand-gold" />
+          Tu Carrito ({cartCount})
+        </h2>
+        <AccessibleOverlayClose asChild>
+          <button
+            type="button"
+            aria-label="Cerrar carrito"
+            className="p-2 rounded-full hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition-all duration-200 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </AccessibleOverlayClose>
+      </div>
 
           {/* Cart Items List */}
           <div className="flex-1 overflow-y-auto p-6 space-y-5">
@@ -342,8 +327,6 @@ export default function CartDrawer() {
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+    </AccessibleOverlay>
   );
 }

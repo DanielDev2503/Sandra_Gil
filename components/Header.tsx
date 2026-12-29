@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useCart } from '@/context/CartContext';
+import { useCartActions, useCartState } from '@/context/CartContext';
 import {
   ShoppingBag,
   Menu,
@@ -33,8 +33,31 @@ const NAV_LINKS: NavLink[] = [
   { href: '/preguntas-frecuentes', label: 'Preguntas Frecuentes' },
 ];
 
+const HeaderCartButton = React.memo(function HeaderCartButton() {
+  const { cartCount } = useCartState();
+  const { openCart } = useCartActions();
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        openCart();
+      }}
+      className="relative p-2.5 min-w-[44px] min-h-[44px] text-stone-700 hover:text-[#855E16] hover:bg-stone-100/80 rounded-full transition-all duration-300 active:scale-95 flex items-center justify-center cursor-pointer z-50"
+      aria-label="Abrir carrito de compras"
+    >
+      <ShoppingBag className="w-5 h-5 text-stone-800" />
+      {cartCount > 0 && (
+        <span className="absolute top-0.5 right-0.5 bg-brand-brown text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-md font-sans border-2 border-white">
+          {cartCount}
+        </span>
+      )}
+    </button>
+  );
+});
+
 export default function Header() {
-  const { cartCount, openCart } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -384,22 +407,7 @@ export default function Header() {
 
           {/* Right: Cart + Mobile Hamburger Button */}
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                openCart();
-              }}
-              className="relative p-2.5 min-w-[44px] min-h-[44px] text-stone-700 hover:text-[#855E16] hover:bg-stone-100/80 rounded-full transition-all duration-300 active:scale-95 flex items-center justify-center cursor-pointer z-50"
-              aria-label="Abrir carrito de compras"
-            >
-              <ShoppingBag className="w-5 h-5 text-stone-800" />
-              {cartCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 bg-brand-brown text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-md font-sans border-2 border-white">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+            <HeaderCartButton />
 
             {/* Mobile hamburger button (visible up to lg breakpoint: block lg:hidden) */}
             <button

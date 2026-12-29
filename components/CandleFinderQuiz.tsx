@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, RotateCcw, Sparkles } from 'lucide-react';
 import SkeletonImage from '@/components/SkeletonImage';
-import { useCart } from '@/context/CartContext';
+import { useCartActions } from '@/context/CartContext';
 import {
   AROMA_FAMILIES,
   formatAromaLabel,
@@ -32,7 +32,7 @@ import {
 export type { QuizProduct };
 
 export default function CandleFinderQuiz() {
-  const { addToCart } = useCart();
+  const { addToCart } = useCartActions();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [occasion, setOccasion] = useState<OccasionId | null>(null);
   const [family, setFamily] = useState<AromaFamilyId | null>(null);

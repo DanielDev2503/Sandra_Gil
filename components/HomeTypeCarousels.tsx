@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
-import { useCart } from '@/context/CartContext';
+import { useCartActions } from '@/context/CartContext';
 import {
   AROMAS,
   formatAromaLabel,
@@ -122,8 +122,11 @@ interface CarouselProductCardProps {
  * Tarjeta de producto de altura compacta con selector de aroma inline
  * idéntica en diseño y experiencia a la del catálogo.
  */
-function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductCardProps) {
-  const { addToCart, clearCart } = useCart();
+const CarouselProductCard = React.memo(function CarouselProductCard({
+  product,
+  isBajoPedidoCategory,
+}: CarouselProductCardProps) {
+  const { addToCart, clearCart } = useCartActions();
   const router = useRouter();
   const aromaSelectId = useId();
 
@@ -357,7 +360,7 @@ function CarouselProductCard({ product, isBajoPedidoCategory }: CarouselProductC
       </div>
     </div>
   );
-}
+});
 
 interface CategoryCarouselProps {
   category: CarouselSectionMeta;

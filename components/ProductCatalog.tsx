@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
-import { useCart } from '@/context/CartContext';
+import { useCartActions } from '@/context/CartContext';
 import { 
   Sparkles, 
   Eye, 
@@ -56,7 +56,7 @@ interface ProductCatalogProps {
 
 export default function ProductCatalog({ products, showFilters = false }: ProductCatalogProps) {
   const router = useRouter();
-  const { addToCart, clearCart } = useCart();
+  const { addToCart, clearCart } = useCartActions();
   const [selectedAroma, setSelectedAroma] = useState<string>('Todos');
 
   // Extract all unique aromas from active products (only used if showFilters is true)

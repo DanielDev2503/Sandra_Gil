@@ -3,7 +3,7 @@
 import React, { Suspense, useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { useCart } from '@/context/CartContext';
+import { useCartActions } from '@/context/CartContext';
 import {
   Sparkles,
   Eye,
@@ -172,8 +172,11 @@ interface CatalogProductCardProps {
 /**
  * Tarjeta de producto compacta adaptada a cuadrícula de 4 columnas en desktop y 2 columnas en mobile.
  */
-export function CatalogProductCard({ product, priority = false }: CatalogProductCardProps) {
-  const { addToCart, clearCart } = useCart();
+export const CatalogProductCard = React.memo(function CatalogProductCard({
+  product,
+  priority = false,
+}: CatalogProductCardProps) {
+  const { addToCart, clearCart } = useCartActions();
   const router = useRouter();
   const [hovered, setHovered] = useState(false);
 
@@ -408,7 +411,7 @@ export function CatalogProductCard({ product, priority = false }: CatalogProduct
       </div>
     </div>
   );
-}
+});
 
 export { CatalogProductCard as ProductCard };
 

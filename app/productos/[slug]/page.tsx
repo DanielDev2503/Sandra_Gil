@@ -15,6 +15,7 @@ import {
   SITE_URL,
   truncateAtWord,
 } from '@/lib/seo-schema';
+import { sanitizeProductDescriptionHtml } from '@/lib/sanitize-html';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -80,7 +81,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
         ? `${cleanName} · Wax Melt de Soya`
         : `${cleanName} · Vela de Cera de Soya`;
   const rawDesc =
-    stripHtml(product.descripcion) ||
+    stripHtml(sanitizeProductDescriptionHtml(product.descripcion)) ||
     (isJabon || tipoNorm === 'jabon'
       ? 'Jabón artesanal botánico formulado con extractos naturales y aceites nutritivos en Bogotá. Envío Gratis local.'
       : isPebetero
@@ -259,13 +260,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const category = getCategoryByDbTipo(product.tipo);
   const productCanonicalUrl = `${SITE_URL}/productos/${product.slug}`;
 
+  const sanitizedDescription = sanitizeProductDescriptionHtml(product.descripcion);
+
   const productJsonLd = {
     '@context': 'https://schema.org',
     ...buildProductJsonLd({
       id: product.id,
       nombre: product.nombre,
       slug: product.slug,
-      descripcion: product.descripcion,
+      descripcion: sanitizedDescription,
       precio: product.precio,
       imagen: product.url_imagen,
       imagenes: product.imagenes,
@@ -291,7 +294,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     id: product.id,
     slug: product.slug,
     nombre: product.nombre,
-    descripcion: product.descripcion,
+    descripcion: sanitizedDescription,
     tipo: product.tipo,
     aroma: product.aroma,
     material: product.material,

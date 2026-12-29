@@ -35,6 +35,7 @@ import {
   trackViewItem,
   trackWhatsAppClick,
 } from '@/lib/analytics';
+import { sanitizeProductDescriptionHtml } from '@/lib/sanitize-html';
 
 const WA_NUMBER = '573175752029';
 
@@ -165,6 +166,10 @@ export default function ProductDetailShell({
   const isWaxMelt = tipoNorm === 'waxmell';
   const category = getCategoryByDbTipo(product.tipo);
   const displayName = formatProductTitle(product.nombre);
+  const sanitizedDescription = useMemo(
+    () => sanitizeProductDescriptionHtml(product.descripcion),
+    [product.descripcion]
+  );
 
   useEffect(() => {
     trackViewItem({
@@ -502,7 +507,7 @@ export default function ProductDetailShell({
             {/* 5. DESCRIPCIÓN DEL PRODUCTO */}
             <div 
               className="text-sm sm:text-base text-stone-600 leading-relaxed font-light mb-5 space-y-4 [&>p]:leading-relaxed [&>p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ul]:my-2.5 [&_li]:text-stone-600 [&>small]:text-xs [&>small]:text-stone-500 [&>small]:block [&>small]:mt-4 [&_small]:text-xs [&_small]:text-stone-500 [&_small]:block [&_small]:mt-4 [&_small]:pt-2.5 [&_small]:border-t [&_small]:border-stone-200"
-              dangerouslySetInnerHTML={{ __html: product.descripcion }}
+              dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
             />
 
             {/* 6. BOTONES DE ACCIÓN (Comprar / Añadir / WhatsApp) */}

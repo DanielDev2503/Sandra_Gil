@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/db';
-import { processWompiWebhook } from '@/lib/wompi-webhook';
+import { decrementProductStocksBatch, processWompiWebhook } from '@/lib/wompi-webhook';
 
 export async function POST(req: Request) {
   try {
@@ -29,17 +29,7 @@ export async function POST(req: Request) {
               });
               return updated.count;
             },
-            findProductById: (productId) =>
-              tx.producto.findUnique({
-                where: { id: productId },
-                select: { id: true, nombre: true, stock: true },
-              }),
-            updateProductStock: async (productId, stock) => {
-              await tx.producto.update({
-                where: { id: productId },
-                data: { stock },
-              });
-            },
+            decrementProductStocks: (decrements) => decrementProductStocksBatch(tx, decrements),
           })
         ),
       markOrderFailedIfNotPaid: async (orderId, transactionId) => {

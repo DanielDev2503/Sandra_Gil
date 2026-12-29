@@ -2,7 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
+  aggregateStockDecrements,
+  decrementProductStocksBatch,
   processWompiWebhook,
+  type RawQueryExecutor,
+  type StockDecrementItem,
+  type UpdatedProductStock,
+  type WebhookOrderItem,
   type WebhookOrderRecord,
   type WebhookTransactionClient,
   type WompiWebhookDependencies,
@@ -48,28 +54,68 @@ function signPayload(
   };
 }
 
+interface MockProductRecord {
+  id: string;
+  nombre: string;
+  slug: string | null;
+  aroma: string | null;
+  stock: number;
+}
+
 interface MockDbState {
   order: WebhookOrderRecord;
+  products: Map<string, MockProductRecord>;
   productStock: number;
   transactionId: string | null;
   revalidatedPaths: string[];
   automationCalls: Array<{ url: string; payload: Record<string, unknown> }>;
+  txQueryCount: number;
+  decrementCalls: StockDecrementItem[][];
 }
 
 function createMockHarness(initialOverrides?: {
+  orderId?: string;
   totalPagado?: number;
   estadoPago?: string;
   initialStock?: number;
   itemQty?: number;
+  products?: MockProductRecord[];
+  items?: WebhookOrderItem[];
   secret?: string;
   makeWebhookUrl?: string;
+  queryLatencyMs?: number;
 }) {
+  const orderId = initialOverrides?.orderId ?? ORDER_ID;
   const totalPagado = initialOverrides?.totalPagado ?? 50000;
   const itemQty = initialOverrides?.itemQty ?? 2;
+  const defaultProduct: MockProductRecord = {
+    id: PRODUCT_ID,
+    nombre: 'Vela Artesanal Lavanda',
+    slug: 'vela-artesanal-lavanda',
+    aroma: 'Lavanda',
+    stock: initialOverrides?.initialStock ?? 10,
+  };
+
+  const productList = initialOverrides?.products ?? [defaultProduct];
+  const products = new Map<string, MockProductRecord>(
+    productList.map((product) => [product.id, { ...product }])
+  );
+
+  const items: WebhookOrderItem[] = initialOverrides?.items ?? [
+    {
+      producto_id: PRODUCT_ID,
+      cantidad: itemQty,
+      precio_unitario: totalPagado / itemQty,
+      aroma: 'Lavanda',
+      variacion_nombre: null,
+      variacion_imagen: null,
+      producto: { ...defaultProduct },
+    },
+  ];
 
   const state: MockDbState = {
     order: {
-      id: ORDER_ID,
+      id: orderId,
       cliente_nombre: 'Ana Prueba',
       cliente_email: 'ana@example.com',
       cliente_telefono: '3001234567',
@@ -80,43 +126,47 @@ function createMockHarness(initialOverrides?: {
       costo_envio: 0,
       total_pagado: totalPagado,
       estado_pago: initialOverrides?.estadoPago ?? 'pendiente',
-      items: [
-        {
-          producto_id: PRODUCT_ID,
-          cantidad: itemQty,
-          precio_unitario: totalPagado / itemQty,
-          aroma: 'Lavanda',
-          variacion_nombre: null,
-          variacion_imagen: null,
-          producto: {
-            id: PRODUCT_ID,
-            nombre: 'Vela Artesanal Lavanda',
-            slug: 'vela-artesanal-lavanda',
-            aroma: 'Lavanda',
-            stock: initialOverrides?.initialStock ?? 10,
-          },
-        },
-      ],
+      items,
     },
-    productStock: initialOverrides?.initialStock ?? 10,
+    products,
+    get productStock() {
+      return products.get(PRODUCT_ID)?.stock ?? 0;
+    },
+    set productStock(value: number) {
+      const product = products.get(PRODUCT_ID);
+      if (product) {
+        product.stock = value;
+      }
+    },
     transactionId: null,
     revalidatedPaths: [],
     automationCalls: [],
+    txQueryCount: 0,
+    decrementCalls: [],
+  };
+
+  const simulateQueryLatency = async () => {
+    if (initialOverrides?.queryLatencyMs && initialOverrides.queryLatencyMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, initialOverrides.queryLatencyMs));
+    }
   };
 
   // Serialize transaction execution like PostgreSQL row-level locking on Pedido
   let txLock: Promise<void> = Promise.resolve();
 
   const deps: WompiWebhookDependencies = {
-    findOrderById: async (orderId: string) => {
+    findOrderById: async (targetOrderId: string) => {
       // Yield to event loop so concurrent calls both read the initial snapshot before entering $transaction
       await new Promise((resolve) => setTimeout(resolve, 5));
-      if (orderId !== state.order.id) return null;
+      if (targetOrderId !== state.order.id) return null;
       return {
         ...state.order,
         items: state.order.items.map((item) => ({
           ...item,
-          producto: { ...item.producto, stock: state.productStock },
+          producto: {
+            ...item.producto,
+            stock: state.products.get(item.producto_id)?.stock ?? item.producto.stock,
+          },
         })),
       };
     },
@@ -130,26 +180,33 @@ function createMockHarness(initialOverrides?: {
       await previous;
       try {
         return await fn({
-          markOrderPaidIfNotPaid: async (orderId, transactionId) => {
-            if (orderId === state.order.id && state.order.estado_pago !== 'pagado') {
+          markOrderPaidIfNotPaid: async (targetOrderId, transactionId) => {
+            state.txQueryCount += 1;
+            await simulateQueryLatency();
+            if (targetOrderId === state.order.id && state.order.estado_pago !== 'pagado') {
               state.order.estado_pago = 'pagado';
               state.transactionId = transactionId;
               return 1;
             }
             return 0;
           },
-          findProductById: async (productId) => {
-            if (productId !== PRODUCT_ID) return null;
-            return {
-              id: PRODUCT_ID,
-              nombre: 'Vela Artesanal Lavanda',
-              stock: state.productStock,
-            };
-          },
-          updateProductStock: async (productId, stock) => {
-            if (productId === PRODUCT_ID) {
-              state.productStock = stock;
+          decrementProductStocks: async (decrements) => {
+            state.txQueryCount += 1;
+            state.decrementCalls.push(decrements.map((item) => ({ ...item })));
+            await simulateQueryLatency();
+
+            const updated: UpdatedProductStock[] = [];
+            for (const { productId, quantity } of decrements) {
+              const product = state.products.get(productId);
+              if (!product) continue;
+              product.stock = Math.max(0, product.stock - quantity);
+              updated.push({
+                id: product.id,
+                nombre: product.nombre,
+                stock: product.stock,
+              });
             }
+            return updated;
           },
         });
       } finally {
@@ -494,5 +551,374 @@ describe('processWompiWebhook hardening and atomic idempotency', () => {
 
     assert.equal(res.status, 200);
     assert.equal(state.order.estado_pago, 'pendiente');
+  });
+});
+
+describe('Wompi webhook batched stock decrements', () => {
+  it('aggregateStockDecrements sums duplicate producto_id entries, filters non-positive quantities, and sorts deterministically', () => {
+    const result = aggregateStockDecrements([
+      { producto_id: 'prod-c', cantidad: 2 },
+      { producto_id: 'prod-a', cantidad: 1 },
+      { producto_id: 'prod-c', cantidad: 3 },
+      { producto_id: 'prod-zero', cantidad: 0 },
+      { producto_id: 'prod-neg', cantidad: -4 },
+      { producto_id: 'prod-b', cantidad: 5 },
+      { producto_id: 'prod-a', cantidad: 2 },
+      { producto_id: 'prod-cancel', cantidad: 2 },
+      { producto_id: 'prod-cancel', cantidad: -2 },
+    ]);
+
+    assert.deepEqual(result, [
+      { productId: 'prod-a', quantity: 3 },
+      { productId: 'prod-b', quantity: 5 },
+      { productId: 'prod-c', quantity: 5 },
+    ]);
+  });
+
+  it('decrementProductStocksBatch skips $queryRaw when decrements list is empty', async () => {
+    let calls = 0;
+    const mockTx: RawQueryExecutor = {
+      $queryRaw: async <T = unknown>() => {
+        calls += 1;
+        return [] as T;
+      },
+    };
+
+    const result = await decrementProductStocksBatch(mockTx, []);
+    assert.deepEqual(result, []);
+    assert.equal(calls, 0);
+  });
+
+  it('decrementProductStocksBatch executes one parameterized PostgreSQL UNNEST bulk update with GREATEST(0, ...) and updatedAt = NOW()', async () => {
+    let capturedSql = '';
+    let capturedValues: unknown[] = [];
+    let calls = 0;
+
+    const mockTx: RawQueryExecutor = {
+      $queryRaw: async <T = unknown>(query: TemplateStringsArray, ...values: unknown[]) => {
+        calls += 1;
+        capturedSql = query.join('?');
+        capturedValues = values;
+        return [
+          { id: 'prod-1', nombre: 'Vela A', stock: 7 },
+          { id: 'prod-2', nombre: 'Vela B', stock: 0 },
+        ] as T;
+      },
+    };
+
+    const updated = await decrementProductStocksBatch(mockTx, [
+      { productId: 'prod-1', quantity: 3 },
+      { productId: 'prod-2', quantity: 10 },
+    ]);
+
+    assert.equal(calls, 1);
+    assert.match(capturedSql, /UPDATE\s+"Producto"\s+AS\s+p/i);
+    assert.match(capturedSql, /"stock"\s*=\s*GREATEST\(0,\s*p\."stock"\s*-\s*v\.qty\)/i);
+    assert.match(capturedSql, /"updatedAt"\s*=\s*NOW\(\)/i);
+    assert.match(capturedSql, /FROM\s+UNNEST\(\?::text\[\],\s*\?::int\[\]\)\s+AS\s+v\(id,\s*qty\)/i);
+    assert.match(capturedSql, /WHERE\s+p\."id"\s*=\s*v\.id/i);
+    assert.match(capturedSql, /RETURNING\s+p\."id",\s*p\."nombre",\s*p\."stock"/i);
+    assert.deepEqual(capturedValues, [
+      ['prod-1', 'prod-2'],
+      [3, 10],
+    ]);
+    assert.deepEqual(updated, [
+      { id: 'prod-1', nombre: 'Vela A', stock: 7 },
+      { id: 'prod-2', nombre: 'Vela B', stock: 0 },
+    ]);
+  });
+
+  it('aggregates duplicate producto_id lines (different aromas/variations) into a single decrement and executes at most 2 transaction queries', async () => {
+    const product: MockProductRecord = {
+      id: PRODUCT_ID,
+      nombre: 'Vela Artesanal Lavanda',
+      slug: 'vela-artesanal-lavanda',
+      aroma: 'Lavanda',
+      stock: 10,
+    };
+
+    const { state, deps } = createMockHarness({
+      totalPagado: 150000,
+      products: [product],
+      items: [
+        {
+          producto_id: PRODUCT_ID,
+          cantidad: 2,
+          precio_unitario: 25000,
+          aroma: 'Lavanda',
+          variacion_nombre: 'Frasco Ámbar',
+          variacion_imagen: null,
+          producto: product,
+        },
+        {
+          producto_id: PRODUCT_ID,
+          cantidad: 3,
+          precio_unitario: 25000,
+          aroma: 'Vainilla',
+          variacion_nombre: 'Frasco Blanco',
+          variacion_imagen: null,
+          producto: product,
+        },
+        {
+          producto_id: PRODUCT_ID,
+          cantidad: 1,
+          precio_unitario: 25000,
+          aroma: 'Eucalipto',
+          variacion_nombre: null,
+          variacion_imagen: null,
+          producto: product,
+        },
+      ],
+    });
+
+    const payload = signPayload(
+      {
+        event: 'transaction.updated',
+        data: {
+          transaction: {
+            id: 'tx-dup-lines',
+            reference: ORDER_ID,
+            status: 'APPROVED',
+            amount_in_cents: 15000000,
+            currency: 'COP',
+          },
+        },
+        timestamp: 1735450100,
+      },
+      ['transaction.id', 'transaction.status', 'transaction.amount_in_cents']
+    );
+
+    const res = await processWompiWebhook(payload, deps);
+
+    assert.equal(res.status, 200);
+    assert.equal(state.products.get(PRODUCT_ID)?.stock, 4); // 10 - (2 + 3 + 1)
+    assert.equal(state.txQueryCount, 2);
+    assert.deepEqual(state.decrementCalls, [[{ productId: PRODUCT_ID, quantity: 6 }]]);
+  });
+
+  it('clamps stock at 0 when summed quantities exceed available stock and skips missing products', async () => {
+    const prodLow: MockProductRecord = {
+      id: 'prod-01',
+      nombre: 'Vela Poca Existencia',
+      slug: 'vela-poca-existencia',
+      aroma: 'Canela',
+      stock: 3,
+    };
+    const prodOk: MockProductRecord = {
+      id: 'prod-02',
+      nombre: 'Vela Disponible',
+      slug: 'vela-disponible',
+      aroma: 'Rosas',
+      stock: 12,
+    };
+    const prodMissing: MockProductRecord = {
+      id: 'prod-missing',
+      nombre: 'Vela Eliminada',
+      slug: 'vela-eliminada',
+      aroma: null,
+      stock: 5,
+    };
+
+    const { state, deps } = createMockHarness({
+      totalPagado: 100000,
+      products: [prodLow, prodOk], // prod-missing intentionally absent from DB
+      items: [
+        {
+          producto_id: prodOk.id,
+          cantidad: 4,
+          precio_unitario: 10000,
+          aroma: 'Rosas',
+          variacion_nombre: null,
+          variacion_imagen: null,
+          producto: prodOk,
+        },
+        {
+          producto_id: prodLow.id,
+          cantidad: 2,
+          precio_unitario: 10000,
+          aroma: 'Canela',
+          variacion_nombre: 'Pequeña',
+          variacion_imagen: null,
+          producto: prodLow,
+        },
+        {
+          producto_id: prodLow.id,
+          cantidad: 3,
+          precio_unitario: 10000,
+          aroma: 'Canela',
+          variacion_nombre: 'Grande',
+          variacion_imagen: null,
+          producto: prodLow,
+        },
+        {
+          producto_id: prodMissing.id,
+          cantidad: 1,
+          precio_unitario: 10000,
+          aroma: null,
+          variacion_nombre: null,
+          variacion_imagen: null,
+          producto: prodMissing,
+        },
+      ],
+    });
+
+    const payload = signPayload(
+      {
+        event: 'transaction.updated',
+        data: {
+          transaction: {
+            id: 'tx-clamp-missing',
+            reference: ORDER_ID,
+            status: 'APPROVED',
+            amount_in_cents: 10000000,
+            currency: 'COP',
+          },
+        },
+        timestamp: 1735450101,
+      },
+      ['transaction.id', 'transaction.status', 'transaction.amount_in_cents']
+    );
+
+    const res = await processWompiWebhook(payload, deps);
+
+    assert.equal(res.status, 200);
+    assert.equal(state.products.get('prod-01')?.stock, 0); // clamped from 3 - 5 -> 0
+    assert.equal(state.products.get('prod-02')?.stock, 8); // 12 - 4 -> 8
+    assert.equal(state.txQueryCount, 2);
+    // Deterministic ascending order by productId
+    assert.deepEqual(state.decrementCalls, [
+      [
+        { productId: 'prod-01', quantity: 5 },
+        { productId: 'prod-02', quantity: 4 },
+        { productId: 'prod-missing', quantity: 1 },
+      ],
+    ]);
+  });
+
+  it('skips stock query when order has no positive-quantity items, leaving only 1 transaction query', async () => {
+    const { state, deps } = createMockHarness({
+      totalPagado: 50000,
+      items: [],
+    });
+
+    const payload = signPayload(
+      {
+        event: 'transaction.updated',
+        data: {
+          transaction: {
+            id: 'tx-empty-items',
+            reference: ORDER_ID,
+            status: 'APPROVED',
+            amount_in_cents: 5000000,
+            currency: 'COP',
+          },
+        },
+        timestamp: 1735450102,
+      },
+      ['transaction.id', 'transaction.status', 'transaction.amount_in_cents']
+    );
+
+    const res = await processWompiWebhook(payload, deps);
+
+    assert.equal(res.status, 200);
+    assert.equal(state.order.estado_pago, 'pagado');
+    assert.equal(state.txQueryCount, 1);
+    assert.equal(state.decrementCalls.length, 0);
+  });
+
+  it('executes at most 2 transaction queries for 1, 5, 10, and 20 item orders under max: 2 pool limits', async () => {
+    const itemCounts = [1, 5, 10, 20];
+    const maxPoolConnections = 2;
+    let activeConnections = 0;
+    const waiters: Array<() => void> = [];
+
+    const acquireConnection = async () => {
+      if (activeConnections >= maxPoolConnections) {
+        await new Promise<void>((resolve) => waiters.push(resolve));
+      }
+      activeConnections += 1;
+    };
+
+    const releaseConnection = () => {
+      activeConnections -= 1;
+      const next = waiters.shift();
+      if (next) next();
+    };
+
+    for (const count of itemCounts) {
+      const products: MockProductRecord[] = Array.from({ length: count }, (_, idx) => ({
+        id: `prod-${String(count - idx).padStart(2, '0')}`, // intentionally unsorted input
+        nombre: `Vela ${idx + 1}`,
+        slug: `vela-${idx + 1}`,
+        aroma: 'Lavanda',
+        stock: 20,
+      }));
+
+      const items: WebhookOrderItem[] = products.map((product, idx) => ({
+        producto_id: product.id,
+        cantidad: (idx % 3) + 1,
+        precio_unitario: 10000,
+        aroma: 'Lavanda',
+        variacion_nombre: null,
+        variacion_imagen: null,
+        producto: product,
+      }));
+
+      const totalPagado = items.reduce((sum, item) => sum + item.cantidad * item.precio_unitario, 0);
+      const { state, deps } = createMockHarness({
+        orderId: `order-${count}`,
+        totalPagado,
+        products,
+        items,
+        queryLatencyMs: 2,
+      });
+
+      const originalRunTransaction = deps.runTransaction;
+      deps.runTransaction = async (fn) => {
+        await acquireConnection();
+        try {
+          return await originalRunTransaction(fn);
+        } finally {
+          releaseConnection();
+        }
+      };
+
+      const payload = signPayload(
+        {
+          event: 'transaction.updated',
+          data: {
+            transaction: {
+              id: `tx-batch-${count}`,
+              reference: `order-${count}`,
+              status: 'APPROVED',
+              amount_in_cents: Math.round(totalPagado * 100),
+              currency: 'COP',
+            },
+          },
+          timestamp: 1735450200 + count,
+        },
+        ['transaction.id', 'transaction.status', 'transaction.amount_in_cents']
+      );
+
+      const res = await processWompiWebhook(payload, deps);
+
+      assert.equal(res.status, 200);
+      assert.equal(state.txQueryCount, 2, `Expected 2 tx queries for ${count} items`);
+      assert.equal(state.decrementCalls.length, 1);
+
+      // Verify deterministic ascending sort order of productIds
+      const sentIds = state.decrementCalls[0].map((d) => d.productId);
+      const sortedIds = [...sentIds].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      assert.deepEqual(sentIds, sortedIds);
+
+      // Verify exact stock decrement for every product
+      for (const item of items) {
+        assert.equal(
+          state.products.get(item.producto_id)?.stock,
+          20 - item.cantidad,
+          `Stock mismatch for ${item.producto_id}`
+        );
+      }
+    }
   });
 });

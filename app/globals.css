@@ -6,10 +6,16 @@
 
   /* Sandra Gil Brand Palette */
   --brand-gold: #855E16;
+  --brand-gold-hover: #6E4D12;
+  --brand-gold-active: #5C4018;
+  --brand-gold-on-dark: #F3D9A4;
   --brand-brown: #5C4018;
   --brand-cream: #FAF8F5;
   --brand-accent: #D4A359;
   --brand-stone: #EFECE6;
+  --text-muted: #57534E;
+  --whatsapp-bg: #0F7A38;
+  --whatsapp-bg-hover: #0C632D;
 }
 
 @theme inline {
@@ -20,10 +26,16 @@
 
   /* Brand colors available as Tailwind utilities */
   --color-brand-gold: var(--brand-gold);
+  --color-brand-gold-hover: var(--brand-gold-hover);
+  --color-brand-gold-active: var(--brand-gold-active);
+  --color-brand-gold-on-dark: var(--brand-gold-on-dark);
   --color-brand-brown: var(--brand-brown);
   --color-brand-cream: var(--brand-cream);
   --color-brand-accent: var(--brand-accent);
   --color-brand-stone: var(--brand-stone);
+  --color-muted: var(--text-muted);
+  --color-whatsapp-bg: var(--whatsapp-bg);
+  --color-whatsapp-bg-hover: var(--whatsapp-bg-hover);
 }
 
 ::selection {
@@ -123,7 +135,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .banner-title-in {
+  .banner-title-in,
+  .drawer-slide-in,
+  [class*="animate-[slideIn"],
+  .hero-banner-progress,
+  [style*="bannerProgress"] {
     animation: none !important;
+  }
+
+  .hero-carousel-track {
+    transition: none !important;
   }
 }

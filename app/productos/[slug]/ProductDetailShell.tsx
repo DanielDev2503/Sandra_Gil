@@ -23,6 +23,7 @@ import {
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import SkeletonImage from '@/components/SkeletonImage';
+import StorefrontAction from '@/components/StorefrontAction';
 import { isSoapProduct } from '@/app/catalogo/CatalogShell';
 import AromaDropdownSelector from '@/components/AromaDropdownSelector';
 import { DEFAULT_BOTANICAL_AROMAS } from '@/lib/aromas';
@@ -325,7 +326,7 @@ export default function ProductDetailShell({
       Máx. en carrito
     </span>
   ) : isLowStock ? (
-    <span className="text-[10px] text-amber-700 bg-amber-100/60 rounded-full px-2 py-0.5 font-medium animate-pulse">Últimas {product.stock}</span>
+    <span className="text-[10px] text-amber-800 bg-amber-100 rounded-full px-2 py-0.5 font-medium">Últimas {product.stock}</span>
   ) : (
     <span className="text-[10px] text-emerald-700 bg-emerald-100/60 rounded-full px-2 py-0.5 font-medium">En Stock</span>
   );
@@ -340,7 +341,7 @@ export default function ProductDetailShell({
         className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-12 flex-1"
       >
         {/* Breadcrumb */}
-        <div className="mb-6 sm:mb-8 flex items-center gap-2 text-xs text-stone-400 font-sans overflow-x-auto whitespace-nowrap scrollbar-none">
+        <div className="mb-6 sm:mb-8 flex items-center gap-2 text-xs text-muted font-sans overflow-x-auto whitespace-nowrap scrollbar-none">
           <Link href="/" className="hover:text-brand-brown transition">Inicio</Link>
           <span>/</span>
           <Link href="/catalogo" className="hover:text-brand-brown transition">Catálogo</Link>
@@ -553,19 +554,20 @@ export default function ProductDetailShell({
                 </a>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">
-                  <button
+                  <StorefrontAction
                     type="button"
+                    variant="primary"
                     onClick={handleBuyNow}
                     disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
-                    className="w-full rounded-full py-3.5 px-6 font-semibold text-xs sm:text-sm tracking-wider uppercase text-white bg-[#B8862D] hover:bg-[#A37424] active:bg-[#91651D] shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center cursor-pointer active:scale-98 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed"
+                    className="w-full rounded-full py-3.5 px-6 font-semibold text-xs sm:text-sm tracking-wider uppercase shadow-sm hover:shadow flex items-center justify-center cursor-pointer active:scale-98"
                   >
                     {isOutOfStock ? 'Agotado' : 'Comprar Ahora'}
-                  </button>
+                  </StorefrontAction>
                   <button
                     type="button"
                     onClick={handleAddToCart}
                     disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
-                    className="w-full rounded-full py-3.5 px-6 font-semibold text-xs sm:text-sm tracking-wider uppercase bg-white border border-stone-300 text-stone-800 hover:border-[#B8862D] hover:text-[#B8862D] shadow-sm transition-all duration-200 flex items-center justify-center cursor-pointer active:scale-98 disabled:border-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed"
+                    className="w-full rounded-full py-3.5 px-6 font-semibold text-xs sm:text-sm tracking-wider uppercase bg-white border border-stone-300 text-stone-800 hover:border-brand-gold hover:text-brand-gold shadow-sm transition-all duration-200 flex items-center justify-center cursor-pointer active:scale-98 disabled:border-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed"
                   >
                     {isOutOfStock ? 'Agotado' : !isBajoPedido && remainingStock <= 0 ? 'Sin Stock Disp.' : 'Añadir al Carrito'}
                   </button>
@@ -788,7 +790,7 @@ export default function ProductDetailShell({
                 </span>
               </div>
             ) : (
-              <p className="text-xs sm:text-sm text-stone-400 mt-2 font-sans">Aún no hay opiniones para este producto.</p>
+              <p className="text-xs sm:text-sm text-muted mt-2 font-sans">Aún no hay opiniones para este producto.</p>
             )}
           </div>
 
@@ -909,7 +911,7 @@ export default function ProductDetailShell({
                       <div>
                         <p className="text-sm font-semibold text-stone-800">{review.autor}</p>
                       </div>
-                      <span className="text-[10px] text-stone-400">{formatDate(review.creado_en)}</span>
+                      <span className="text-[10px] text-muted">{formatDate(review.creado_en)}</span>
                     </div>
                     <StarRatingDisplay rating={review.calificacion} size="sm" />
                     <p className="text-xs text-stone-600 leading-relaxed font-light italic">&ldquo;{review.comentario}&rdquo;</p>
@@ -981,7 +983,7 @@ export default function ProductDetailShell({
                             {formatProductTitle(p.nombre)}
                           </Link>
                         </h3>
-                        {p.dimensiones && <p className="text-[10px] text-stone-400 mt-1">Medida: {p.dimensiones}</p>}
+                        {p.dimensiones && <p className="text-[10px] text-muted mt-1">Medida: {p.dimensiones}</p>}
                       </div>
 
                       <div className="mt-3 pt-2.5 border-t border-stone-100 flex justify-between items-center font-sans">
@@ -1054,18 +1056,19 @@ export default function ProductDetailShell({
                 type="button"
                 onClick={handleAddToCart}
                 disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
-                className="h-11 rounded-full px-3 text-[11px] font-semibold tracking-wider uppercase bg-white border border-stone-300 text-stone-800 hover:border-[#B8862D] hover:text-[#B8862D] shadow-sm transition-all duration-200 flex items-center justify-center cursor-pointer active:scale-98 disabled:border-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed"
+                className="h-11 rounded-full px-3 text-[11px] font-semibold tracking-wider uppercase bg-white border border-stone-300 text-stone-800 hover:border-brand-gold hover:text-brand-gold shadow-sm transition-all duration-200 flex items-center justify-center cursor-pointer active:scale-98 disabled:border-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed"
               >
                 {isOutOfStock ? 'Agotado' : !isBajoPedido && remainingStock <= 0 ? 'Sin stock' : 'Añadir'}
               </button>
-              <button
+              <StorefrontAction
                 type="button"
+                variant="primary"
                 onClick={handleBuyNow}
                 disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
-                className="h-11 rounded-full px-3 text-[11px] font-semibold tracking-wider uppercase text-white bg-[#B8862D] hover:bg-[#A37424] active:bg-[#91651D] shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center cursor-pointer active:scale-98 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed"
+                className="h-11 rounded-full px-3 text-[11px] font-semibold tracking-wider uppercase shadow-sm hover:shadow flex items-center justify-center cursor-pointer active:scale-98"
               >
                 {isOutOfStock ? 'Agotado' : 'Comprar'}
-              </button>
+              </StorefrontAction>
             </div>
           </div>
         )}

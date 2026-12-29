@@ -3,8 +3,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { trackCtaIntent } from '@/lib/analytics';
+import { useAutoplayRotation } from '@/hooks/useAutoplayRotation';
 
 export interface BannerSlide {
   id: string;
@@ -168,9 +169,9 @@ export function ResponsiveBannerImage({
 
 export default function HeroBannerCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const [loadedSlides, setLoadedSlides] = useState<number[]>([0]);
   const [autoplayReady, setAutoplayReady] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
   const totalSlides = BANNERS_DATA.length;
@@ -190,50 +191,69 @@ export default function HeroBannerCarousel() {
     [totalSlides]
   );
 
-  const goToSlide = useCallback((index: number) => {
-    const target = (index + totalSlides) % totalSlides;
-    markSlideLoaded(target);
-    setAutoplayReady(true);
-    setCurrentIndex(target);
-  }, [totalSlides, markSlideLoaded]);
+  const goToSlide = useCallback(
+    (index: number, announceManual = false) => {
+      const target = (index + totalSlides) % totalSlides;
+      markSlideLoaded(target);
+      setAutoplayReady(true);
+      setCurrentIndex(target);
+      if (announceManual) {
+        const slide = BANNERS_DATA[target];
+        setStatusMessage(
+          `Diapositiva ${target + 1} de ${totalSlides}: ${slide.title || slide.titulo}`
+        );
+      }
+    },
+    [totalSlides, markSlideLoaded]
+  );
+
+  const advanceSlide = useCallback(() => {
+    goToSlide(currentIndex + 1, false);
+  }, [currentIndex, goToSlide]);
 
   const nextSlide = useCallback(() => {
-    goToSlide(currentIndex + 1);
+    goToSlide(currentIndex + 1, true);
   }, [currentIndex, goToSlide]);
 
   const prevSlide = useCallback(() => {
-    goToSlide(currentIndex - 1);
+    goToSlide(currentIndex - 1, true);
   }, [currentIndex, goToSlide]);
+
+  const {
+    isPaused,
+    isManuallyPaused,
+    prefersReducedMotion,
+    togglePause,
+    startTouchPause,
+    endTouchPause,
+    containerProps,
+  } = useAutoplayRotation({
+    intervalMs: AUTOPLAY_DURATION,
+    onAdvance: advanceSlide,
+    enabled: autoplayReady,
+    resetKey: currentIndex,
+  });
 
   // Esperar antes de iniciar el autoplay automático para que el Slide 0 permanezca visible al cargar
   useEffect(() => {
-    if (autoplayReady) return;
+    if (autoplayReady || prefersReducedMotion) return;
     const delayTimer = setTimeout(() => {
       markSlideLoaded(1);
       setAutoplayReady(true);
     }, INITIAL_AUTOPLAY_DELAY);
     return () => clearTimeout(delayTimer);
-  }, [autoplayReady, markSlideLoaded]);
+  }, [autoplayReady, prefersReducedMotion, markSlideLoaded]);
 
-  // Autoplay con pausa en hover, foco e inactividad de pestaña
-  useEffect(() => {
-    if (isPaused || !autoplayReady) return;
-
-    const interval = setInterval(() => {
-      nextSlide();
-    }, AUTOPLAY_DURATION);
-
-    return () => clearInterval(interval);
-  }, [isPaused, autoplayReady, nextSlide]);
-
-  // Pausa cuando la pestaña pierde visibilidad
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      setIsPaused(document.visibilityState === 'hidden');
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, []);
+  const handleTogglePause = () => {
+    const nextPaused = togglePause();
+    if (!nextPaused) {
+      markSlideLoaded(currentIndex + 1);
+      setAutoplayReady(true);
+    }
+    setStatusMessage(
+      nextPaused ? 'Presentación pausada' : 'Presentación reanudada'
+    );
+  };
 
   // Navegación por teclado (Flechas izquierda/derecha)
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -250,7 +270,7 @@ export default function HeroBannerCarousel() {
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
     touchEndX.current = null;
-    setIsPaused(true);
+    startTouchPause();
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
@@ -258,7 +278,7 @@ export default function HeroBannerCarousel() {
   };
 
   const handleTouchEnd = () => {
-    setIsPaused(false);
+    endTouchPause();
     if (!touchStartX.current || !touchEndX.current) return;
     const diffX = touchStartX.current - touchEndX.current;
     const swipeThreshold = 45;
@@ -364,6 +384,11 @@ export default function HeroBannerCarousel() {
     );
   };
 
+  const pauseLabel = isManuallyPaused
+    ? 'Reanudar presentación'
+    : 'Pausar presentación';
+  const showProgress = autoplayReady && !isPaused && !prefersReducedMotion;
+
   return (
     <section
       role="region"
@@ -371,10 +396,7 @@ export default function HeroBannerCarousel() {
       aria-label="Banners destacados Sandra Gil Velas Artesanales"
       className="relative w-full bg-[#FAF8F5] border-b border-brand-gold/15 outline-none"
       onKeyDown={handleKeyDown}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+      {...containerProps}
     >
       <div
         className="relative w-full overflow-hidden bg-[#FAF8F5]"
@@ -384,7 +406,7 @@ export default function HeroBannerCarousel() {
       >
         {isMultiSlide ? (
           <div
-            className="flex w-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
+            className="hero-carousel-track flex w-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] motion-reduce:transition-none"
             style={currentIndex === 0 ? undefined : { transform: `translateX(-${currentIndex * 100}%)` }}
           >
             {slidesToRender.map((slide, index) => renderSlide(slide, index))}
@@ -400,7 +422,7 @@ export default function HeroBannerCarousel() {
           aria-label="Ver banner anterior"
           className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-7 h-7 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow-md hover:shadow-xl border border-stone-200/60 hidden sm:flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer opacity-85 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
         >
-          <ChevronLeft className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-stone-700" />
+          <ChevronLeft className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-stone-700" aria-hidden="true" />
         </button>
 
         {/* Botón Flecha Derecha (Siguiente) */}
@@ -410,50 +432,71 @@ export default function HeroBannerCarousel() {
           aria-label="Ver siguiente banner"
           className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-7 h-7 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow-md hover:shadow-xl border border-stone-200/60 hidden sm:flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer opacity-85 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
         >
-          <ChevronRight className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-stone-700" />
+          <ChevronRight className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-stone-700" aria-hidden="true" />
         </button>
 
-        {/* Indicadores de Slide estilo cápsula editorial (Paginación) */}
-        <div
-          role="tablist"
-          aria-label="Control de diapositivas"
-          className="flex items-center justify-center gap-0.5 py-2 sm:py-1 sm:px-2.5 sm:absolute sm:bottom-6 sm:right-6 sm:z-20 sm:gap-1 sm:bg-stone-950/75 sm:rounded-full sm:border sm:border-white/20 sm:shadow-md"
-        >
-          {BANNERS_DATA.map((slide, idx) => {
-            const isCurrent = idx === currentIndex;
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={isCurrent}
-                aria-label={`Ir al slide ${idx + 1}: ${slide.titulo || slide.title}`}
-                onClick={() => goToSlide(idx)}
-                className="w-6 h-6 flex items-center justify-center cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-              >
-                <span
-                  className={`transition-all duration-300 rounded-full block ${
-                    isCurrent
-                      ? 'w-5 h-1.5 sm:h-2 bg-[#855E16] sm:bg-amber-400 shadow-xs'
-                      : 'w-1.5 h-1.5 sm:w-2 sm:h-2 bg-stone-300 sm:bg-white/75 hover:bg-stone-400 sm:hover:bg-white'
-                  }`}
-                />
-              </button>
-            );
-          })}
+        {/* Controles de pausa/reproducción e indicadores de slide estilo cápsula editorial */}
+        <div className="flex items-center justify-center gap-1.5 py-2 sm:py-1 sm:px-2.5 sm:absolute sm:bottom-6 sm:right-6 sm:z-20 sm:gap-1.5 sm:bg-stone-950/75 sm:rounded-full sm:border sm:border-white/20 sm:shadow-md">
+          <button
+            type="button"
+            onClick={handleTogglePause}
+            aria-label={pauseLabel}
+            aria-pressed={isManuallyPaused}
+            title={pauseLabel}
+            className="w-7 h-7 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full border border-stone-300 sm:border-white/25 bg-white sm:bg-white/10 text-stone-800 sm:text-white hover:bg-stone-100 sm:hover:bg-white/20 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#855E16] sm:focus-visible:ring-amber-300"
+          >
+            {isManuallyPaused ? (
+              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+            ) : (
+              <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </button>
+
+          <div
+            role="group"
+            aria-label="Seleccionar diapositiva"
+            className="flex items-center justify-center gap-0.5 sm:gap-1"
+          >
+            {BANNERS_DATA.map((slide, idx) => {
+              const isCurrent = idx === currentIndex;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  aria-current={isCurrent ? 'true' : undefined}
+                  aria-label={`Ir al slide ${idx + 1}: ${slide.titulo || slide.title}`}
+                  onClick={() => goToSlide(idx, true)}
+                  className="w-6 h-6 min-w-[24px] min-h-[24px] flex items-center justify-center cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#855E16] sm:focus-visible:ring-amber-300"
+                >
+                  <span
+                    className={`transition-all duration-300 rounded-full block ${
+                      isCurrent
+                        ? 'w-5 h-1.5 sm:h-2 bg-[#855E16] sm:bg-amber-400 shadow-xs'
+                        : 'w-1.5 h-1.5 sm:w-2 sm:h-2 bg-stone-300 sm:bg-white/75 hover:bg-stone-400 sm:hover:bg-white'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Barra de progreso de slide sutil en el borde inferior (GPU transform) */}
-        {autoplayReady && !isPaused && (
+        {showProgress && (
           <div
             key={currentIndex}
-            className="absolute bottom-0 left-0 w-full origin-left h-[2.5px] bg-brand-gold z-30 opacity-80"
+            aria-hidden="true"
+            className="hero-banner-progress absolute bottom-0 left-0 w-full origin-left h-[2.5px] bg-brand-gold z-30 opacity-80"
             style={{
               animation: `bannerProgress ${AUTOPLAY_DURATION}ms linear`,
             }}
           />
         )}
       </div>
+
+      <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {statusMessage}
+      </span>
     </section>
   );
 }

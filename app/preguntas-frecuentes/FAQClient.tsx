@@ -15,6 +15,7 @@ import {
 import type { FAQItem } from '@/lib/faqs-data';
 import { FAQ_CATEGORIES } from '@/lib/faqs-data';
 import AccordionItem from '@/components/ui/AccordionItem';
+import StorefrontAction from '@/components/StorefrontAction';
 
 interface FAQClientProps {
   initialFaqs: FAQItem[];
@@ -209,17 +210,18 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
                   >
                     Ver todas las preguntas
                   </button>
-                  <a
+                  <StorefrontAction
                     href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
                       `Hola Sandra, estuve buscando sobre "${searchQuery}" en la web y me gustaría hacerte una consulta.`
                     )}`}
+                    variant="primary"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 bg-[#B8862D] hover:bg-[#A37424] text-white text-xs font-bold rounded-full transition inline-flex items-center gap-1.5 shadow-xs"
+                    className="px-4 py-2 text-xs font-bold rounded-full inline-flex items-center gap-1.5 shadow-xs"
                   >
-                    <MessageCircle className="w-3.5 h-3.5 text-white" />
+                    <MessageCircle className="w-3.5 h-3.5 text-white" aria-hidden="true" />
                     Preguntar por WhatsApp
-                  </a>
+                  </StorefrontAction>
                 </div>
               </motion.div>
             )}
@@ -229,7 +231,7 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
               <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3E2A0F] via-[#5C4018] to-[#2C1C0A] p-4 text-white shadow-md">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-brand-gold">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-brand-gold-on-dark">
                       Asesoría Directa
                     </span>
                     <h2 className="text-sm font-serif font-light text-white mt-0.5">
@@ -239,17 +241,18 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
                       Escríbenos por WhatsApp y te asesoramos al instante.
                     </p>
                   </div>
-                  <a
+                  <StorefrontAction
                     href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
                       'Hola Sandra, estuve viendo las preguntas frecuentes y quisiera asesoría personalizada.'
                     )}`}
+                    variant="primary"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 px-4 py-2 bg-[#B8862D] hover:bg-[#A37424] text-white text-xs font-bold rounded-full transition inline-flex items-center gap-1.5 shadow-xs"
+                    className="shrink-0 px-4 py-2 text-xs font-bold rounded-full inline-flex items-center gap-1.5 shadow-xs"
                   >
-                    <MessageCircle className="w-3.5 h-3.5 text-white" />
+                    <MessageCircle className="w-3.5 h-3.5 text-white" aria-hidden="true" />
                     WhatsApp
-                  </a>
+                  </StorefrontAction>
                 </div>
               </div>
             </div>
@@ -378,9 +381,9 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
             <div className="hidden lg:block relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3E2A0F] via-[#5C4018] to-[#2C1C0A] p-4 text-white shadow-md">
               <div className="absolute top-0 right-0 w-36 h-36 bg-brand-gold/15 rounded-full blur-2xl pointer-events-none" />
               <div className="relative z-10 space-y-2.5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/10 rounded-full border border-brand-gold/30">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/10 rounded-full border border-brand-gold-on-dark/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-brand-gold">
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-brand-gold-on-dark">
                     Asesoría Directa
                   </span>
                 </div>
@@ -394,25 +397,26 @@ export default function FAQClient({ initialFaqs }: FAQClientProps) {
                 </div>
                 <div className="flex items-center gap-3 pt-0.5 text-[10px] text-stone-300">
                   <span className="inline-flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3 text-brand-gold" />
+                    <CheckCircle2 className="w-3 h-3 text-brand-gold-on-dark" aria-hidden="true" />
                     Personalizada
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-brand-gold" />
+                    <Clock className="w-3 h-3 text-brand-gold-on-dark" aria-hidden="true" />
                     Respuesta ágil
                   </span>
                 </div>
-                <a
+                <StorefrontAction
                   href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
                     'Hola Sandra, estuve viendo la sección de Preguntas Frecuentes y me gustaría hacerte una consulta directa.'
                   )}`}
+                  variant="primary"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B8862D] hover:bg-[#A37424] text-white text-[11px] uppercase tracking-wider font-bold rounded-full transition shadow-xs"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[11px] uppercase tracking-wider font-bold rounded-full shadow-xs"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-white" />
+                  <MessageCircle className="w-3.5 h-3.5 text-white" aria-hidden="true" />
                   Chatear por WhatsApp
-                </a>
+                </StorefrontAction>
               </div>
             </div>
           </aside>

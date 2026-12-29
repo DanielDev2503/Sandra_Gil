@@ -124,7 +124,7 @@ export interface WompiWebhookDependencies {
   findOrderById: (orderId: string) => Promise<WebhookOrderRecord | null>;
   runTransaction: <T>(fn: (tx: WebhookTransactionClient) => Promise<T>) => Promise<T>;
   markOrderFailedIfNotPaid: (orderId: string, transactionId: string) => Promise<number>;
-  revalidatePath: (path: string) => void;
+  revalidatePath: (path: string, type?: 'layout' | 'page') => void;
   notifyAutomation?: (url: string, payload: Record<string, unknown>) => Promise<{ ok: boolean; statusText: string }>;
   env: {
     WOMPI_EVENTS_SECRET?: string;
@@ -347,7 +347,9 @@ export async function processWompiWebhook(
     try {
       deps.revalidatePath('/');
       deps.revalidatePath('/catalogo');
+      deps.revalidatePath('/catalogo/[categoria]', 'page');
       deps.revalidatePath('/personalizadas');
+      deps.revalidatePath('/recordatorios');
       for (const item of pedido.items) {
         if (item.producto?.slug) {
           deps.revalidatePath(`/productos/${item.producto.slug}`);

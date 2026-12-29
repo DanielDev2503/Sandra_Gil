@@ -170,17 +170,44 @@ describe('/api/revalidate route security contract', () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.revalidated, true);
     assert.deepEqual(
-      revalidatedPaths.map((entry) => entry.path),
+      revalidatedPaths,
       [
-        '/',
-        '/',
-        '/catalogo',
-        '/personalizadas',
-        '/preguntas-frecuentes',
-        '/recordatorios',
-        '/productos/vela-lavanda',
+        { path: '/', type: 'layout' },
+        { path: '/', type: 'page' },
+        { path: '/catalogo', type: 'page' },
+        { path: '/catalogo/[categoria]', type: 'page' },
+        { path: '/personalizadas', type: 'page' },
+        { path: '/recordatorios', type: 'page' },
+        { path: '/preguntas-frecuentes', type: 'page' },
+        { path: '/productos/vela-lavanda', type: 'page' },
       ]
     );
     assert.deepEqual(revalidatedTags, [{ tag: 'productos', profile: 'layout' }]);
+  });
+
+  it('revalidates /catalogo/[categoria] (page) and /recordatorios (page) even when no custom path is passed', async () => {
+    const { deps, revalidatedPaths } = createMockDeps(CONFIGURED_SECRET);
+
+    const req = new Request('http://127.0.0.1:3000/api/revalidate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${CONFIGURED_SECRET}`,
+      },
+      body: JSON.stringify({ path: '/regalos-corporativos' }),
+    });
+
+    const res = await processRevalidationRequest(req, deps);
+    assert.equal(res.status, 200);
+    assert.deepEqual(revalidatedPaths, [
+      { path: '/', type: 'layout' },
+      { path: '/', type: 'page' },
+      { path: '/catalogo', type: 'page' },
+      { path: '/catalogo/[categoria]', type: 'page' },
+      { path: '/personalizadas', type: 'page' },
+      { path: '/recordatorios', type: 'page' },
+      { path: '/preguntas-frecuentes', type: 'page' },
+      { path: '/regalos-corporativos', type: undefined },
+    ]);
   });
 });

@@ -20,11 +20,13 @@ import {
 } from '@/lib/seo-schema';
 
 export const revalidate = 300;
-export const dynamicParams = false;
+// Keep dynamicParams enabled so on-demand revalidatePath('/catalogo/[categoria]', 'page')
+// can regenerate prerendered category pages instead of throwing NoFallbackError;
+// unknown slugs still return 404 via getCategoryBySlug + notFound().
+export const dynamicParams = true;
 
 interface CategoryPageProps {
   params: Promise<{ categoria: string }>;
-  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export function generateStaticParams() {
@@ -72,7 +74,6 @@ export async function generateMetadata({
 
 export default async function CategoryCatalogPage({
   params,
-  searchParams,
 }: CategoryPageProps) {
   const { categoria } = await params;
   const cat = getCategoryBySlug(categoria);
@@ -81,32 +82,14 @@ export default async function CategoryCatalogPage({
     notFound();
   }
 
-  const resolvedSearchParams = (await searchParams) || {};
   const initialSearchParams = {
     tipo: cat.dbTipo,
-    temporada:
-      typeof resolvedSearchParams.temporada === 'string'
-        ? resolvedSearchParams.temporada
-        : '',
-    aroma:
-      typeof resolvedSearchParams.aroma === 'string'
-        ? resolvedSearchParams.aroma
-        : '',
-    material:
-      typeof resolvedSearchParams.material === 'string'
-        ? resolvedSearchParams.material
-        : '',
   };
 
   const [pageResult, facets] = await Promise.all([
     queryCatalogPage(
       {
         tipos: [cat.dbTipo],
-        temporada: initialSearchParams.temporada || undefined,
-        aromas: initialSearchParams.aroma ? [initialSearchParams.aroma] : undefined,
-        materials: initialSearchParams.material
-          ? [initialSearchParams.material]
-          : undefined,
         page: 1,
         limit: CATALOG_PAGE_SIZE,
       },

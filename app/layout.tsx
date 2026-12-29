@@ -3,6 +3,7 @@ import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
+import SkipLink from "@/components/SkipLink";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { Analytics } from "@vercel/analytics/next";
 import AnalyticsScripts from "@/components/AnalyticsScripts";
@@ -189,6 +190,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans min-h-screen w-full relative flex flex-col bg-[#FAF8F5] text-stone-900 antialiased overflow-x-hidden">
+        <SkipLink />
         <CartProvider>
           {children}
           <WhatsAppButton />

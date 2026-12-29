@@ -44,6 +44,25 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Global accessible focus-visible indicator (WCAG 2.2 SC 2.4.7 - C40 & C45) */
+:where(
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]:not([tabindex="-1"]),
+  [role="button"],
+  [role="link"],
+  [role="combobox"],
+  [role="option"]
+):focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--brand-cream);
+}
+
 /* Hide scrollbar for horizontal swipe galleries */
 .scrollbar-none {
   -ms-overflow-style: none;

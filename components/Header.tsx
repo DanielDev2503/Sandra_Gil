@@ -72,6 +72,8 @@ export default function Header() {
   const [mobileCatalogoOpen, setMobileCatalogoOpen] = useState(isCatalogoActive);
 
   const catalogContainerRef = useRef<HTMLDivElement>(null);
+  const catalogToggleRef = useRef<HTMLButtonElement>(null);
+  const velasToggleRef = useRef<HTMLButtonElement>(null);
 
   // Sincronizar estados al cambiar de ruta durante el render (patrón recomendado por React)
   if (prevPathname !== pathname) {
@@ -84,8 +86,10 @@ export default function Header() {
     }
   }
 
-  // Click outside listener y tecla Escape para cerrar dropdown en desktop
+  // Click outside listener y tecla Escape para cerrar disclosure en desktop
   useEffect(() => {
+    if (!catalogDropdownOpen && !velasFlyoutOpen) return;
+
     const handleClickOutside = (event: MouseEvent) => {
       if (
         catalogContainerRef.current &&
@@ -98,8 +102,14 @@ export default function Header() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setCatalogDropdownOpen(false);
-        setVelasFlyoutOpen(false);
+        event.preventDefault();
+        if (velasFlyoutOpen) {
+          setVelasFlyoutOpen(false);
+          velasToggleRef.current?.focus();
+        } else if (catalogDropdownOpen) {
+          setCatalogDropdownOpen(false);
+          catalogToggleRef.current?.focus();
+        }
       }
     };
 
@@ -109,7 +119,7 @@ export default function Header() {
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [catalogDropdownOpen, velasFlyoutOpen]);
 
   const closeMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
@@ -156,7 +166,10 @@ export default function Header() {
           </div>
 
           {/* Center: Desktop Navigation (lg and up) */}
-          <nav className="hidden lg:flex items-center space-x-4 xl:space-x-7 text-[11px] xl:text-xs uppercase tracking-wider text-stone-700 whitespace-nowrap">
+          <nav
+            aria-label="Navegación principal"
+            className="hidden lg:flex items-center space-x-4 xl:space-x-7 text-[11px] xl:text-xs uppercase tracking-wider text-stone-700 whitespace-nowrap"
+          >
             {NAV_LINKS.map((link) => {
               if (link.isExternal) {
                 return (
@@ -172,7 +185,7 @@ export default function Header() {
                 );
               }
 
-              // Elemento especial para Catálogo con Menú Desplegable y Flyout lateral limpio (sin emojis ni badges)
+              // Elemento especial para Catálogo con Disclosure Navigation accesible (WAI-ARIA)
               if (link.href === '/catalogo') {
                 return (
                   <div
@@ -184,14 +197,20 @@ export default function Header() {
                       setCatalogDropdownOpen(false);
                       setVelasFlyoutOpen(false);
                     }}
+                    onBlur={(e) => {
+                      if (
+                        catalogContainerRef.current &&
+                        !catalogContainerRef.current.contains(e.relatedTarget as Node | null)
+                      ) {
+                        setCatalogDropdownOpen(false);
+                        setVelasFlyoutOpen(false);
+                      }
+                    }}
                   >
                     <Link
                       href="/catalogo"
                       prefetch={false}
-                      id="catalog-menu-button"
-                      aria-haspopup="true"
-                      aria-expanded={catalogDropdownOpen}
-                      className={`min-h-[44px] inline-flex items-center gap-1.5 transition-colors duration-200 uppercase tracking-wider ${isCatalogoActive
+                      className={`min-h-[44px] inline-flex items-center transition-colors duration-200 uppercase tracking-wider ${isCatalogoActive
                           ? 'text-[#855E16] font-medium'
                           : 'text-stone-700 hover:text-[#855E16] group-hover:text-[#855E16] font-normal'
                         }`}
@@ -202,22 +221,55 @@ export default function Header() {
                           <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#855E16] rounded-full" />
                         )}
                       </span>
+                    </Link>
+
+                    <button
+                      ref={catalogToggleRef}
+                      type="button"
+                      id="catalog-disclosure-button"
+                      aria-expanded={catalogDropdownOpen}
+                      aria-controls="catalog-disclosure-panel"
+                      aria-label="Submenú de Catálogo"
+                      onClick={() => {
+                        setCatalogDropdownOpen((prev) => {
+                          if (prev) setVelasFlyoutOpen(false);
+                          return !prev;
+                        });
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setCatalogDropdownOpen((prev) => {
+                            if (prev) setVelasFlyoutOpen(false);
+                            return !prev;
+                          });
+                        } else if (e.key === 'Escape' && catalogDropdownOpen) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setVelasFlyoutOpen(false);
+                          setCatalogDropdownOpen(false);
+                          catalogToggleRef.current?.focus();
+                        }
+                      }}
+                      className={`min-h-[44px] px-1.5 inline-flex items-center justify-center rounded-md transition-colors duration-200 cursor-pointer ${isCatalogoActive || catalogDropdownOpen
+                          ? 'text-[#855E16]'
+                          : 'text-stone-600 hover:text-[#855E16]'
+                        }`}
+                    >
                       <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180 ${isCatalogoActive
-                            ? 'text-[#855E16]'
-                            : 'text-stone-600 group-hover:text-[#855E16]'
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${catalogDropdownOpen ? 'rotate-180 text-[#855E16]' : ''
                           }`}
                         aria-hidden="true"
                       />
-                    </Link>
+                    </button>
 
-                    {/* Menú Desplegable Principal (Dropdown) */}
+                    {/* Panel Disclosure Principal de Catálogo */}
                     <div
-                      role="menu"
-                      aria-labelledby="catalog-menu-button"
+                      id="catalog-disclosure-panel"
+                      aria-labelledby="catalog-disclosure-button"
                       className={`absolute left-0 top-full pt-2 w-60 z-50 transition-all duration-200 ease-out ${catalogDropdownOpen
                           ? 'opacity-100 translate-y-0 visible pointer-events-auto'
-                          : 'opacity-0 -translate-y-1 invisible pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:visible group-focus-within:pointer-events-auto'
+                          : 'opacity-0 -translate-y-1 invisible pointer-events-none'
                         }`}
                     >
                       <div className="bg-[#FAF8F5]/98 backdrop-blur-md border border-stone-200/80 rounded-2xl shadow-xl shadow-stone-900/10 p-2 text-stone-700">
@@ -225,7 +277,6 @@ export default function Header() {
                         <Link
                           href="/catalogo"
                           prefetch={false}
-                          role="menuitem"
                           onClick={() => {
                             setCatalogDropdownOpen(false);
                             setVelasFlyoutOpen(false);
@@ -238,30 +289,57 @@ export default function Header() {
                         {/* Separador elegante */}
                         <div className="my-1 border-t border-stone-200/60" />
 
-                        {/* Opción 2: Velas con Submenú Lateral (Flyout sin emojis) */}
+                        {/* Opción 2: Velas con Submenú Lateral (Disclosure Flyout) */}
                         <div
                           className="relative group/sub"
                           onMouseEnter={() => setVelasFlyoutOpen(true)}
                           onMouseLeave={() => setVelasFlyoutOpen(false)}
+                          onBlur={(e) => {
+                            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                              setVelasFlyoutOpen(false);
+                            }
+                          }}
                         >
-                          <div
-                            role="button"
-                            tabIndex={0}
-                            aria-haspopup="true"
+                          <button
+                            ref={velasToggleRef}
+                            type="button"
+                            id="velas-disclosure-button"
                             aria-expanded={velasFlyoutOpen}
-                            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider text-stone-700 hover:bg-amber-50 hover:text-amber-900 cursor-pointer transition-colors group-hover/sub:bg-amber-50 group-hover/sub:text-amber-900"
+                            aria-controls="velas-disclosure-panel"
+                            onClick={() => setVelasFlyoutOpen((prev) => !prev)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setVelasFlyoutOpen((prev) => !prev);
+                              } else if (e.key === 'Escape' && velasFlyoutOpen) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setVelasFlyoutOpen(false);
+                                velasToggleRef.current?.focus();
+                              }
+                            }}
+                            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors ${velasFlyoutOpen
+                                ? 'bg-amber-50 text-amber-900'
+                                : 'text-stone-700 hover:bg-amber-50 hover:text-amber-900'
+                              }`}
                           >
                             <span>Velas</span>
-                            <ChevronRight className="w-4 h-4 text-stone-600 group-hover/sub:text-amber-700 group-hover/sub:translate-x-0.5 transition-all" />
-                          </div>
+                            <ChevronRight
+                              className={`w-4 h-4 transition-all ${velasFlyoutOpen
+                                  ? 'text-amber-700 translate-x-0.5'
+                                  : 'text-stone-600 group-hover/sub:text-amber-700 group-hover/sub:translate-x-0.5'
+                                }`}
+                              aria-hidden="true"
+                            />
+                          </button>
 
                           {/* Submenú lateral (Flyout) con puente invisible seguro */}
                           <div
-                            role="menu"
-                            aria-label="Submenú de Velas"
+                            id="velas-disclosure-panel"
+                            aria-labelledby="velas-disclosure-button"
                             className={`absolute left-full top-0 pl-2 w-64 z-50 transition-all duration-200 ease-out before:absolute before:-left-2 before:top-0 before:w-4 before:h-full before:content-[''] ${velasFlyoutOpen
                                 ? 'opacity-100 translate-x-0 visible pointer-events-auto'
-                                : 'opacity-0 -translate-x-1 invisible pointer-events-none group-hover/sub:opacity-100 group-hover/sub:translate-x-0 group-hover/sub:visible group-hover/sub:pointer-events-auto group-focus-within/sub:opacity-100 group-focus-within/sub:translate-x-0 group-focus-within/sub:visible group-focus-within/sub:pointer-events-auto'
+                                : 'opacity-0 -translate-x-1 invisible pointer-events-none'
                               }`}
                           >
                             <div className="bg-[#FAF8F5]/98 backdrop-blur-md border border-stone-200/80 rounded-2xl shadow-xl shadow-stone-900/10 p-2 space-y-1">
@@ -269,7 +347,6 @@ export default function Header() {
                               <Link
                                 href="/catalogo/velas-esculpidas"
                                 prefetch={false}
-                                role="menuitem"
                                 onClick={() => {
                                   setCatalogDropdownOpen(false);
                                   setVelasFlyoutOpen(false);
@@ -288,7 +365,6 @@ export default function Header() {
                               <Link
                                 href="/catalogo/velas-en-envase"
                                 prefetch={false}
-                                role="menuitem"
                                 onClick={() => {
                                   setCatalogDropdownOpen(false);
                                   setVelasFlyoutOpen(false);
@@ -307,7 +383,6 @@ export default function Header() {
                               <Link
                                 href="/personalizadas"
                                 prefetch={false}
-                                role="menuitem"
                                 onClick={() => {
                                   setCatalogDropdownOpen(false);
                                   setVelasFlyoutOpen(false);
@@ -329,7 +404,6 @@ export default function Header() {
                         <Link
                           href="/catalogo/jabones-artesanales"
                           prefetch={false}
-                          role="menuitem"
                           onClick={() => {
                             setCatalogDropdownOpen(false);
                             setVelasFlyoutOpen(false);
@@ -343,7 +417,6 @@ export default function Header() {
                         <Link
                           href="/catalogo/pebeteros"
                           prefetch={false}
-                          role="menuitem"
                           onClick={() => {
                             setCatalogDropdownOpen(false);
                             setVelasFlyoutOpen(false);
@@ -357,7 +430,6 @@ export default function Header() {
                         <Link
                           href="/catalogo/wax-melts"
                           prefetch={false}
-                          role="menuitem"
                           onClick={() => {
                             setCatalogDropdownOpen(false);
                             setVelasFlyoutOpen(false);

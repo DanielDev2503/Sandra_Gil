@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCart } from '@/context/CartContext';
+import { useCartActions } from '@/context/CartContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Sparkles, 
@@ -53,7 +53,7 @@ interface InteractiveProductShowcaseProps {
 
 export default function InteractiveProductShowcase({ product, availableAromas = [] }: InteractiveProductShowcaseProps) {
   const router = useRouter();
-  const { addToCart, clearCart } = useCart();
+  const { addToCart, clearCart } = useCartActions();
 
   // Active variation state
   const activeVariations = useMemo(

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import MotionProvider from "@/components/MotionProvider";
 import CartDrawer from "@/components/CartDrawer";
 import SkipLink from "@/components/SkipLink";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -191,11 +192,13 @@ export default function RootLayout({
       </head>
       <body className="font-sans min-h-screen w-full relative flex flex-col bg-[#FAF8F5] text-stone-900 antialiased overflow-x-hidden">
         <SkipLink />
-        <CartProvider>
-          {children}
-          <WhatsAppButton />
-          <CartDrawer />
-        </CartProvider>
+        <MotionProvider>
+          <CartProvider>
+            {children}
+            <WhatsAppButton />
+            <CartDrawer />
+          </CartProvider>
+        </MotionProvider>
         <Analytics />
         <AnalyticsScripts />
         {/* Google Customer Reviews - Insignia de Tienda (diferida tras interacción para optimizar LCP/TBT) */}

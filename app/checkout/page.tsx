@@ -160,12 +160,12 @@ export default function CheckoutPage() {
           cliente_nombre: formData.nombre,
           cliente_email: formData.email,
           cliente_telefono: formData.telefono.replace(/\s+/g, ''),
+          ciudad_id: selectedCity.id,
           ciudad: selectedCity.name,
           departamento: selectedCity.departamento,
           region: selectedCity.departamento,
           direccion_envio: formData.direccion,
           notas_entrega: formData.notas,
-          costo_envio: shippingCost,
           items: cart.map((item) => ({
             producto_id: item.id,
             cantidad: item.cantidad,

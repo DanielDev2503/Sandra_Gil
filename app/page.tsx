@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
 import StoreShell from '@/components/StoreShell';
 import { INITIAL_FAQS } from '@/lib/faqs-data';
-import { buildFaqJsonLd, buildProductJsonLd, SITE_URL } from '@/lib/seo-schema';
+import {
+  buildFaqJsonLd,
+  buildProductJsonLd,
+  safeJsonLdStringify,
+  SITE_URL,
+} from '@/lib/seo-schema';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0; // SSR en tiempo real: consulta directa a Supabase en cada petición para reflejar cambios instantáneamente
@@ -239,7 +244,7 @@ export default async function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(pageJsonLd).replace(/</g, '\\u003c'),
+          __html: safeJsonLdStringify(pageJsonLd),
         }}
       />
     </>

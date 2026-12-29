@@ -7,6 +7,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import { Analytics } from "@vercel/analytics/next";
 import AnalyticsScripts from "@/components/AnalyticsScripts";
 import Script from "next/script";
+import { safeJsonLdStringify } from "@/lib/seo-schema";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -184,7 +185,7 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLdGraph) }}
         />
       </head>
       <body className="font-sans min-h-screen w-full relative flex flex-col bg-[#FAF8F5] text-stone-900 antialiased overflow-x-hidden">

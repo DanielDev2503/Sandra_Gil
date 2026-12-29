@@ -11,6 +11,7 @@ import {
 import {
   buildBreadcrumbJsonLd,
   buildProductJsonLd,
+  safeJsonLdStringify,
   SITE_URL,
   truncateAtWord,
 } from '@/lib/seo-schema';
@@ -307,11 +308,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(productJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(breadcrumbJsonLd) }}
       />
       <ProductDetailShell
         product={productProps}

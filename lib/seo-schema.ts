@@ -7,6 +7,22 @@ import {
 
 export const SITE_URL = 'https://sandragilvelas.com';
 
+const JSON_LD_ESCAPE_MAP: Record<string, string> = {
+  '<': '\\u003c',
+  '>': '\\u003e',
+  '&': '\\u0026',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+
+export function safeJsonLdStringify(data: unknown): string {
+  const json = JSON.stringify(data);
+  if (json === undefined) {
+    return '';
+  }
+  return json.replace(/[<>&\u2028\u2029]/g, (char) => JSON_LD_ESCAPE_MAP[char]);
+}
+
 export interface SeoReviewInput {
   autor?: string | null;
   nombre?: string | null;

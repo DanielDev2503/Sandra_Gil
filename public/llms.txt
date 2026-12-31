@@ -35,31 +35,31 @@
 - [Feed Google Merchant](https://sandragilvelas.com/api/merchant-feed.xml)
 
 ## Productos Verificados en Stock (Muestra)
-- [Ángel Querubín Alado Dorado](https://sandragilvelas.com/productos/angel-querubin-alado-dorado) — $45.000 COP
-- [Bolsa Mini Corazones Rojo Coral](https://sandragilvelas.com/productos/bolsa-mini-corazones-rojo-coral) — $18.000 COP
-- [Bolsa Mini Corazones Rosa Pastel](https://sandragilvelas.com/productos/bolsa-mini-corazones-rosa-pastel) — $18.000 COP
-- [Bolsa Wax Melts Bombones Crema](https://sandragilvelas.com/productos/bolsa-wax-melts-bombones-crema) — $20.000 COP
-- [Bolsa Wax Melts Botánicos Durazno](https://sandragilvelas.com/productos/bolsa-wax-melts-botanicos-durazno) — $24.000 COP
-- [Bolsa Wax Melts Conitos Brillantes](https://sandragilvelas.com/productos/bolsa-wax-melts-conitos-brillantes) — $22.000 COP
-- [Bolsa Wax Melts Corazón Espiral](https://sandragilvelas.com/productos/bolsa-wax-melts-corazon-espiral) — $20.000 COP
-- [Bolsa Wax Melts Corazones Lavanda](https://sandragilvelas.com/productos/bolsa-wax-melts-corazones-lavanda) — $20.000 COP
-- [Bolsa Wax Melts Corazones Rojos](https://sandragilvelas.com/productos/bolsa-wax-melts-corazones-rojos) — $19.000 COP
-- [Bolsa Wax Melts Cupcakes Rosa](https://sandragilvelas.com/productos/bolsa-wax-melts-cupcakes-rosa) — $22.000 COP
-- [Bolsa Wax Melts Donitas Limón](https://sandragilvelas.com/productos/bolsa-wax-melts-donitas-limon) — $20.000 COP
-- [Bolsa Wax Melts Donitas Menta](https://sandragilvelas.com/productos/bolsa-wax-melts-donitas-menta) — $20.000 COP
-- [Bolsa Wax Melts Estrellas Turquesa](https://sandragilvelas.com/productos/bolsa-wax-melts-estrellas-turquesa) — $22.000 COP
-- [Bolsa Wax Melts Estrellitas Cielo](https://sandragilvelas.com/productos/bolsa-wax-melts-estrellitas-cielo) — $20.000 COP
-- [Bolsa Wax Melts Fantasía Navideña](https://sandragilvelas.com/productos/bolsa-wax-melts-fantasia-navidena) — $22.000 COP
-- [Bolsa Wax Melts Flores Marmoladas](https://sandragilvelas.com/productos/bolsa-wax-melts-flores-marmoladas) — $22.000 COP
-- [Bolsa Wax Melts Flores Salmón](https://sandragilvelas.com/productos/bolsa-wax-melts-flores-salmon) — $20.000 COP
-- [Bolsa Wax Melts Flores Solares](https://sandragilvelas.com/productos/bolsa-wax-melts-flores-solares) — $22.000 COP
-- [Bolsa Wax Melts Jardín Dorado](https://sandragilvelas.com/productos/bolsa-wax-melts-jardin-dorado) — $24.000 COP
-- [Bolsa Wax Melts Jengibres Festivos](https://sandragilvelas.com/productos/bolsa-wax-melts-jengibres-festivos) — $20.000 COP
-- [Bolsa Wax Melts Navidad Dorada](https://sandragilvelas.com/productos/bolsa-wax-melts-navidad-dorada) — $22.000 COP
-- [Bolsa Wax Melts Nubecitas Fucsia](https://sandragilvelas.com/productos/bolsa-wax-melts-nubecitas-fucsia) — $20.000 COP
-- [Bolsa Wax Melts Pajaritos y Casitas](https://sandragilvelas.com/productos/bolsa-wax-melts-pajaritos-y-casitas) — $25.000 COP
-- [Bolsa Wax Melts Perlas Pistacho](https://sandragilvelas.com/productos/bolsa-wax-melts-perlas-pistacho) — $20.000 COP
-- [Bolsa Wax Melts Regalos y Corazones](https://sandragilvelas.com/productos/bolsa-wax-melts-regalos-y-corazones) — $22.000 COP
+- [Cuenco Cristal Tapa Madera](https://sandragilvelas.com/productos/cuenco-cristal-nordico) — $50.000 COP
+- [Vela Cuenco Flor Marfil](https://sandragilvelas.com/productos/cuenco-petalo-marfil) — $60.000 COP
+- [Vela Vaso Jardín Rosado](https://sandragilvelas.com/productos/cristal-romance-rose) — $45.000 COP
+- [Vela Vaso Tornasol](https://sandragilvelas.com/productos/vaso-tornasol-minimal) — $50.000 COP
+- [Vela Cubo Cristal y Tapa Dorada](https://sandragilvelas.com/productos/lumina-prisma-dorado) — $45.000 COP
+- [Vela Girasol Dorado](https://sandragilvelas.com/productos/girasol-solar-dorado) — $25.000 COP
+- [Vela Tibia para Masajes](https://sandragilvelas.com/productos/vela-para-masajes) — $40.000 COP
+- [Vela en Gel Estrella de Mar](https://sandragilvelas.com/productos/vela-arrecife-azur) — $35.000 COP (gel cristalino artesanal)
+- [Hermosa Peonía Grande](https://sandragilvelas.com/productos/hermosa-peonia-grande) — $20.000 COP
+- [Caja Trío de Peonías](https://sandragilvelas.com/productos/bouquet-primavera-eterna) — $30.000 COP
+- [Velas Tipo Rosa](https://sandragilvelas.com/productos/velas-tipo-rosa) — $60.000 COP
+- [Vela en Cúpula de Cristal](https://sandragilvelas.com/productos/cupula-botanica-cristal) — $50.000 COP
+- [Vela Colibrí Rosado](https://sandragilvelas.com/productos/colibri) — $30.000 COP
+- [Vela Corazón Clásico](https://sandragilvelas.com/productos/corazon) — $15.000 COP
+- [Vela Corazón de Rosas](https://sandragilvelas.com/productos/vela-corazon-de-rosa) — $15.000 COP
+- [Dúo de Ositos Pastel](https://sandragilvelas.com/productos/duo-ositos-pastel) — $12.000 COP
+- [Trío de Ositos Algodón](https://sandragilvelas.com/productos/trio-ositos-algodon) — $50.000 COP
+- [Trío de Elefantes](https://sandragilvelas.com/productos/trio-elefantes-zen) — $50.000 COP
+- [Caja de 9 Wax Melts Florales](https://sandragilvelas.com/productos/caja-de-9-wax-melts-florales) — $40.000 COP
+- [Frasco Wax Melts Pastel](https://sandragilvelas.com/productos/frasco-dulzura-pastel) — $30.000 COP
+- [Pebetero Negro Elegante](https://sandragilvelas.com/productos/onix-ceramico-contemporaneo) — $60.000 COP
+- [Set Pebetero Estrella y Corazones](https://sandragilvelas.com/productos/estrella-corazones) — $60.000 COP
+- [Jabón Flor de Miel](https://sandragilvelas.com/productos/flor-de-miel-minimal) — $15.000 COP
+- [Jabón Peonía Rosada](https://sandragilvelas.com/productos/peonia-imperial) — $15.000 COP
+- [Jabón Ámbar Tropical](https://sandragilvelas.com/productos/relieve-ambar-tropical) — $15.000 COP
 
 ## 28 Aromas Activos
 - Algodón

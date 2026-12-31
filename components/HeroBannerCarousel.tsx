@@ -23,8 +23,7 @@ export const BANNERS_DATA: BannerSlide[] = [
     id: 'todos-los-prods',
     slug: 'banner-todos-los-prods',
     titulo: 'Velas de cera de soya hechas a mano',
-    subtitulo:
-      '28 aromas con envío gratis en Bogotá y Sabana. Entrega en 4 a 6 días hábiles entre elaboración y envío, variable según temporada.',
+    subtitulo: '28 aromas botánicos hechos a mano en Bogotá.',
     ctaText: 'Explorar catálogo',
     enlace: '/catalogo',
     desktopSrc:
@@ -75,6 +74,17 @@ export const BANNERS_DATA: BannerSlide[] = [
       'https://imdyyahjqntkcjdliywt.supabase.co/storage/v1/object/public/productos/banners/banner-velas-bajo-pedido.webp',
     alt: 'Velas personalizadas bajo pedido para bodas, bautizos y eventos en Bogotá',
   },
+  {
+    id: 'regalos-corporativos',
+    slug: 'banner-regalos-corporativos',
+    titulo: 'Regalos a domicilio y corporativos',
+    subtitulo: 'Detalles artesanales listos para regalar con envío gratis en Bogotá y Sabana.',
+    ctaText: 'Ver regalos corporativos',
+    enlace: '/regalos-corporativos',
+    desktopSrc:
+      'https://imdyyahjqntkcjdliywt.supabase.co/storage/v1/object/public/productos/banners/banner-todos-los-prods.webp',
+    alt: 'Regalos corporativos y detalles a domicilio en Bogotá de Sandra Gil Velas',
+  },
 ];
 
 const AUTOPLAY_DURATION = 9000;
@@ -88,7 +98,7 @@ export function ResponsiveBannerImage({
   isFirst?: boolean;
 }) {
   return (
-    <div className="relative w-full aspect-[4/3] sm:aspect-auto sm:h-[380px] lg:h-[460px] overflow-hidden bg-[#EFECE6]">
+    <div className="relative w-full h-[300px] sm:h-[340px] lg:h-[365px] overflow-hidden bg-[#EFECE6]">
       <Image
         src={slide.desktopSrc}
         alt={slide.alt}
@@ -98,7 +108,7 @@ export function ResponsiveBannerImage({
         fetchPriority={isFirst ? 'high' : undefined}
         loading={isFirst ? 'eager' : 'lazy'}
         sizes="100vw"
-        className="object-cover object-right sm:object-center transition-transform duration-700 ease-out group-hover/slide:scale-[1.015]"
+        className="object-cover object-center transition-transform duration-700 ease-out group-hover/slide:scale-[1.015]"
       />
     </div>
   );
@@ -235,31 +245,36 @@ export default function HeroBannerCarousel() {
             <ResponsiveBannerImage slide={slide} isFirst={isFirst} />
           ) : (
             <div
-              className="w-full aspect-[4/3] sm:aspect-auto sm:h-[380px] lg:h-[460px] bg-[#EFECE6]"
+              className="w-full h-[300px] sm:h-[340px] lg:h-[365px] bg-[#EFECE6]"
               aria-hidden="true"
             />
           )}
-          {/* Subtle editorial scrim on desktop left side only (mobile image stays completely clear) */}
+          {/* Refined dark-warm bottom scrim on mobile for crisp white text contrast */}
           <div
             aria-hidden="true"
-            className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#FAF8F5]/95 via-[#FAF8F5]/75 to-transparent pointer-events-none"
+            className="sm:hidden absolute inset-0 bg-gradient-to-t from-[#1C1815]/88 via-[#1C1815]/48 to-transparent pointer-events-none"
+          />
+          {/* Subtle editorial ivory scrim on desktop left side */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:block absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-[#FAF8F5]/96 via-[#FAF8F5]/82 to-transparent pointer-events-none"
           />
         </Link>
 
-        {/* Copy stacked below un-scrimmed photo on mobile; overlaid on desktop with safe clearance from left arrow */}
-        <div className="relative sm:absolute sm:inset-0 z-20 sm:pointer-events-none flex flex-col justify-center px-5 pt-5 pb-3 sm:py-10 sm:px-16 md:px-20 lg:pl-20 lg:pr-16 bg-[#FAF8F5] sm:bg-transparent">
-          <div className="max-w-lg space-y-2.5 sm:space-y-4">
+        {/* Compact overlaid copy on both mobile (bottom-aligned) and desktop (left-aligned with arrow clearance) */}
+        <div className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-end sm:justify-center px-4 pb-12 pt-4 sm:py-6 sm:px-16 md:px-20 lg:pl-20 lg:pr-16">
+          <div className="max-w-lg space-y-2 sm:space-y-3">
             <HeadingTag
-              className={`font-serif text-[1.65rem] leading-[1.14] sm:text-4xl lg:text-[2.85rem] text-[#2C2A29] tracking-tight ${
+              className={`font-serif text-[1.45rem] leading-[1.12] sm:text-3xl lg:text-[2.5rem] text-white sm:text-[#2C2A29] tracking-tight drop-shadow-xs sm:drop-shadow-none ${
                 isActive ? 'banner-title-in' : 'max-sm:opacity-100'
               }`}
             >
               {slide.titulo}
             </HeadingTag>
-            <p className="text-sm sm:text-base text-[#4E463F] font-normal leading-relaxed max-w-md">
+            <p className="text-[13px] sm:text-base text-stone-100/95 sm:text-[#4E463F] font-normal leading-snug max-w-md line-clamp-1 sm:line-clamp-2">
               {slide.subtitulo}
             </p>
-            <div className="pt-1 sm:pt-2 pointer-events-auto">
+            <div className="pt-1 sm:pt-1.5 pointer-events-auto">
               <Link
                 href={slide.enlace}
                 prefetch={false}
@@ -270,7 +285,7 @@ export default function HeroBannerCarousel() {
                     slide.enlace
                   )
                 }
-                className="inline-flex items-center gap-2 rounded-full px-6 py-3 min-h-[46px] text-sm font-semibold btn-cta-purchase shadow-sm"
+                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 min-h-[42px] sm:min-h-[44px] text-sm font-semibold btn-cta-purchase shadow-sm"
               >
                 <span>{slide.ctaText}</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -331,8 +346,8 @@ export default function HeroBannerCarousel() {
           <ChevronRight className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        {/* Bottom-centered controls on mobile (below slide, zero collision) / bottom-right pill on desktop */}
-        <div className="flex items-center justify-center gap-2 py-2.5 bg-[#FAF8F5] sm:bg-white/90 sm:backdrop-blur-xs sm:py-1.5 sm:px-3 sm:rounded-full sm:border sm:border-stone-200/80 sm:shadow-sm sm:absolute sm:bottom-5 sm:right-6 sm:z-30">
+        {/* Compact bottom-right pill on both mobile and desktop (zero collision with left-aligned CTA above) */}
+        <div className="absolute bottom-2.5 right-3 sm:bottom-4 sm:right-6 z-30 flex items-center gap-1.5 bg-white/90 backdrop-blur-xs py-1 px-2.5 rounded-full border border-stone-200/80 shadow-sm">
           <button
             type="button"
             onClick={handleTogglePause}

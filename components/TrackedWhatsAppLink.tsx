@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { trackCtaIntent, trackWhatsAppClick } from '@/lib/analytics';
+import { trackCtaIntent, trackSelectItem, trackWhatsAppClick, type AnalyticsItem } from '@/lib/analytics';
 
 interface TrackedWhatsAppLinkProps {
   href: string;
@@ -60,6 +60,38 @@ export function TrackedCtaLink({
       prefetch={prefetch}
       aria-label={ariaLabel}
       onClick={() => trackCtaIntent(ctaName, href)}
+      className={className}
+    >
+      {children}
+    </Link>
+  );
+}
+
+interface TrackedProductLinkProps {
+  href: string;
+  listName: string;
+  item: AnalyticsItem;
+  prefetch?: boolean;
+  className?: string;
+  ariaLabel?: string;
+  children: React.ReactNode;
+}
+
+export function TrackedProductLink({
+  href,
+  listName,
+  item,
+  prefetch = false,
+  className,
+  ariaLabel,
+  children,
+}: TrackedProductLinkProps) {
+  return (
+    <Link
+      href={href}
+      prefetch={prefetch}
+      aria-label={ariaLabel}
+      onClick={() => trackSelectItem(listName, item)}
       className={className}
     >
       {children}

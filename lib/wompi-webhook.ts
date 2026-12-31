@@ -188,6 +188,10 @@ export interface WompiWebhookDependencies {
     url: string,
     payload: Record<string, unknown>
   ) => Promise<AutomationWebhookResponse>;
+  notifyGa4Purchase?: (
+    order: WebhookOrderRecord,
+    transactionId: string
+  ) => Promise<unknown>;
   scheduleAfter?: (task: () => void | Promise<void>) => void;
   env: {
     WOMPI_EVENTS_SECRET?: string;
@@ -423,7 +427,26 @@ export async function processWompiWebhook(
       console.warn('⚠️ Advertencia al revalidar caché en Edge:', revalErr);
     }
 
-    // 5. Schedule outgoing automation webhook (Make.com / Zapier) after HTTP 200 response
+    // 5. Schedule outgoing GA4 Measurement Protocol purchase hit & automation webhook after HTTP 200 response
+    if (deps.notifyGa4Purchase) {
+      const notifyGa4Purchase = deps.notifyGa4Purchase;
+      const runGa4 = async () => {
+        try {
+          await notifyGa4Purchase(pedido, transaction.id);
+        } catch (gaErr) {
+          console.error(
+            `❌ Error al enviar evento purchase a GA4 MP para el pedido ${orderId}: ${getSafeErrorSummary(gaErr)}`
+          );
+        }
+      };
+
+      if (deps.scheduleAfter) {
+        deps.scheduleAfter(runGa4);
+      } else {
+        void runGa4();
+      }
+    }
+
     const makeWebhookUrl = deps.env.MAKE_WEBHOOK_URL?.trim();
 
     if (makeWebhookUrl && deps.notifyAutomation) {

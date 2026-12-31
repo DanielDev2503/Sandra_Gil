@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 
 import GoogleCustomerReviewsOptIn from '@/components/GoogleCustomerReviewsOptIn';
 import PurchaseTracker from '@/components/PurchaseTracker';
+import PendingOrderPoller from '@/components/PendingOrderPoller';
 import { TrackedWhatsAppLink } from '@/components/TrackedWhatsAppLink';
 
 interface ConfirmationPageProps {
@@ -180,6 +181,7 @@ export default async function ConfirmationPage({ searchParams }: ConfirmationPag
                 <p className="text-sm text-stone-500 mt-2 max-w-md">
                   La transacción está siendo procesada por Wompi (Nequi/PSE). En cuanto confirmemos la aprobación, iniciaremos el envío.
                 </p>
+                <PendingOrderPoller />
                 <div className="mt-4 flex flex-col sm:flex-row items-center gap-2.5">
                   <TrackedWhatsAppLink
                     href={rescueWhatsappUrl}

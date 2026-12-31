@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { MessageCircle, ShieldCheck, Truck, Flame, ArrowRight, Star } from 'lucide-react';
+import { MessageCircle, ArrowRight, Star } from 'lucide-react';
 import Header from './Header';
 import HeroBannerCarousel from './HeroBannerCarousel';
 import SkeletonImage from './SkeletonImage';
@@ -8,12 +8,8 @@ import Footer from './Footer';
 import CandleFinderQuiz from './CandleFinderQuiz';
 import { formatProductTitle, buildProductImageAlt } from '@/lib/catalog-config';
 import { getComboMeta } from '@/lib/combos';
-import {
-  DELIVERY_TIMELINE_SHORT,
-  FREE_SHIPPING_SHORT_TEXT,
-  WHATSAPP_NUMBER,
-} from '@/lib/store-policies';
-import { TrackedCtaLink, TrackedWhatsAppLink } from './TrackedWhatsAppLink';
+import { WHATSAPP_NUMBER } from '@/lib/store-policies';
+import { TrackedCtaLink, TrackedProductLink, TrackedWhatsAppLink } from './TrackedWhatsAppLink';
 import { HomeQuickAddButton } from './HomeQuickAddButton';
 import type { CarouselProduct, GroupedProducts, ColeccionCarousel } from './HomeTypeCarousels';
 
@@ -44,17 +40,33 @@ function getCategoryCover(grouped: GroupedProducts, key: keyof GroupedProducts):
   return first?.url_imagen || '/logo-sandra.webp';
 }
 
-function SimpleHomeCard({ product, badge }: { product: CarouselProduct; badge?: string }) {
+function SimpleHomeCard({
+  product,
+  badge,
+  listName = 'home_bestsellers',
+}: {
+  product: CarouselProduct;
+  badge?: string;
+  listName?: string;
+}) {
   const title = formatProductTitle(product.nombre);
   const combo = getComboMeta(product.slug);
   const isOut = !product.esBajoPedido && typeof product.stock === 'number' && product.stock <= 0;
   const effectiveBadge = isOut ? 'Agotado' : combo?.savingsBadge || badge;
+  const analyticsItem = {
+    id: product.id,
+    name: title,
+    category: product.tipo || undefined,
+    price: product.precio ?? 0,
+  };
 
   return (
     <article className="group bg-white rounded-xl border border-stone-200/80 overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-md">
       <div>
-        <Link
+        <TrackedProductLink
           href={`/productos/${product.slug}`}
+          listName={listName}
+          item={analyticsItem}
           prefetch={false}
           className="relative block aspect-square bg-[#EFECE6] overflow-hidden"
         >
@@ -77,17 +89,22 @@ function SimpleHomeCard({ product, badge }: { product: CarouselProduct; badge?: 
               {effectiveBadge}
             </span>
           )}
-        </Link>
+        </TrackedProductLink>
 
-        <div className="p-3.5 sm:p-4 space-y-1.5">
-          <Link href={`/productos/${product.slug}`} prefetch={false}>
-            <h3 className="font-serif text-base text-[#2C2A29] leading-snug line-clamp-2 group-hover:text-[#2E4A3B] transition-colors">
+        <div className="p-2.5 sm:p-4 space-y-1 sm:space-y-1.5">
+          <TrackedProductLink
+            href={`/productos/${product.slug}`}
+            listName={listName}
+            item={analyticsItem}
+            prefetch={false}
+          >
+            <h3 className="font-serif text-sm sm:text-base text-[#2C2A29] leading-snug line-clamp-2 group-hover:text-[#2E4A3B] transition-colors">
               {title}
             </h3>
-          </Link>
+          </TrackedProductLink>
 
-          <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-base font-semibold text-[#2C2A29] price-tabular">
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+            <span className="text-sm sm:text-base font-semibold text-[#2C2A29] price-tabular">
               ${(product.precio ?? 0).toLocaleString('es-CO')} COP
             </span>
             {combo && (
@@ -104,7 +121,7 @@ function SimpleHomeCard({ product, badge }: { product: CarouselProduct; badge?: 
         </div>
       </div>
 
-      <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+      <div className="px-2.5 pb-2.5 sm:px-4 sm:pb-4">
         <HomeQuickAddButton product={product} displayName={title} />
       </div>
     </article>
@@ -158,119 +175,38 @@ export default function StoreShell({
       <Header />
 
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col">
-        {/* 1. Hero Editorial */}
+        {/* 1. Hero Editorial Compacto */}
         <HeroBannerCarousel />
 
-        {/* Compact Trust Bar */}
-        <section
-          aria-label="Beneficios de compra"
-          className="bg-[#F4EFE6] border-b border-stone-200/80 py-3"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#2C2A29]">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-1.5">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <Truck className="w-4 h-4 text-[#855E16] shrink-0" aria-hidden="true" />
-                <span>{FREE_SHIPPING_SHORT_TEXT}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <Flame className="w-4 h-4 text-[#855E16] shrink-0" aria-hidden="true" />
-                <span>Entrega {DELIVERY_TIMELINE_SHORT} (según temporada)</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <ShieldCheck className="w-4 h-4 text-[#855E16] shrink-0" aria-hidden="true" />
-                <span>Pagos protegidos Wompi</span>
-              </span>
-            </div>
-            <TrackedCtaLink
-              href="/envio-express"
-              ctaName="home_trust_bar_express"
-              className="inline-flex items-center justify-center gap-1 font-semibold text-[#5C4018] hover:text-[#2E4A3B] underline underline-offset-4 shrink-0"
-            >
-              <span>Envío Express Bogotá</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </TrackedCtaLink>
-          </div>
-        </section>
-
-        {/* 2. Accesos Visuales a las 5 Categorías */}
-        <section aria-labelledby="home-categories-heading" className="py-12 sm:py-16 bg-white border-b border-stone-200/70">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between gap-4 mb-7">
-              <h2 id="home-categories-heading" className="font-serif text-2xl sm:text-3xl text-[#2C2A29]">
-                Compra por categoría
-              </h2>
-              <Link
-                href="/catalogo"
-                prefetch={false}
-                className="text-sm font-semibold text-[#5C4018] hover:text-[#2E4A3B] inline-flex items-center gap-1 shrink-0"
-              >
-                <span>Ver todo</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              {categoryTiles.map((cat, idx) => (
-                <Link
-                  key={cat.href}
-                  href={cat.href}
-                  prefetch={false}
-                  className={`group rounded-xl overflow-hidden bg-[#FAF8F5] border border-stone-200/80 hover:border-[#B88A32] transition-all ${
-                    idx === 4 ? 'col-span-2 sm:col-span-1 flex sm:block items-center' : 'block'
-                  }`}
-                >
-                  <div
-                    className={`relative bg-[#EFECE6] overflow-hidden shrink-0 ${
-                      idx === 4 ? 'w-1/2 sm:w-full aspect-square' : 'aspect-square'
-                    }`}
-                  >
-                    <SkeletonImage
-                      src={cat.image}
-                      alt={cat.label}
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-3.5 text-center flex-1">
-                    <h3 className="font-serif text-base text-[#2C2A29] group-hover:text-[#2E4A3B] transition-colors">
-                      {cat.label}
-                    </h3>
-                    <p className="text-xs text-stone-600 mt-0.5">{cat.hint}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. Más Vendidos y Listos para Regalar */}
+        {/* 2. Más Vendidos y Listos para Regalar (visible desde la 1ra pantalla) */}
         {featuredProducts.length > 0 && (
-          <section aria-labelledby="home-bestsellers-heading" className="py-12 sm:py-16 bg-[#FAF8F5]">
+          <section aria-labelledby="home-bestsellers-heading" className="py-6 sm:py-9 bg-[#FAF8F5] border-b border-stone-200/70">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
+              <div className="flex items-end justify-between gap-3 mb-4 sm:mb-6">
                 <div>
-                  <h2 id="home-bestsellers-heading" className="font-serif text-2xl sm:text-3xl text-[#2C2A29]">
+                  <h2 id="home-bestsellers-heading" className="font-serif text-xl sm:text-3xl text-[#2C2A29] leading-tight">
                     Más vendidos y listos para regalar
                   </h2>
-                  <p className="text-base text-stone-600 mt-1">
-                    Piezas disponibles elaboradas a mano en Bogotá (entrega en 4 a 6 días hábiles, según temporada).
+                  <p className="hidden sm:block text-sm text-stone-600 mt-1">
+                    Piezas disponibles elaboradas a mano en Bogotá.
                   </p>
                 </div>
-                <Link
+                <TrackedCtaLink
                   href="/catalogo"
-                  prefetch={false}
-                  className="text-sm font-semibold text-[#5C4018] hover:text-[#2E4A3B] inline-flex items-center gap-1 shrink-0"
+                  ctaName="home_bestsellers_view_all"
+                  className="text-xs sm:text-sm font-semibold text-[#5C4018] hover:text-[#2E4A3B] inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
                 >
-                  <span>Explorar catálogo completo</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
+                  <span>Ver todo</span>
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
+                </TrackedCtaLink>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                 {featuredProducts.map((product, idx) => (
                   <SimpleHomeCard
                     key={product.id}
                     product={product}
+                    listName="home_bestsellers"
                     badge={idx < 2 ? 'Más vendido' : undefined}
                   />
                 ))}
@@ -279,7 +215,46 @@ export default function StoreShell({
           </section>
         )}
 
-        {/* 3b. Combos y Kits con Ahorro */}
+        {/* 3. Accesos compactos a las 5 categorías */}
+        <section aria-labelledby="home-categories-heading" className="py-4 sm:py-5 bg-white border-b border-stone-200/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 id="home-categories-heading" className="sr-only">
+              Compra por categoría
+            </h2>
+            <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5 lg:grid lg:grid-cols-5 lg:gap-3 lg:overflow-visible">
+              {categoryTiles.map((cat) => (
+                <TrackedCtaLink
+                  key={cat.href}
+                  href={cat.href}
+                  ctaName={`home_category_tile_${cat.href.split('/').pop()}`}
+                  className="group shrink-0 flex items-center gap-2.5 rounded-xl bg-[#FAF8F5] border border-stone-200/80 hover:border-[#2E4A3B] p-1.5 pr-3.5 transition-colors"
+                >
+                  <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-[#EFECE6] overflow-hidden shrink-0">
+                    <SkeletonImage
+                      src={cat.image}
+                      alt={cat.label}
+                      sizes="48px"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-sans font-semibold text-xs sm:text-sm text-[#2C2A29] group-hover:text-[#2E4A3B] transition-colors whitespace-nowrap leading-tight">
+                      {cat.label}
+                    </h3>
+                    <p className="hidden xl:block text-[11px] text-stone-500 truncate mt-0.5">
+                      {cat.hint}
+                    </p>
+                  </div>
+                </TrackedCtaLink>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Buscador guiado compacto (subido para impulsar descubrimiento) */}
+        {hasQuizProducts && <CandleFinderQuiz />}
+
+        {/* 5. Combos y Kits con Ahorro */}
         {combos.length > 0 && (
           <section aria-labelledby="home-combos-heading" className="py-12 sm:py-16 bg-[#F4EFE6]/70 border-y border-stone-200/70">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -296,15 +271,12 @@ export default function StoreShell({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {combos.map((combo) => (
-                  <SimpleHomeCard key={combo.id} product={combo} />
+                  <SimpleHomeCard key={combo.id} product={combo} listName="home_combos" />
                 ))}
               </div>
             </div>
           </section>
         )}
-
-        {/* 4. Buscador guiado compacto */}
-        {hasQuizProducts && <CandleFinderQuiz />}
 
         {/* 5. Único bloque de Eventos, Recordatorios y Regalos Corporativos */}
         <section aria-labelledby="home-events-heading" className="py-14 sm:py-20 bg-[#23201E] text-[#FAF8F5]">

@@ -6,6 +6,7 @@ import {
   processWompiWebhook,
   sendAutomationWebhook,
 } from '@/lib/wompi-webhook';
+import { sendGa4ServerPurchase } from '@/lib/ga4-server';
 
 export async function POST(req: Request) {
   try {
@@ -52,6 +53,8 @@ export async function POST(req: Request) {
       revalidatePath,
       scheduleAfter: after,
       notifyAutomation: (url, payload) => sendAutomationWebhook(url, payload),
+      notifyGa4Purchase: (order, transactionId) =>
+        sendGa4ServerPurchase(order, transactionId),
       env: {
         WOMPI_EVENTS_SECRET: process.env.WOMPI_EVENTS_SECRET,
         MAKE_WEBHOOK_URL: process.env.MAKE_WEBHOOK_URL,

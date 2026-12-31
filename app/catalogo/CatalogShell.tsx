@@ -14,7 +14,14 @@ import {
   ChevronDown,
   RotateCcw,
   Search,
+  MessageCircle,
 } from 'lucide-react';
+import {
+  trackSearch,
+  trackSelectItem,
+  trackViewItemList,
+  trackWhatsAppClick,
+} from '@/lib/analytics';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import SkeletonImage from '@/components/SkeletonImage';
@@ -185,6 +192,13 @@ export const CatalogProductCard = React.memo(function CatalogProductCard({
   const soap = isSoapProduct(product);
   const displayName = formatProductTitle(product.nombre);
   const combo = getComboMeta(product.slug);
+  const defaultAroma = soap ? null : product.aroma?.trim() || AROMAS[0];
+  const analyticsItem = {
+    id: product.id,
+    name: displayName,
+    category: getCategoryByDbTipo(product.tipo).label,
+    price: product.precio ?? 0,
+  };
 
   const isOutOfStock = !product.esBajoPedido && typeof product.stock === 'number' && product.stock <= 0;
   const isLowStock = !combo && product.stock > 0 && product.stock <= 5;
@@ -197,10 +211,10 @@ export const CatalogProductCard = React.memo(function CatalogProductCard({
         ...product,
         nombre: displayName,
         url_imagen: displayImage,
-        aroma: soap ? null : product.aroma || AROMAS[0],
+        aroma: defaultAroma,
       },
       1,
-      soap ? undefined : product.aroma || AROMAS[0]
+      defaultAroma || undefined
     );
   };
 
@@ -215,6 +229,7 @@ export const CatalogProductCard = React.memo(function CatalogProductCard({
         <Link
           href={`/productos/${product.slug}`}
           prefetch={false}
+          onClick={() => trackSelectItem('catalog_grid', analyticsItem)}
           className="relative aspect-square w-full block overflow-hidden bg-[#EFECE6]"
         >
           <SkeletonImage
@@ -251,7 +266,12 @@ export const CatalogProductCard = React.memo(function CatalogProductCard({
 
         {/* 2. Título + 3. Precio limpio */}
         <div className="p-3.5 sm:p-4 space-y-1.5">
-          <Link href={`/productos/${product.slug}`} prefetch={false} className="block group/title">
+          <Link
+            href={`/productos/${product.slug}`}
+            prefetch={false}
+            onClick={() => trackSelectItem('catalog_grid', analyticsItem)}
+            className="block group/title"
+          >
             <h3 className="font-serif text-base text-[#2C2A29] leading-snug line-clamp-2 group-hover/title:text-[#2E4A3B] transition-colors">
               {displayName}
             </h3>
@@ -275,17 +295,18 @@ export const CatalogProductCard = React.memo(function CatalogProductCard({
         </div>
       </div>
 
-      {/* 4. Un único botón claro (Agregar o Elegir aroma) */}
-      <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+      {/* 4. Compra en 1 clic + enlace secundario para cambiar aroma */}
+      <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 space-y-2">
         {isOutOfStock ? (
           <Link
             href={`/productos/${product.slug}`}
             prefetch={false}
+            onClick={() => trackSelectItem('catalog_grid', analyticsItem)}
             className="w-full min-h-[42px] rounded-full border border-stone-300 text-stone-600 text-sm font-medium inline-flex items-center justify-center"
           >
             Agotado
           </Link>
-        ) : soap ? (
+        ) : soap || combo ? (
           <button
             type="button"
             onClick={handleAddToCart}
@@ -294,13 +315,28 @@ export const CatalogProductCard = React.memo(function CatalogProductCard({
             Agregar
           </button>
         ) : (
-          <Link
-            href={`/productos/${product.slug}`}
-            prefetch={false}
-            className="w-full min-h-[42px] rounded-full text-sm font-semibold btn-cta-purchase inline-flex items-center justify-center"
-          >
-            Elegir aroma
-          </Link>
+          <>
+            {defaultAroma && (
+              <p className="text-xs text-stone-600 truncate">
+                Aroma: <span className="font-medium text-[#2C2A29]">{formatAromaLabel(defaultAroma)}</span>
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="w-full min-h-[42px] rounded-full text-sm font-semibold btn-cta-purchase cursor-pointer inline-flex items-center justify-center"
+            >
+              Agregar
+            </button>
+            <Link
+              href={`/productos/${product.slug}`}
+              prefetch={false}
+              onClick={() => trackSelectItem('catalog_grid', analyticsItem)}
+              className="block text-center text-xs font-medium text-[#5C4018] hover:text-[#2E4A3B] underline underline-offset-4 py-0.5"
+            >
+              Cambiar aroma
+            </Link>
+          </>
         )}
       </div>
     </article>
@@ -948,6 +984,39 @@ export default function CatalogShell({
     ? serverTotalCount
     : filteredAndSortedProducts.length;
 
+  // Telemetría GA4: view_item_list deduplicado por filtro/categoría
+  const lastTrackedListRef = useRef<string>('');
+  useEffect(() => {
+    if (filteredAndSortedProducts.length === 0) return;
+    const listName = lockedCategory
+      ? `category_${lockedCategory.slug}`
+      : selectedTypes.length > 0
+      ? `catalog_${selectedTypes.join('_').toLowerCase()}`
+      : 'catalog_all';
+    const key = `${listName}|${selectedTemporada}|${displayedTotalCount}`;
+    if (lastTrackedListRef.current === key) return;
+    lastTrackedListRef.current = key;
+    trackViewItemList(
+      listName,
+      filteredAndSortedProducts.slice(0, 16).map((p) => ({
+        id: p.id,
+        name: formatProductTitle(p.nombre),
+        category: getCategoryByDbTipo(p.tipo).label,
+        price: p.precio ?? 0,
+      }))
+    );
+  }, [lockedCategory, selectedTypes, selectedTemporada, displayedTotalCount, filteredAndSortedProducts]);
+
+  // Telemetría GA4: búsqueda con debounce (800ms)
+  useEffect(() => {
+    const term = searchQuery.trim();
+    if (term.length < 2) return;
+    const timer = setTimeout(() => {
+      trackSearch(term, displayedTotalCount);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [searchQuery, displayedTotalCount]);
+
   // Debounce live-region count announcements by 300ms to avoid speech flooding during fast typing
   const [announcedTotalCount, setAnnouncedTotalCount] = useState<number>(displayedTotalCount);
   useEffect(() => {
@@ -1342,12 +1411,12 @@ export default function CatalogShell({
       <Header />
 
       {/* ── CONTENEDOR PRINCIPAL: TOOLBAR + SIDEBAR + PRODUCTOS ─────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex-1 w-full">
-        <main id="main-content" tabIndex={-1} className="space-y-5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 flex-1 w-full">
+        <main id="main-content" tabIndex={-1} className="space-y-3.5 sm:space-y-4">
         {/* Encabezado editorial compacto del catálogo */}
-        <div className="mb-3 pb-2 sm:mb-4 sm:pb-4 border-b border-stone-200/70 space-y-2">
+        <div className="mb-2 pb-2 sm:mb-3 sm:pb-3 border-b border-stone-200/70 space-y-1.5">
           {lockedCategory && (
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] sm:text-xs text-stone-500 font-sans pb-1">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] sm:text-xs text-stone-500 font-sans pb-0.5">
               <Link href="/" className="hover:text-[#855E16] transition">Inicio</Link>
               <span>/</span>
               <Link href="/catalogo" className="hover:text-[#855E16] transition">Catálogo</Link>
@@ -1355,14 +1424,14 @@ export default function CatalogShell({
               <span className="text-[#4A3210] font-medium">{lockedCategory.label}</span>
             </nav>
           )}
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-[#2C2A29] leading-tight">
+          <h1 className="text-xl sm:text-3xl font-serif text-[#2C2A29] leading-tight">
             {lockedCategory ? (
               lockedCategory.h1
             ) : (
               'Catálogo de Velas Artesanales'
             )}
           </h1>
-          <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl">
+          <p className="text-xs sm:text-sm text-stone-600 leading-snug max-w-2xl line-clamp-1 sm:line-clamp-none">
             {lockedCategory
               ? lockedCategory.intro
               : 'Velas aromáticas en envase, velas esculpidas, wax melts, pebeteros y jabones hechos a mano en Bogotá.'}
@@ -1370,7 +1439,7 @@ export default function CatalogShell({
         </div>
 
         {/* Barra superior limpia: Contador General y Botón de Filtros Móvil */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-stone-200/60 gap-4">
+        <div className="flex items-center justify-between pb-2.5 border-b border-stone-200/60 gap-4">
           <div className="flex items-center gap-3">
             <span className="text-xs sm:text-sm text-stone-600">
               Mostrando <strong className="font-semibold text-[#2C2A29] price-tabular">{displayedTotalCount}</strong> de {catalogTotalCount} piezas
@@ -1531,6 +1600,23 @@ export default function CatalogShell({
                 </button>
               </div>
             )}
+
+            {/* Franja discreta de asistencia comercial por WhatsApp */}
+            <div className="mb-5 rounded-xl bg-[#F4EFE6]/85 border border-[#B88A32]/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#2C2A29]">
+              <span>
+                ¿Buscas un regalo o combinar varios aromas? Te asesoramos al instante desde Bogotá.
+              </span>
+              <a
+                href="https://wa.me/573175752029?text=Hola%20Sandra,%20estoy%20viendo%20el%20cat%C3%A1logo%20y%20me%20gustar%C3%ADa%20asesor%C3%ADa%20para%20elegir%20mis%20velas."
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick('catalog_helper_bar')}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#5C4018] hover:text-[#2E4A3B] underline underline-offset-4 shrink-0"
+              >
+                <MessageCircle className="w-4 h-4 text-[#855E16] shrink-0" aria-hidden="true" />
+                <span>Escribir por WhatsApp</span>
+              </a>
+            </div>
 
             {/* Listado de Productos o Estado Vacío */}
             {filteredAndSortedProducts.length === 0 ? (

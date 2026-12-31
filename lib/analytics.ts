@@ -334,3 +334,14 @@ export function trackCtaIntent(ctaName: string, destination: string): void {
     destination,
   });
 }
+
+export function trackSearch(searchTerm: string, resultsCount: number): void {
+  if (!canTrack()) return;
+  const term = searchTerm.trim();
+  if (!term) return;
+
+  sendGtagEvent('search', {
+    search_term: term,
+    results_count: resultsCount,
+  });
+}

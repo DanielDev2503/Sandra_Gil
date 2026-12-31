@@ -202,31 +202,53 @@ export default function OccasionLanding({
               </div>
 
               <div className="flex flex-wrap gap-3 pt-2">
-                <a
-                  href={mainWaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[44px] rounded-full bg-[#855E16] hover:bg-[#5C4018] text-white text-xs uppercase tracking-widest font-bold transition shadow-md"
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Cotizar por WhatsApp</span>
-                </a>
-
-                <Link
-                  href="/catalogo"
-                  prefetch={false}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[44px] rounded-full bg-white hover:bg-[#F4EFE6] border border-[#B88A32]/50 text-[#4A3210] text-xs uppercase tracking-widest font-semibold transition"
-                >
-                  <span>Explorar Catálogo</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
+                {showVolumeGuide ? (
+                  <>
+                    <a
+                      href={mainWaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[46px] rounded-full btn-cta-purchase text-sm font-semibold shadow-sm"
+                    >
+                      <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Cotizar por WhatsApp</span>
+                    </a>
+                    <Link
+                      href="/catalogo"
+                      prefetch={false}
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[46px] rounded-full bg-white hover:bg-[#F4EFE6] border border-stone-300 text-[#2C2A29] text-sm font-semibold transition"
+                    >
+                      <span>Explorar catálogo</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href="#productos-ocasion"
+                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[46px] rounded-full btn-cta-purchase text-sm font-semibold shadow-sm"
+                    >
+                      <span>Ver y comprar regalos</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={mainWaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[46px] rounded-full bg-white hover:bg-[#F4EFE6] border border-stone-300 text-[#2C2A29] text-sm font-semibold transition"
+                    >
+                      <MessageCircle className="w-4 h-4 shrink-0 text-[#5C4018]" aria-hidden="true" />
+                      <span>Asesoría por WhatsApp</span>
+                    </a>
+                  </>
+                )}
               </div>
             </div>
           </div>
         </section>
 
         {/* Grilla de productos reales */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <section id="productos-ocasion" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 mb-6 border-b border-stone-200/70">
             <h2 className="text-xl sm:text-2xl font-serif text-[#4A3210]">
               Diseños Disponibles en Nuestro Taller
@@ -287,22 +309,36 @@ export default function OccasionLanding({
                   </div>
 
                   <div className="p-3 sm:p-4 pt-0 flex flex-col gap-2">
-                    <Link
-                      href={`/productos/${product.slug}`}
-                      prefetch={false}
-                      className="w-full text-center rounded-full py-2 px-3 border border-stone-300 text-stone-800 hover:border-[#855E16] hover:text-[#855E16] text-[10px] sm:text-xs font-semibold uppercase tracking-wider transition"
-                    >
-                      Ver Producto
-                    </Link>
-                    <a
-                      href={productWa}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-full py-2 px-3 bg-[#F4EFE6] hover:bg-[#B88A32] hover:text-white border border-[#B88A32]/40 text-[#4A3210] text-[10px] sm:text-xs font-semibold uppercase tracking-wider transition"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Cotizar</span>
-                    </a>
+                    {!product.esBajoPedido && typeof product.precio === 'number' && product.precio > 0 ? (
+                      <>
+                        <Link
+                          href={`/productos/${product.slug}`}
+                          prefetch={false}
+                          className="w-full text-center rounded-full py-2.5 px-3 btn-cta-purchase text-xs sm:text-sm font-semibold"
+                        >
+                          Ver y comprar
+                        </Link>
+                      </>
+                    ) : (
+                      <>
+                        <a
+                          href={productWa}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 px-3 btn-cta-purchase text-xs sm:text-sm font-semibold"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>Cotizar</span>
+                        </a>
+                        <Link
+                          href={`/productos/${product.slug}`}
+                          prefetch={false}
+                          className="w-full text-center rounded-full py-2 px-3 border border-stone-300 text-stone-700 hover:border-[#2E4A3B] text-xs font-medium transition"
+                        >
+                          Ver detalles
+                        </Link>
+                      </>
+                    )}
                   </div>
                 </article>
               );
@@ -391,7 +427,17 @@ export default function OccasionLanding({
                       {s.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-[#5C4018] font-light leading-relaxed mt-0.5">
-                      {s.description}
+                      {s.description.includes('solicita tu Envío Express aquí') ? (
+                        <>
+                          {s.description.split('solicita tu Envío Express aquí')[0]}
+                          <Link href="/envio-express" className="font-semibold text-[#2E4A3B] underline underline-offset-2">
+                            solicita tu Envío Express aquí
+                          </Link>
+                          {s.description.split('solicita tu Envío Express aquí')[1]}
+                        </>
+                      ) : (
+                        s.description
+                      )}
                     </p>
                   </div>
                 </li>

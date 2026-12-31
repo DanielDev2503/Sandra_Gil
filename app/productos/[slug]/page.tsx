@@ -136,10 +136,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const resenas = product.resenas || [];
   const variaciones = product.variaciones || [];
 
-  // Fetch active aromas and up to 4 related products concurrently (2-way Promise.all)
+  // Fetch active aromas and up to 4 related products concurrently (strictly matching direct vs made-to-order)
   const { availableAromas, relatedProducts } = await fetchProductSecondaryData(
     prisma,
-    product.id
+    product.id,
+    product.esBajoPedido
   );
 
   // Schema.org Structured Data (centralizado con shippingDetails Bogotá/Nacional y returnPolicy Ley 1480)

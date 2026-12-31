@@ -26,7 +26,8 @@ export default function AvisoLegalPage() {
           <li><strong>Nombre:</strong> Sandra Gil</li>
           <li><strong>Actividad:</strong> Elaboración y venta de velas artesanales decorativas y aromáticas</li>
           <li><strong>Ciudad:</strong> Bogotá D.C., Colombia</li>
-          <li><strong>Correo electrónico de contacto:</strong> Disponible vía WhatsApp (+57 317 575 2029)</li>
+          <li><strong>WhatsApp de atención:</strong> +57 317 575 2029</li>
+          <li><strong>Horario de atención:</strong> Lunes a Sábado, 8:00 a.m. – 6:00 p.m.</li>
           <li><strong>Sitio web:</strong> Sandra Gil Velas Artesanales</li>
         </ul>
       </section>

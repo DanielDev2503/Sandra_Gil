@@ -8,31 +8,39 @@ import {
   X,
   MessageCircle,
   ChevronDown,
-  ChevronRight,
+  Search,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import AnnouncementBar from './AnnouncementBar';
 import AccessibleOverlay, { AccessibleOverlayClose } from './AccessibleOverlay';
 import NavLink, { isNavLinkActive } from './NavLink';
-
-const WA_NUMBER = '573175752029';
+import {
+  BRAND_NAME,
+  BUSINESS_HOURS,
+  WHATSAPP_NUMBER,
+} from '@/lib/store-policies';
 
 interface HeaderNavItem {
   href: string;
   label: string;
-  isExternal?: boolean;
 }
 
 const NAV_LINKS: HeaderNavItem[] = [
-  { href: '/', label: 'Inicio' },
   { href: '/catalogo', label: 'Catálogo' },
+  { href: '/personalizadas', label: 'Personalizadas' },
   { href: '/recordatorios', label: 'Recordatorios' },
-  { href: '/personalizadas', label: 'Velas Personalizadas' },
-  { href: '/envio-express', label: 'Envío Express' },
   { href: '/nosotros', label: 'Nosotros' },
-  { href: '/preguntas-frecuentes', label: 'Preguntas Frecuentes' },
+];
+
+const CATALOG_CATEGORIES = [
+  { href: '/catalogo', label: 'Ver todo el catálogo', exact: true },
+  { href: '/catalogo/velas-en-envase', label: 'Velas en Envase' },
+  { href: '/catalogo/velas-esculpidas', label: 'Velas Esculpidas' },
+  { href: '/catalogo/wax-melts', label: 'Wax Melts' },
+  { href: '/catalogo/pebeteros', label: 'Pebeteros' },
+  { href: '/catalogo/jabones-artesanales', label: 'Jabones Artesanales' },
 ];
 
 const HeaderCartButton = React.memo(function HeaderCartButton() {
@@ -46,50 +54,57 @@ const HeaderCartButton = React.memo(function HeaderCartButton() {
         e.stopPropagation();
         openCart();
       }}
-      className="relative p-2.5 min-w-[44px] min-h-[44px] text-stone-700 hover:text-[#855E16] hover:bg-stone-100/80 rounded-full transition-all duration-300 active:scale-95 flex items-center justify-center cursor-pointer z-50"
-      aria-label="Abrir carrito de compras"
+      className="relative p-2 min-w-[44px] min-h-[44px] text-[#2C2A29] hover:text-[#2E4A3B] hover:bg-[#EFECE6]/70 rounded-full transition-colors flex items-center justify-center cursor-pointer"
+      aria-label={`Abrir carrito de compras (${cartCount} ${cartCount === 1 ? 'producto' : 'productos'})`}
     >
-      <ShoppingBag className="w-5 h-5 text-stone-800" />
-      {cartCount > 0 && (
-        <span className="absolute top-0.5 right-0.5 bg-brand-brown text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-md font-sans border-2 border-white">
-          {cartCount}
-        </span>
-      )}
+      <ShoppingBag className="w-5 h-5" aria-hidden="true" />
+      <span
+        className={`absolute top-0.5 right-0.5 text-[11px] font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center font-sans border-2 border-[#FAF8F5] price-tabular transition-colors ${
+          cartCount > 0
+            ? 'bg-[#2E4A3B] text-white'
+            : 'bg-[#E5DFD3] text-[#5C4018]'
+        }`}
+      >
+        {cartCount}
+      </span>
     </button>
   );
 });
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const pathname = usePathname();
+  const router = useRouter();
   const [prevPathname, setPrevPathname] = useState(pathname);
 
-  // Estado para el menú desplegable de Catálogo (desktop)
   const [catalogDropdownOpen, setCatalogDropdownOpen] = useState(false);
-  const [velasFlyoutOpen, setVelasFlyoutOpen] = useState(false);
-
-  // Estado para el acordeón de Catálogo en drawer móvil
   const isCatalogoActive = isNavLinkActive(pathname, '/catalogo');
   const [mobileCatalogoOpen, setMobileCatalogoOpen] = useState(isCatalogoActive);
 
   const catalogContainerRef = useRef<HTMLDivElement>(null);
   const catalogToggleRef = useRef<HTMLButtonElement>(null);
-  const velasToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileSearchInputRef = useRef<HTMLInputElement>(null);
 
-  // Sincronizar estados al cambiar de ruta durante el render (patrón recomendado por React)
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setMobileMenuOpen(false);
     setCatalogDropdownOpen(false);
-    setVelasFlyoutOpen(false);
+    setMobileSearchOpen(false);
     if (pathname.startsWith('/catalogo')) {
       setMobileCatalogoOpen(true);
     }
   }
 
-  // Click outside listener y tecla Escape para cerrar disclosure en desktop
   useEffect(() => {
-    if (!catalogDropdownOpen && !velasFlyoutOpen) return;
+    if (mobileSearchOpen) {
+      mobileSearchInputRef.current?.focus();
+    }
+  }, [mobileSearchOpen]);
+
+  useEffect(() => {
+    if (!catalogDropdownOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -97,20 +112,14 @@ export default function Header() {
         !catalogContainerRef.current.contains(event.target as Node)
       ) {
         setCatalogDropdownOpen(false);
-        setVelasFlyoutOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        if (velasFlyoutOpen) {
-          setVelasFlyoutOpen(false);
-          velasToggleRef.current?.focus();
-        } else if (catalogDropdownOpen) {
-          setCatalogDropdownOpen(false);
-          catalogToggleRef.current?.focus();
-        }
+        setCatalogDropdownOpen(false);
+        catalogToggleRef.current?.focus();
       }
     };
 
@@ -120,102 +129,87 @@ export default function Header() {
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [catalogDropdownOpen, velasFlyoutOpen]);
+  }, [catalogDropdownOpen]);
 
   const closeMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
   }, []);
 
-  // Detección estandarizada de ruta activa
-  const isLinkActive = (href: string): boolean => isNavLinkActive(pathname, href);
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = searchTerm.trim();
+    setMobileSearchOpen(false);
+    setMobileMenuOpen(false);
+    if (cleaned) {
+      router.push(`/catalogo?q=${encodeURIComponent(cleaned)}`);
+    } else {
+      router.push('/catalogo');
+    }
+  };
 
   return (
     <>
-      {/* Top rotating announcement carousel */}
       <AnnouncementBar />
 
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200/60 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
-
-          {/* Left: Logo + Brand (Accesible sin duplicidad de texto) */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <Link
-              href="/"
-              prefetch={false}
-              className="flex items-center gap-2.5 group"
-              aria-label="Sandra Gil Velas Artesanales - Inicio"
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-[72px] flex items-center justify-between gap-3">
+          {/* Left: Clean Logo (no duplicate brand text next to logo mark) */}
+          <Link
+            href="/"
+            prefetch={false}
+            className="flex items-center gap-2.5 shrink-0 group"
+            aria-label={`${BRAND_NAME} - Inicio`}
+          >
+            <Image
+              src="/logo-sandra.webp"
+              alt={BRAND_NAME}
+              width={48}
+              height={48}
+              unoptimized
+              className="object-contain w-10 h-10 md:w-12 md:h-12 shrink-0"
+            />
+            <span
+              className="font-serif font-medium text-lg md:text-xl text-[#2C2A29] tracking-wide whitespace-nowrap"
+              aria-hidden="true"
             >
-              <div className="relative w-10 h-10 md:w-14 md:h-14 shrink-0">
-                <Image
-                  src="/logo-sandra.webp"
-                  alt="Sandra Gil Velas Artesanales"
-                  width={56}
-                  height={56}
-                  className="object-contain w-10 h-10 md:w-14 md:h-14"
-                />
-              </div>
-              <span
-                className="font-serif font-light text-base md:text-xl text-stone-900 tracking-wider hidden xs:inline-block"
-                aria-hidden="true"
-              >
-                SANDRA GIL
-              </span>
-            </Link>
-          </div>
+              Sandra Gil
+            </span>
+          </Link>
 
-          {/* Center: Desktop Navigation (lg and up) */}
+          {/* Center: Minimal 4-item Desktop Navigation */}
           <nav
             aria-label="Navegación principal"
-            className="hidden lg:flex items-center space-x-4 xl:space-x-7 text-[11px] xl:text-xs uppercase tracking-wider text-stone-700 whitespace-nowrap"
+            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#2C2A29] whitespace-nowrap"
           >
             {NAV_LINKS.map((link) => {
-              if (link.isExternal) {
-                return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#855E16] transition-colors duration-200 min-h-[44px] inline-flex items-center font-normal"
-                  >
-                    {link.label}
-                  </a>
-                );
-              }
-
-              // Elemento especial para Catálogo con Disclosure Navigation accesible (WAI-ARIA)
               if (link.href === '/catalogo') {
                 return (
                   <div
                     key={link.href}
                     ref={catalogContainerRef}
-                    className="relative group min-h-[44px] flex items-center"
+                    className="relative flex items-center min-h-[44px]"
                     onMouseEnter={() => setCatalogDropdownOpen(true)}
-                    onMouseLeave={() => {
-                      setCatalogDropdownOpen(false);
-                      setVelasFlyoutOpen(false);
-                    }}
+                    onMouseLeave={() => setCatalogDropdownOpen(false)}
                     onBlur={(e) => {
                       if (
                         catalogContainerRef.current &&
                         !catalogContainerRef.current.contains(e.relatedTarget as Node | null)
                       ) {
                         setCatalogDropdownOpen(false);
-                        setVelasFlyoutOpen(false);
                       }
                     }}
                   >
                     <NavLink
                       href="/catalogo"
                       prefetch={false}
-                      className="min-h-[44px] inline-flex items-center transition-colors duration-200 uppercase tracking-wider"
-                      activeClassName="text-[#855E16] font-medium"
-                      inactiveClassName="text-stone-700 hover:text-[#855E16] group-hover:text-[#855E16] font-normal"
+                      className="min-h-[44px] inline-flex items-center transition-colors"
+                      activeClassName="text-[#2E4A3B] font-semibold"
+                      inactiveClassName="text-[#2C2A29] hover:text-[#2E4A3B]"
                     >
                       <span className="relative py-1">
                         {link.label}
                         {isCatalogoActive && (
-                          <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#855E16] rounded-full" />
+                          <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#2E4A3B] rounded-full" />
                         )}
                       </span>
                     </NavLink>
@@ -227,246 +221,72 @@ export default function Header() {
                       aria-expanded={catalogDropdownOpen}
                       aria-controls="catalog-disclosure-panel"
                       aria-label="Submenú de Catálogo"
-                      onClick={() => {
-                        setCatalogDropdownOpen((prev) => {
-                          if (prev) setVelasFlyoutOpen(false);
-                          return !prev;
-                        });
-                      }}
+                      onClick={() => setCatalogDropdownOpen((prev) => !prev)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          setCatalogDropdownOpen((prev) => {
-                            if (prev) setVelasFlyoutOpen(false);
-                            return !prev;
-                          });
+                          setCatalogDropdownOpen((prev) => !prev);
                         } else if (e.key === 'Escape' && catalogDropdownOpen) {
                           e.preventDefault();
                           e.stopPropagation();
-                          setVelasFlyoutOpen(false);
                           setCatalogDropdownOpen(false);
                           catalogToggleRef.current?.focus();
                         }
                       }}
-                      className={`min-h-[44px] px-1.5 inline-flex items-center justify-center rounded-md transition-colors duration-200 cursor-pointer ${isCatalogoActive || catalogDropdownOpen
-                          ? 'text-[#855E16]'
-                          : 'text-stone-600 hover:text-[#855E16]'
-                        }`}
+                      className="min-h-[44px] px-1 inline-flex items-center justify-center rounded-md text-stone-600 hover:text-[#2E4A3B] cursor-pointer"
                     >
                       <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${catalogDropdownOpen ? 'rotate-180 text-[#855E16]' : ''
-                          }`}
+                        className={`w-4 h-4 transition-transform duration-200 ${
+                          catalogDropdownOpen ? 'rotate-180 text-[#2E4A3B]' : ''
+                        }`}
                         aria-hidden="true"
                       />
                     </button>
 
-                    {/* Panel Disclosure Principal de Catálogo */}
                     <div
                       id="catalog-disclosure-panel"
                       aria-labelledby="catalog-disclosure-button"
-                      className={`absolute left-0 top-full pt-2 w-60 z-50 transition-all duration-200 ease-out ${catalogDropdownOpen
+                      className={`absolute left-0 top-full pt-1.5 w-60 z-50 transition-all duration-150 ${
+                        catalogDropdownOpen
                           ? 'opacity-100 translate-y-0 visible pointer-events-auto'
                           : 'opacity-0 -translate-y-1 invisible pointer-events-none'
-                        }`}
+                      }`}
                     >
-                      <div className="bg-[#FAF8F5]/98 backdrop-blur-md border border-stone-200/80 rounded-2xl shadow-xl shadow-stone-900/10 p-2 text-stone-700">
-                        {/* Opción 1: Ver Todo el Catálogo (Enlace directo superior sin emojis) */}
-                        <NavLink
-                          href="/catalogo"
-                          exact
-                          prefetch={false}
-                          onClick={() => {
-                            setCatalogDropdownOpen(false);
-                            setVelasFlyoutOpen(false);
-                          }}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors"
-                          activeClassName="bg-amber-50 text-amber-900"
-                          inactiveClassName="text-stone-800 hover:bg-amber-50 hover:text-amber-900"
-                        >
-                          Ver Todo el Catálogo
-                        </NavLink>
-
-                        {/* Separador elegante */}
-                        <div className="my-1 border-t border-stone-200/60" />
-
-                        {/* Opción 2: Velas con Submenú Lateral (Disclosure Flyout) */}
-                        <div
-                          className="relative group/sub"
-                          onMouseEnter={() => setVelasFlyoutOpen(true)}
-                          onMouseLeave={() => setVelasFlyoutOpen(false)}
-                          onBlur={(e) => {
-                            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                              setVelasFlyoutOpen(false);
-                            }
-                          }}
-                        >
-                          <button
-                            ref={velasToggleRef}
-                            type="button"
-                            id="velas-disclosure-button"
-                            aria-expanded={velasFlyoutOpen}
-                            aria-controls="velas-disclosure-panel"
-                            onClick={() => setVelasFlyoutOpen((prev) => !prev)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                setVelasFlyoutOpen((prev) => !prev);
-                              } else if (e.key === 'Escape' && velasFlyoutOpen) {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setVelasFlyoutOpen(false);
-                                velasToggleRef.current?.focus();
-                              }
-                            }}
-                            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors ${velasFlyoutOpen
-                                ? 'bg-amber-50 text-amber-900'
-                                : 'text-stone-700 hover:bg-amber-50 hover:text-amber-900'
-                              }`}
+                      <div className="bg-[#FAF8F5] border border-stone-200 rounded-xl shadow-lg p-1.5 space-y-0.5">
+                        {CATALOG_CATEGORIES.map((item) => (
+                          <NavLink
+                            key={item.href}
+                            href={item.href}
+                            exact={item.exact}
+                            prefetch={false}
+                            onClick={() => setCatalogDropdownOpen(false)}
+                            className="block px-3.5 py-2.5 rounded-lg text-sm transition-colors"
+                            activeClassName="bg-[#F4EFE6] text-[#2E4A3B] font-semibold"
+                            inactiveClassName="text-[#2C2A29] hover:bg-[#F4EFE6] hover:text-[#2E4A3B]"
                           >
-                            <span>Velas</span>
-                            <ChevronRight
-                              className={`w-4 h-4 transition-all ${velasFlyoutOpen
-                                  ? 'text-amber-700 translate-x-0.5'
-                                  : 'text-stone-600 group-hover/sub:text-amber-700 group-hover/sub:translate-x-0.5'
-                                }`}
-                              aria-hidden="true"
-                            />
-                          </button>
-
-                          {/* Submenú lateral (Flyout) con puente invisible seguro */}
-                          <div
-                            id="velas-disclosure-panel"
-                            aria-labelledby="velas-disclosure-button"
-                            className={`absolute left-full top-0 pl-2 w-64 z-50 transition-all duration-200 ease-out before:absolute before:-left-2 before:top-0 before:w-4 before:h-full before:content-[''] ${velasFlyoutOpen
-                                ? 'opacity-100 translate-x-0 visible pointer-events-auto'
-                                : 'opacity-0 -translate-x-1 invisible pointer-events-none'
-                              }`}
-                          >
-                            <div className="bg-[#FAF8F5]/98 backdrop-blur-md border border-stone-200/80 rounded-2xl shadow-xl shadow-stone-900/10 p-2 space-y-1">
-                              {/* Velas Esculpidas */}
-                              <NavLink
-                                href="/catalogo/velas-esculpidas"
-                                prefetch={false}
-                                onClick={() => {
-                                  setCatalogDropdownOpen(false);
-                                  setVelasFlyoutOpen(false);
-                                }}
-                                className="block px-3.5 py-2 rounded-xl transition-colors hover:bg-amber-50 group/subitem"
-                                activeClassName="bg-amber-50"
-                              >
-                                <p className="text-xs font-semibold uppercase tracking-wider text-stone-800 group-hover/subitem:text-amber-800">
-                                  Velas Esculpidas
-                                </p>
-                                <p className="text-[11px] text-stone-500 font-normal tracking-normal lowercase first-letter:uppercase">
-                                  Figuras y flores artesanales
-                                </p>
-                              </NavLink>
-
-                              {/* Velas en Envase */}
-                              <NavLink
-                                href="/catalogo/velas-en-envase"
-                                prefetch={false}
-                                onClick={() => {
-                                  setCatalogDropdownOpen(false);
-                                  setVelasFlyoutOpen(false);
-                                }}
-                                className="block px-3.5 py-2 rounded-xl transition-colors hover:bg-amber-50 group/subitem"
-                                activeClassName="bg-amber-50"
-                              >
-                                <p className="text-xs font-semibold uppercase tracking-wider text-stone-800 group-hover/subitem:text-amber-800">
-                                  Velas en Envase
-                                </p>
-                                <p className="text-[11px] text-stone-500 font-normal tracking-normal lowercase first-letter:uppercase">
-                                  Aromaterapia en frascos de vidrio
-                                </p>
-                              </NavLink>
-
-                              {/* Velas Bajo Pedido (Sin badge "A MEDIDA") */}
-                              <NavLink
-                                href="/personalizadas"
-                                prefetch={false}
-                                onClick={() => {
-                                  setCatalogDropdownOpen(false);
-                                  setVelasFlyoutOpen(false);
-                                }}
-                                className="block px-3.5 py-2 rounded-xl transition-colors hover:bg-amber-50 group/subitem"
-                                activeClassName="bg-amber-50"
-                              >
-                                <p className="text-xs font-semibold uppercase tracking-wider text-stone-800 group-hover/subitem:text-amber-800">
-                                  Velas Bajo Pedido
-                                </p>
-                                <p className="text-[11px] text-stone-500 font-normal tracking-normal lowercase first-letter:uppercase">
-                                  Diseños únicos para eventos
-                                </p>
-                              </NavLink>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Opción 3: Jabones Artesanales */}
-                        <NavLink
-                          href="/catalogo/jabones-artesanales"
-                          prefetch={false}
-                          onClick={() => {
-                            setCatalogDropdownOpen(false);
-                            setVelasFlyoutOpen(false);
-                          }}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors"
-                          activeClassName="bg-amber-50 text-amber-800"
-                          inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                        >
-                          Jabones Artesanales
-                        </NavLink>
-
-                        {/* Opción 4: Pebeteros */}
-                        <NavLink
-                          href="/catalogo/pebeteros"
-                          prefetch={false}
-                          onClick={() => {
-                            setCatalogDropdownOpen(false);
-                            setVelasFlyoutOpen(false);
-                          }}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors"
-                          activeClassName="bg-amber-50 text-amber-800"
-                          inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                        >
-                          Pebeteros
-                        </NavLink>
-
-                        {/* Opción 5: Wax Melts */}
-                        <NavLink
-                          href="/catalogo/wax-melts"
-                          prefetch={false}
-                          onClick={() => {
-                            setCatalogDropdownOpen(false);
-                            setVelasFlyoutOpen(false);
-                          }}
-                          className="block px-3.5 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors"
-                          activeClassName="bg-amber-50 text-amber-800"
-                          inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                        >
-                          Wax Melts
-                        </NavLink>
+                            {item.label}
+                          </NavLink>
+                        ))}
                       </div>
                     </div>
                   </div>
                 );
               }
 
-              const isActive = isLinkActive(link.href);
+              const isActive = isNavLinkActive(pathname, link.href);
               return (
                 <NavLink
                   key={link.href}
                   href={link.href}
                   prefetch={false}
-                  className="transition-colors duration-200 min-h-[44px] inline-flex items-center"
-                  activeClassName="text-[#855E16] font-medium"
-                  inactiveClassName="text-stone-700 hover:text-[#855E16] font-normal"
+                  className="transition-colors min-h-[44px] inline-flex items-center"
+                  activeClassName="text-[#2E4A3B] font-semibold"
+                  inactiveClassName="text-[#2C2A29] hover:text-[#2E4A3B]"
                 >
                   <span className="relative py-1">
                     {link.label}
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#855E16] rounded-full" />
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#2E4A3B] rounded-full" />
                     )}
                   </span>
                 </NavLink>
@@ -474,24 +294,86 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Right: Cart + Mobile Hamburger Button */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Right: Desktop Search + Mobile Search Toggle + Cart + Hamburger */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              aria-label="Buscar productos"
+              className="hidden md:flex items-center bg-white border border-stone-300/90 rounded-full pl-3.5 pr-1.5 h-10 w-48 xl:w-64 focus-within:border-[#2E4A3B] focus-within:ring-2 focus-within:ring-[#2E4A3B]/15 transition"
+            >
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Buscar velas o aromas..."
+                aria-label="Buscar velas o aromas"
+                className="w-full bg-transparent text-sm text-[#2C2A29] placeholder:text-stone-500 focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Ejecutar búsqueda"
+                className="p-1.5 rounded-full text-[#5C4018] hover:text-[#2E4A3B] hover:bg-[#F4EFE6] transition-colors cursor-pointer shrink-0"
+              >
+                <Search className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </form>
+
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((prev) => !prev)}
+              aria-label={mobileSearchOpen ? 'Cerrar buscador' : 'Buscar en el catálogo'}
+              aria-expanded={mobileSearchOpen}
+              className="md:hidden p-2 min-w-[44px] min-h-[44px] text-[#2C2A29] hover:text-[#2E4A3B] hover:bg-[#EFECE6]/70 rounded-full transition-colors flex items-center justify-center cursor-pointer"
+            >
+              {mobileSearchOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Search className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+
             <HeaderCartButton />
 
-            {/* Mobile hamburger button (visible up to lg breakpoint: block lg:hidden) */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="block lg:hidden p-2.5 min-w-[44px] min-h-[44px] text-stone-700 hover:text-[#855E16] hover:bg-stone-100/80 rounded-full transition-all duration-200 flex items-center justify-center cursor-pointer"
+              className="lg:hidden p-2 min-w-[44px] min-h-[44px] text-[#2C2A29] hover:text-[#2E4A3B] hover:bg-[#EFECE6]/70 rounded-full transition-colors flex items-center justify-center cursor-pointer"
               aria-label="Abrir menú de navegación"
             >
-              <Menu className="w-6 h-6" />
+              <Menu className="w-6 h-6" aria-hidden="true" />
             </button>
           </div>
         </div>
+
+        {/* Collapsible Mobile Search Bar */}
+        {mobileSearchOpen && (
+          <div className="md:hidden border-t border-stone-200/70 bg-[#FAF8F5] px-4 py-2.5">
+            <form onSubmit={handleSearchSubmit} role="search" className="flex items-center gap-2">
+              <div className="flex-1 flex items-center bg-white border border-stone-300 rounded-lg px-3 h-11">
+                <Search className="w-4 h-4 text-stone-500 mr-2 shrink-0" aria-hidden="true" />
+                <input
+                  ref={mobileSearchInputRef}
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Buscar velas, aromas, pebeteros..."
+                  aria-label="Buscar velas o aromas"
+                  className="w-full bg-transparent text-base text-[#2C2A29] placeholder:text-stone-500 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-4 h-11 rounded-full bg-[#2E4A3B] text-white text-sm font-semibold shrink-0 cursor-pointer"
+              >
+                Buscar
+              </button>
+            </form>
+          </div>
+        )}
       </header>
 
-      {/* Mobile Menu Overlay + Drawer (up to lg:hidden) */}
+      {/* Mobile Menu Drawer */}
       <AccessibleOverlay
         open={mobileMenuOpen}
         onOpenChange={setMobileMenuOpen}
@@ -500,190 +382,133 @@ export default function Header() {
         responsiveClassName="lg:hidden"
         contentClassName="drawer-slide-in w-80 max-w-[85vw] bg-[#FAF8F5] shadow-2xl flex flex-col animate-[slideIn_0.25s_ease-out] motion-reduce:animate-none"
       >
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200/60">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200/70">
+          <div className="flex items-center gap-2.5">
             <Image
               src="/logo-sandra.webp"
-              alt="Sandra Gil"
+              alt={BRAND_NAME}
               width={36}
               height={36}
+              unoptimized
               className="object-contain"
             />
-            <span className="font-serif text-sm font-light tracking-wider text-stone-900" aria-hidden="true">SANDRA GIL</span>
+            <span className="font-serif text-base font-medium text-[#2C2A29]" aria-hidden="true">
+              Sandra Gil
+            </span>
           </div>
           <AccessibleOverlayClose asChild>
             <button
               type="button"
-              className="p-2 min-w-[44px] min-h-[44px] text-stone-500 hover:text-stone-800 hover:bg-stone-100 rounded-full transition flex items-center justify-center cursor-pointer"
+              className="p-2 min-w-[44px] min-h-[44px] text-stone-600 hover:text-[#2C2A29] hover:bg-[#EFECE6] rounded-full transition flex items-center justify-center cursor-pointer"
               aria-label="Cerrar menú"
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </AccessibleOverlayClose>
         </div>
 
-            {/* Drawer Navigation */}
-            <nav
-              aria-label="Navegación móvil"
-              className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto"
-            >
-              {NAV_LINKS.map((link) => {
-                if (link.isExternal) {
-                  return (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={closeMobileMenu}
-                      className="flex items-center justify-between px-4 py-3.5 min-h-[44px] rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-[#855E16] transition-all duration-200"
-                    >
-                      <span>{link.label}</span>
-                      <MessageCircle className="w-4 h-4 text-amber-600" />
-                    </a>
-                  );
-                }
-
-                // Acordeón de Catálogo en Drawer Móvil (sin emojis ni badges)
-                if (link.href === '/catalogo') {
-                  return (
-                    <div key={link.href} className="space-y-1">
-                      <button
-                        type="button"
-                        onClick={() => setMobileCatalogoOpen((prev) => !prev)}
-                        aria-expanded={mobileCatalogoOpen}
-                        className={`w-full flex items-center justify-between px-4 py-3.5 min-h-[44px] rounded-lg text-sm transition-all duration-200 cursor-pointer ${isCatalogoActive
-                            ? 'bg-amber-50 text-[#855E16] font-medium'
-                            : 'text-stone-700 hover:bg-stone-100 hover:text-[#855E16] font-normal'
-                          }`}
-                      >
-                        <span>{link.label}</span>
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-200 text-stone-600 ${mobileCatalogoOpen ? 'rotate-180 text-[#855E16]' : ''
-                            }`}
-                        />
-                      </button>
-
-                      {mobileCatalogoOpen && (
-                        <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-amber-200/70 ml-4">
-                          <NavLink
-                            href="/catalogo"
-                            exact
-                            prefetch={false}
-                            onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs font-semibold"
-                            activeClassName="bg-amber-50 text-amber-900"
-                            inactiveClassName="text-stone-800 hover:bg-amber-50 hover:text-amber-900"
-                          >
-                            Ver Todo el Catálogo
-                          </NavLink>
-
-                          <div className="pt-2 pb-0.5 px-3 text-[10px] uppercase font-bold tracking-wider text-amber-800/80">
-                            Velas
-                          </div>
-                          <NavLink
-                            href="/catalogo/velas-esculpidas"
-                            prefetch={false}
-                            onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs"
-                            activeClassName="bg-amber-50 text-amber-800 font-medium"
-                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                          >
-                            Velas Esculpidas
-                          </NavLink>
-                          <NavLink
-                            href="/catalogo/velas-en-envase"
-                            prefetch={false}
-                            onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs"
-                            activeClassName="bg-amber-50 text-amber-800 font-medium"
-                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                          >
-                            Velas en Envase
-                          </NavLink>
-                          <NavLink
-                            href="/personalizadas"
-                            prefetch={false}
-                            onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs"
-                            activeClassName="bg-amber-50 text-amber-800 font-medium"
-                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                          >
-                            Velas Bajo Pedido
-                          </NavLink>
-
-                          <div className="pt-2 pb-0.5 px-3 text-[10px] uppercase font-bold tracking-wider text-amber-800/80">
-                            Cuidado Personal
-                          </div>
-                          <NavLink
-                            href="/catalogo/jabones-artesanales"
-                            prefetch={false}
-                            onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs"
-                            activeClassName="bg-amber-50 text-amber-800 font-medium"
-                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                          >
-                            Jabones Artesanales
-                          </NavLink>
-
-                          <div className="pt-2 pb-0.5 px-3 text-[10px] uppercase font-bold tracking-wider text-amber-800/80">
-                            Aromaterapia
-                          </div>
-                          <NavLink
-                            href="/catalogo/pebeteros"
-                            prefetch={false}
-                            onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs"
-                            activeClassName="bg-amber-50 text-amber-800 font-medium"
-                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                          >
-                            Pebeteros
-                          </NavLink>
-                          <NavLink
-                            href="/catalogo/wax-melts"
-                            prefetch={false}
-                            onClick={closeMobileMenu}
-                            className="block px-3 py-2 rounded-md text-xs"
-                            activeClassName="bg-amber-50 text-amber-800 font-medium"
-                            inactiveClassName="text-stone-700 hover:bg-amber-50 hover:text-amber-800"
-                          >
-                            Wax Melts
-                          </NavLink>
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-
-                return (
-                  <NavLink
-                    key={link.href}
-                    href={link.href}
-                    prefetch={false}
-                    onClick={closeMobileMenu}
-                    className="flex items-center px-4 py-3.5 min-h-[44px] rounded-lg text-sm transition-all duration-200"
-                    activeClassName="bg-amber-50 text-[#855E16] font-medium"
-                    inactiveClassName="text-stone-700 hover:bg-stone-100 hover:text-[#855E16] font-normal"
+        <nav
+          aria-label="Navegación móvil"
+          className="flex-1 px-4 py-5 space-y-1 overflow-y-auto"
+        >
+          {NAV_LINKS.map((link) => {
+            if (link.href === '/catalogo') {
+              return (
+                <div key={link.href} className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => setMobileCatalogoOpen((prev) => !prev)}
+                    aria-expanded={mobileCatalogoOpen}
+                    className={`w-full flex items-center justify-between px-4 py-3 min-h-[44px] rounded-lg text-base font-medium transition-colors cursor-pointer ${
+                      isCatalogoActive
+                        ? 'bg-[#F4EFE6] text-[#2E4A3B]'
+                        : 'text-[#2C2A29] hover:bg-[#EFECE6]/70'
+                    }`}
                   >
                     <span>{link.label}</span>
-                  </NavLink>
-                );
-              })}
-            </nav>
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-200 ${
+                        mobileCatalogoOpen ? 'rotate-180 text-[#2E4A3B]' : 'text-stone-500'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
 
-            {/* Drawer Footer */}
-            <div className="px-5 py-4 border-t border-stone-200/60 bg-stone-50/50">
-              <a
-                href={`https://wa.me/${WA_NUMBER}?text=Hola%20Sandra,%20me%20gustar%C3%ADa%20conocer%20m%C3%A1s%20sobre%20tus%20velas`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full py-3.5 min-h-[44px] bg-[#855E16] hover:bg-[#704E11] text-white text-xs uppercase tracking-widest font-bold rounded-full transition-all duration-300 shadow-md active:scale-98"
+                  {mobileCatalogoOpen && (
+                    <div className="pl-4 pr-1 py-1 space-y-0.5 border-l-2 border-[#B88A32]/40 ml-4">
+                      {CATALOG_CATEGORIES.map((item) => (
+                        <NavLink
+                          key={item.href}
+                          href={item.href}
+                          exact={item.exact}
+                          prefetch={false}
+                          onClick={closeMobileMenu}
+                          className="block px-3 py-2.5 rounded-lg text-sm"
+                          activeClassName="bg-[#F4EFE6] text-[#2E4A3B] font-semibold"
+                          inactiveClassName="text-stone-700 hover:bg-[#F4EFE6] hover:text-[#2E4A3B]"
+                        >
+                          {item.label}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
+            return (
+              <NavLink
+                key={link.href}
+                href={link.href}
+                prefetch={false}
+                onClick={closeMobileMenu}
+                className="flex items-center px-4 py-3 min-h-[44px] rounded-lg text-base font-medium transition-colors"
+                activeClassName="bg-[#F4EFE6] text-[#2E4A3B]"
+                inactiveClassName="text-[#2C2A29] hover:bg-[#EFECE6]/70"
               >
-                <MessageCircle className="w-4 h-4 text-white" />
-                Asesoría por WhatsApp
-              </a>
-            </div>
+                {link.label}
+              </NavLink>
+            );
+          })}
+
+          <div className="pt-4 mt-4 border-t border-stone-200/70 space-y-1">
+            <NavLink
+              href="/envio-express"
+              prefetch={false}
+              onClick={closeMobileMenu}
+              className="flex items-center px-4 py-2.5 rounded-lg text-sm text-stone-700 hover:bg-[#EFECE6]/70"
+              activeClassName="text-[#2E4A3B] font-semibold"
+              inactiveClassName="text-stone-700"
+            >
+              Envío Express en Bogotá
+            </NavLink>
+            <NavLink
+              href="/preguntas-frecuentes"
+              prefetch={false}
+              onClick={closeMobileMenu}
+              className="flex items-center px-4 py-2.5 rounded-lg text-sm text-stone-700 hover:bg-[#EFECE6]/70"
+              activeClassName="text-[#2E4A3B] font-semibold"
+              inactiveClassName="text-stone-700"
+            >
+              Preguntas Frecuentes
+            </NavLink>
+          </div>
+        </nav>
+
+        <div className="px-5 py-4 border-t border-stone-200/70 bg-[#F4EFE6]/60 space-y-2">
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+              'Hola Sandra, me gustaría asesoría sobre las velas artesanales.'
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 w-full py-3 min-h-[44px] bg-[#2E4A3B] hover:bg-[#233A2E] text-white text-sm font-semibold rounded-full transition-colors shadow-xs"
+          >
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            Asesoría por WhatsApp
+          </a>
+          <p className="text-xs text-center text-stone-600">{BUSINESS_HOURS}</p>
+        </div>
       </AccessibleOverlay>
     </>
   );

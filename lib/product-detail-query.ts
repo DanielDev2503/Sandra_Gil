@@ -121,7 +121,13 @@ export interface ProductDetailDbClient {
       select: typeof PRODUCT_DETAIL_SELECT;
     }) => PromiseLike<ProductDetailRecord | null>;
     findMany: (args: {
-      where: { activo: true; id: { not: string } };
+      where: {
+        activo: true;
+        id: { not: string };
+        esBajoPedido?: boolean;
+        precio?: { gt: number };
+        stock?: { gt: number };
+      };
       select: typeof RELATED_PRODUCT_SELECT;
       take: number;
     }) => PromiseLike<RelatedProductRecord[]>;
@@ -192,14 +198,25 @@ async function fetchAvailableAromas(db: ProductDetailDbClient): Promise<string[]
 
 async function fetchRelatedProducts(
   db: ProductDetailDbClient,
-  productId: string
+  productId: string,
+  esBajoPedido?: boolean
 ): Promise<RelatedProductRecord[]> {
   try {
+    const where =
+      typeof esBajoPedido === 'boolean'
+        ? esBajoPedido
+          ? { activo: true as const, id: { not: productId }, esBajoPedido: true }
+          : {
+              activo: true as const,
+              id: { not: productId },
+              esBajoPedido: false,
+              precio: { gt: 0 },
+              stock: { gt: 0 },
+            }
+        : { activo: true as const, id: { not: productId } };
+
     return await db.producto.findMany({
-      where: {
-        activo: true,
-        id: { not: productId },
-      },
+      where,
       select: RELATED_PRODUCT_SELECT,
       take: 4,
     });
@@ -215,11 +232,12 @@ async function fetchRelatedProducts(
  */
 export async function fetchProductSecondaryData(
   db: ProductDetailDbClient,
-  productId: string
+  productId: string,
+  esBajoPedido?: boolean
 ): Promise<ProductSecondaryData> {
   const [availableAromas, relatedProducts] = await Promise.all([
     fetchAvailableAromas(db),
-    fetchRelatedProducts(db, productId),
+    fetchRelatedProducts(db, productId, esBajoPedido),
   ]);
 
   return { availableAromas, relatedProducts };

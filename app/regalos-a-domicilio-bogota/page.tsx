@@ -43,8 +43,20 @@ export default async function RegalosDomicilioBogotaPage() {
       material: true,
     },
     orderBy: [{ tipo: 'asc' }, { precio: 'desc' }],
-    take: 16,
+    take: 24,
   });
+
+  // Priorizar velas en envase y esculpidas primero (evitar 5 jabones al inicio)
+  const prioritizedProducts = [...products].sort((a, b) => {
+    const rank = (tipo?: string | null) => {
+      if (tipo === 'VELA_ENVASE') return 0;
+      if (tipo === 'VELA_ESCULPIDA' || tipo === 'VELA') return 1;
+      if (tipo === 'waxmell') return 2;
+      if (tipo === 'pebetero') return 3;
+      return 4;
+    };
+    return rank(a.tipo) - rank(b.tipo);
+  }).slice(0, 16);
 
   return (
     <OccasionLanding
@@ -52,15 +64,15 @@ export default async function RegalosDomicilioBogotaPage() {
       breadcrumbLabel="Regalos a Domicilio Bogotá"
       kicker="Entrega en Bogotá y la Sabana · Envío Gratis"
       h1="Regalos con Velas Artesanales a Domicilio en Bogotá"
-      intro="Sorprende hoy a esa persona especial con velas aromáticas 100% cera de soya, wax melts o jabones artesanales listos para regalar. Disfruta Envío Gratis ($0 COP) en Bogotá, Chía, Cajicá, Cota y Zipaquirá, u opción Express el mismo día."
-      badgeText="Envío GRATIS en Bogotá y Sabana · Opción Express mismo día · Pagos seguros con Wompi"
+      intro="Sorprende a esa persona especial con velas aromáticas 100% cera de soya, wax melts o jabones artesanales listos para regalar. Envío Gratis ($0 COP) en Bogotá D.C. y Sabana (entrega en 4 a 6 días hábiles, según temporada) u opción Express el mismo día en Bogotá."
+      badgeText="Envío GRATIS en Bogotá y Sabana · Entrega 4–6 días hábiles · Pagos seguros con Wompi"
       whatsappContext="Hola Sandra, quiero enviar un regalo a domicilio en Bogotá y necesito asesoría para elegir."
       showVolumeGuide={false}
       benefits={[
         {
           title: 'Envío Gratis en Bogotá y Sabana',
           description:
-            'Cobertura sin costo adicional ($0 COP) en Bogotá D.C., Chía, Cajicá, Cota y Zipaquirá (24–48 h tras 1–2 días hábiles de preparación).',
+            'Cobertura sin costo adicional ($0 COP) en Bogotá D.C. y 15 municipios de la Sabana. Entrega estimada de 4 a 6 días hábiles (según temporada).',
         },
         {
           title: '¿Lo necesitas hoy mismo?',
@@ -90,14 +102,14 @@ export default async function RegalosDomicilioBogotaPage() {
           number: '3',
           title: 'Recibe en la puerta',
           description:
-            'Despachamos con empaque protegido o coordinamos Envío Express el mismo día en Bogotá desde /envio-express.',
+            'Despachamos con empaque protegido o, si es en Bogotá D.C., solicita tu Envío Express aquí.',
         },
       ]}
       faqs={[
         {
-          pregunta: '¿El envío a domicilio en Bogotá es realmente gratis?',
+          pregunta: '¿El envío a domicilio en Bogotá y Sabana es realmente gratis?',
           respuesta:
-            'Sí. El envío estándar es $0 COP en Bogotá D.C., Chía, Cajicá, Cota y Zipaquirá. Para entregas el mismo día puedes solicitar Envío Express cuyo valor depende de la distancia.',
+            'Sí. El envío estándar es $0 COP en Bogotá D.C. y 15 municipios de la Sabana (Chía, Cajicá, Cota, Zipaquirá, Sopó, La Calera, Soacha, Funza, Mosquera, Madrid, Facatativá, Tabio, Tenjo, Tocancipá y Sibaté).',
         },
         {
           pregunta: '¿Puedo agregar una nota de regalo con mi pedido?',
@@ -110,7 +122,7 @@ export default async function RegalosDomicilioBogotaPage() {
             'Aceptamos Nequi, Daviplata, PSE y tarjetas de crédito o débito de forma segura a través de Wompi (Bancolombia).',
         },
       ]}
-      products={products}
+      products={prioritizedProducts}
       relatedLinks={[
         { label: 'Envío Express Bogotá', href: '/envio-express' },
         { label: 'Velas en Envase', href: '/catalogo/velas-en-envase' },

@@ -5,7 +5,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Política de Envíos y Entregas',
   description:
-    'Conoce tiempos de alistamiento artesanal (1–2 días), envío gratis en Bogotá y Sabana, tarifas nacionales Servientrega y Envío Express el mismo día.',
+    'Entrega estimada de 4 a 6 días hábiles entre elaboración y envío (según temporada). Envío gratis en Bogotá y Sabana, tarifas nacionales Servientrega y Express.',
   alternates: {
     canonical: 'https://sandragilvelas.com/legal/politica-de-envios',
   },
@@ -38,27 +38,27 @@ export default function PoliticaDeEnviosPage() {
           <h3 className="font-serif text-base font-semibold text-stone-900">
             Alistamiento Artesanal
           </h3>
-          <div className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded inline-block">
-            1 a 2 días hábiles
+          <div className="text-xs font-bold text-[#5C4018] bg-[#F4EFE6] px-2.5 py-1 rounded inline-block">
+            2 a 3 días hábiles (según temporada)
           </div>
-          <p className="text-xs text-stone-600 leading-relaxed font-light">
-            Nuestras velas son vertidas a mano con cera de soya 100% pura natural. Requerimos este período para garantizar el fraguado perfecto y el control de calidad.
+          <p className="text-xs text-stone-600 leading-relaxed">
+            Nuestras velas se vierten a mano en lotes pequeños con cera de soya natural. Este tiempo permite un fraguado y embalaje adecuado.
           </p>
         </div>
 
         {/* Step 2 */}
-        <div className="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-100/80 text-amber-800 flex items-center justify-center font-bold font-serif text-lg">
+        <div className="bg-white p-5 rounded-xl border border-stone-200 space-y-3">
+          <div className="w-10 h-10 rounded-lg bg-[#F4EFE6] text-[#5C4018] flex items-center justify-center font-bold font-serif text-lg">
             2
           </div>
           <h3 className="font-serif text-base font-semibold text-stone-900">
-            Transporte Nacional Servientrega
+            Tránsito Local y Nacional
           </h3>
-          <div className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded inline-block">
-            1 a 3 días hábiles
+          <div className="text-xs font-bold text-[#5C4018] bg-[#F4EFE6] px-2.5 py-1 rounded inline-block">
+            2 a 3 días hábiles (según temporada)
           </div>
-          <p className="text-xs text-stone-600 leading-relaxed font-light">
-            Despachamos a todas las ciudades y municipios de Colombia a través de nuestro aliado oficial <strong>Servientrega</strong> en empaque de protección especial.
+          <p className="text-xs text-stone-600 leading-relaxed">
+            Envío gratis en Bogotá D.C. y Sabana. Despachos nacionales con <strong>Servientrega</strong> en empaque reforzado.
           </p>
         </div>
 
@@ -89,15 +89,15 @@ export default function PoliticaDeEnviosPage() {
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
             El tiempo total de entrega se calcula sumando el tiempo de preparación de la vela más el tiempo de tránsito del transporte:
           </p>
-          <ul className="space-y-2 text-xs sm:text-sm text-stone-700 pl-4 list-disc font-light">
+          <ul className="space-y-2 text-xs sm:text-sm text-stone-700 pl-4 list-disc">
             <li>
-              <strong>Bogotá D.C. y Municipios Aledaño Zonal (Envío Gratis):</strong> 2 a 3 días hábiles totales (1-2 días elaboración + 1 día tránsito).
+              <strong>Bogotá D.C. y 15 municipios de la Sabana ($0 COP):</strong> 4 a 6 días hábiles totales entre elaboración y envío (puede variar según temporada). Cobertura: Bogotá D.C., Chía, Cajicá, Cota, Zipaquirá, Sopó, La Calera, Soacha, Funza, Mosquera, Madrid, Facatativá, Tabio, Tenjo, Tocancipá y Sibaté.
             </li>
             <li>
-              <strong>Ciudades Principales e Intermedias (Servientrega $9.000 COP):</strong> 2 a 5 días hábiles totales (1-2 días elaboración + 1-3 días tránsito).
+              <strong>Ciudades Principales e Intermedias (Servientrega $9.000 COP):</strong> 4 a 6 días hábiles totales entre elaboración y envío (puede variar según temporada).
             </li>
             <li>
-              <strong>Municipios Especiales / Difícil Acceso (Servientrega $24.000 COP):</strong> 4 a 7 días hábiles totales (1-2 días elaboración + 3-5 días tránsito).
+              <strong>Municipios Especiales / Difícil Acceso (Servientrega $24.000 COP):</strong> 5 a 8 días hábiles totales (puede variar según temporada).
             </li>
           </ul>
         </section>

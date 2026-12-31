@@ -41,7 +41,6 @@ test('Header mobile drawer uses AccessibleOverlay without manual body overflow l
 
   // Desktop non-modal dropdown Escape handler remains intact
   assert.match(source, /setCatalogDropdownOpen\(false\)/);
-  assert.match(source, /setVelasFlyoutOpen\(false\)/);
 });
 
 test('CartDrawer uses AccessibleOverlay without manual overflow lock or Escape listener', () => {

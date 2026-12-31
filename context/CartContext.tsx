@@ -99,10 +99,10 @@ const CartToast = React.memo(function CartToast() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 bg-stone-900/95 backdrop-blur-sm text-white px-5 py-3 rounded-lg shadow-2xl border border-stone-700/60 flex items-center gap-3 animate-fade-in font-sans text-xs sm:text-sm"
+      className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[90] bg-[#2E4A3B] text-white px-5 py-3 rounded-xl shadow-xl border border-[#233A2E] flex items-center gap-2.5 animate-[toastIn_0.2s_ease-out] font-sans text-sm max-w-[calc(100%-2rem)]"
     >
-      <CheckCircle2 className="w-5 h-5 text-[#B88A32] shrink-0" />
-      <span className="font-medium text-stone-100">{toastMessage}</span>
+      <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+      <span className="font-medium text-white">{toastMessage}</span>
     </div>
   );
 });
@@ -298,8 +298,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       );
       cartRef.current = nextCart;
       setCart(nextCart);
+      if (matched.length > 0) {
+        showToast(`"${matched[0].nombre}" eliminado del carrito`);
+      }
     },
-    []
+    [showToast]
   );
 
   const updateQuantity = useCallback(

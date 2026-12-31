@@ -2,16 +2,22 @@
 
 :root {
   --background: #FAF8F5;
+  --surface-warm: #F4EFE6;
   --foreground: #2C2A29;
 
-  /* Sandra Gil Brand Palette */
+  /* Exclusive high-contrast Purchase CTA color (Botanical Deep Olive) */
+  --brand-cta: #2E4A3B;
+  --brand-cta-hover: #233A2E;
+  --brand-cta-active: #1B2D24;
+
+  /* Sandra Gil Editorial Brand Palette */
   --brand-gold: #855E16;
   --brand-gold-hover: #6E4D12;
   --brand-gold-active: #5C4018;
   --brand-gold-on-dark: #F3D9A4;
   --brand-brown: #5C4018;
   --brand-cream: #FAF8F5;
-  --brand-accent: #D4A359;
+  --brand-accent: #B88A32;
   --brand-stone: #EFECE6;
   --text-muted: #57534E;
   --whatsapp-bg: #0F7A38;
@@ -20,11 +26,15 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface-warm: var(--surface-warm);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), sans-serif;
-  --font-serif: var(--font-playfair), serif;
+  --font-sans: var(--font-sans-body), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
 
   /* Brand colors available as Tailwind utilities */
+  --color-brand-cta: var(--brand-cta);
+  --color-brand-cta-hover: var(--brand-cta-hover);
+  --color-brand-cta-active: var(--brand-cta-active);
   --color-brand-gold: var(--brand-gold);
   --color-brand-gold-hover: var(--brand-gold-hover);
   --color-brand-gold-active: var(--brand-gold-active);
@@ -39,21 +49,41 @@
 }
 
 ::selection {
-  background-color: #B88A32;
+  background-color: #2E4A3B;
   color: #FFFFFF;
 }
 
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
-  position: relative;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Tabular figures for crisp COP price alignment */
+.price-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified exclusive purchase CTA helper */
+.btn-cta-purchase {
+  background-color: var(--brand-cta);
+  color: #FFFFFF;
+  transition: background-color 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+}
+.btn-cta-purchase:hover {
+  background-color: var(--brand-cta-hover);
+}
+.btn-cta-purchase:active {
+  background-color: var(--brand-cta-active);
+  transform: scale(0.985);
 }
 
 /* Global accessible focus-visible indicator (WCAG 2.2 SC 2.4.7 - C40 & C45) */
@@ -70,7 +100,7 @@ body {
   [role="combobox"],
   [role="option"]
 ):focus-visible {
-  outline: 2px solid var(--brand-gold);
+  outline: 2px solid var(--brand-cta);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--brand-cream);
 }
@@ -94,13 +124,25 @@ body {
   }
 }
 
-/* Soft candle warm glow */
+/* Toast entrance animation */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Subtle editorial elevation */
 .candle-glow {
-  box-shadow: 0 0 35px -5px rgba(184, 138, 50, 0.25);
+  box-shadow: 0 4px 20px -6px rgba(46, 74, 59, 0.12);
 }
 
 .candle-glow-lg {
-  box-shadow: 0 10px 50px -10px rgba(184, 138, 50, 0.35);
+  box-shadow: 0 10px 32px -12px rgba(44, 42, 41, 0.18);
 }
 
 /* Hero banner progress bar animation */
@@ -116,21 +158,17 @@ body {
 @keyframes bannerTitleIn {
   0% {
     opacity: 0;
-    transform: translateY(-14px);
-    letter-spacing: 0.12em;
-    filter: blur(4px);
+    transform: translateY(-10px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
-    letter-spacing: -0.01em;
-    filter: blur(0);
   }
 }
 
 @media (max-width: 639.98px) {
   .banner-title-in {
-    animation: bannerTitleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+    animation: bannerTitleIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
   }
 }
 
@@ -138,6 +176,7 @@ body {
   .banner-title-in,
   .drawer-slide-in,
   [class*="animate-[slideIn"],
+  [class*="animate-[toastIn"],
   .hero-banner-progress,
   [style*="bannerProgress"] {
     animation: none !important;

@@ -13,41 +13,39 @@ export interface City {
 export const SHIPPING_ZONES = {
   URBANO_ZONAL: {
     zone: 'URBANO_ZONAL' as const,
-    name: 'Urbano y Zonal (Bogotá / Sabana / Aledaños)',
+    name: 'Bogotá D.C. y Sabana (Envío Gratis)',
     cost: 0,
-    transitDaysMin: 1,
-    transitDaysMax: 1,
-    transitText: '1 día hábil',
+    transitDaysMin: 4,
+    transitDaysMax: 6,
+    transitText: '4 a 6 días hábiles (según temporada)',
   },
   NACIONAL: {
     zone: 'NACIONAL' as const,
     name: 'Nacional Principal',
     cost: 9000,
-    transitDaysMin: 1,
-    transitDaysMax: 3,
-    transitText: '1 a 3 días hábiles',
+    transitDaysMin: 4,
+    transitDaysMax: 6,
+    transitText: '4 a 6 días hábiles (según temporada)',
   },
   ESPECIAL: {
     zone: 'ESPECIAL' as const,
     name: 'Nacional Especial / Reexpedido',
     cost: 24000,
-    transitDaysMin: 3,
-    transitDaysMax: 5,
-    transitText: '3 a 5 días hábiles',
+    transitDaysMin: 5,
+    transitDaysMax: 8,
+    transitText: '5 a 8 días hábiles (según temporada)',
   },
 } as const;
 
 // Unsorted raw city list
 const RAW_CITIES: Omit<City, 'transitDaysMin' | 'transitDaysMax' | 'transitDaysText'>[] = [
-  // --- ZONA 1: URBANO_ZONAL ($0 COP / 1 día tránsito) ---
+  // --- ZONA 1: URBANO_ZONAL ($0 COP — Bogotá D.C. + 15 municipios de la Sabana) ---
   { id: 'bogota', name: 'Bogotá D.C.', departamento: 'Bogotá D.C.', zone: 'URBANO_ZONAL' },
   { id: 'cajica', name: 'Cajicá', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'chia', name: 'Chía', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'cota', name: 'Cota', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'facatativa', name: 'Facatativá', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'funza', name: 'Funza', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
-  { id: 'fusagasuga', name: 'Fusagasugá', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
-  { id: 'girardot', name: 'Girardot', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'la-calera', name: 'La Calera', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'madrid', name: 'Madrid', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'mosquera', name: 'Mosquera', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
@@ -57,11 +55,13 @@ const RAW_CITIES: Omit<City, 'transitDaysMin' | 'transitDaysMax' | 'transitDaysT
   { id: 'tabio', name: 'Tabio', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'tenjo', name: 'Tenjo', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
   { id: 'tocancipa', name: 'Tocancipá', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
-  { id: 'tunja', name: 'Tunja', departamento: 'Boyacá', zone: 'URBANO_ZONAL' },
-  { id: 'villavicencio', name: 'Villavicencio', departamento: 'Meta', zone: 'URBANO_ZONAL' },
   { id: 'zipaquira', name: 'Zipaquirá', departamento: 'Cundinamarca', zone: 'URBANO_ZONAL' },
 
-  // --- ZONA 2: NACIONAL ($9.000 COP / 1 a 3 días tránsito) ---
+  // --- ZONA 2: NACIONAL ($9.000 COP) ---
+  { id: 'fusagasuga', name: 'Fusagasugá', departamento: 'Cundinamarca', zone: 'NACIONAL' },
+  { id: 'girardot', name: 'Girardot', departamento: 'Cundinamarca', zone: 'NACIONAL' },
+  { id: 'tunja', name: 'Tunja', departamento: 'Boyacá', zone: 'NACIONAL' },
+  { id: 'villavicencio', name: 'Villavicencio', departamento: 'Meta', zone: 'NACIONAL' },
   { id: 'armenia', name: 'Armenia', departamento: 'Quindío', zone: 'NACIONAL' },
   { id: 'barrancabermeja', name: 'Barrancabermeja', departamento: 'Santander', zone: 'NACIONAL' },
   { id: 'barranquilla', name: 'Barranquilla', departamento: 'Atlántico', zone: 'NACIONAL' },
@@ -221,16 +221,16 @@ export function getShippingCost(cityId: string): number {
  */
 export function getEstimatedDeliveryInfo(city: City) {
   const zoneInfo = SHIPPING_ZONES[city.zone];
-  const minTotal = 1 + zoneInfo.transitDaysMin;
-  const maxTotal = 2 + zoneInfo.transitDaysMax;
+  const minTotal: number = zoneInfo.transitDaysMin;
+  const maxTotal: number = zoneInfo.transitDaysMax;
   const totalRangeDays = minTotal === maxTotal ? `${minTotal}` : `${minTotal} a ${maxTotal}`;
   const totalRangeText = `${totalRangeDays} días hábiles`;
-  const breakdownText = `1-2 días elaboración + ${zoneInfo.transitText} transporte`;
+  const breakdownText = 'Entre elaboración artesanal y envío; puede variar según temporada';
 
   return {
     totalRangeDays,
     totalRangeText,
     breakdownText,
-    summaryCardText: `🚚 Aliado de envíos: Servientrega | Tiempo total estimado: ${totalRangeText} (${breakdownText})`,
+    summaryCardText: `Aliado de envíos: Servientrega | Tiempo total estimado: ${totalRangeText} (${breakdownText})`,
   };
 }

@@ -35,9 +35,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   compress: true,
   images: {
-    formats: ['image/webp'],
-    qualities: [75, 85],
-    minimumCacheTTL: 31536000,
+    // Todas las 762+ fotos en Supabase y assets locales ya están pre-optimizados en WebP (43–105 KB).
+    // Servir directo desde Supabase CDN / static assets reduce Vercel Image Transformations a 0.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

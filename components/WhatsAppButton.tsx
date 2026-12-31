@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { trackWhatsAppClick } from '@/lib/analytics';
 import StorefrontAction from '@/components/StorefrontAction';
@@ -8,19 +8,39 @@ import StorefrontAction from '@/components/StorefrontAction';
 export default function WhatsAppButton() {
   const pathname = usePathname();
   const isProductPage = pathname?.startsWith('/productos/');
-  const phoneNumber = '573175752029'; // Sandra Gil business number
-  const message = encodeURIComponent('Hola Sandra, estoy viendo la página web y tengo una pregunta sobre las velas...');
+  const isHomePage = pathname === '/';
+  const [showOnMobile, setShowOnMobile] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowOnMobile(window.scrollY > 260);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const phoneNumber = '573175752029';
+  const message = encodeURIComponent(
+    'Hola Sandra, estoy viendo la página web y tengo una pregunta sobre las velas...'
+  );
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
 
+  const visibilityClass = isProductPage
+    ? 'hidden lg:block'
+    : isHomePage && !showOnMobile
+    ? 'opacity-0 pointer-events-none translate-y-2 lg:opacity-100 lg:pointer-events-auto lg:translate-y-0'
+    : 'opacity-100 translate-y-0';
+
   return (
-    <div className={`fixed right-5 z-50 ${isProductPage ? 'bottom-24 lg:bottom-5' : 'bottom-5'}`}>
+    <div
+      className={`fixed right-3 sm:right-5 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] sm:bottom-5 z-50 transition-all duration-200 ${visibilityClass}`}
+    >
       <StorefrontAction
         href={whatsappUrl}
         variant="whatsapp"
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackWhatsAppClick('floating_button')}
-        className="flex items-center justify-center w-14 h-14 rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
+        className="flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
         style={{ boxShadow: '0 6px 20px rgba(15, 122, 56, 0.35)' }}
         aria-label="Contactar por WhatsApp"
       >
@@ -29,7 +49,7 @@ export default function WhatsAppButton() {
           viewBox="0 0 24 24"
           fill="currentColor"
           aria-hidden="true"
-          className="w-6 h-6 text-white fill-white"
+          className="w-5 h-5 sm:w-6 sm:h-6 text-white fill-white"
         >
           <path
             fillRule="evenodd"

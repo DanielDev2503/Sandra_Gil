@@ -13,17 +13,16 @@ import {
   ChevronDown,
   ChevronUp,
   Star,
-  Truck,
-  CreditCard,
   MessageCircle,
   Send,
   Ruler,
-  Check,
+  ZoomIn,
+  X,
 } from 'lucide-react';
+import { getComboMeta } from '@/lib/combos';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import SkeletonImage from '@/components/SkeletonImage';
-import StorefrontAction from '@/components/StorefrontAction';
 import { isSoapProduct } from '@/app/catalogo/CatalogShell';
 import AromaDropdownSelector from '@/components/AromaDropdownSelector';
 import { DEFAULT_BOTANICAL_AROMAS } from '@/lib/aromas';
@@ -111,10 +110,9 @@ export default function ProductDetailShell({
   relatedProducts = [],
   variaciones = [],
 }: ProductDetailShellProps) {
-  const { cart, addToCart, clearCart } = useCart();
+  const { cart, addToCart } = useCart();
   const router = useRouter();
 
-  const isVela = product.tipo === 'VELA' || product.tipo === 'VELA_ENVASE' || product.tipo === 'VELA_ESCULPIDA';
   const isJabon = product.tipo === 'JABON';
   const isSoap = isJabon;
   const tipoNorm = product.tipo?.toLowerCase();
@@ -187,6 +185,12 @@ export default function ProductDetailShell({
       : product.url_imagen ? [product.url_imagen] : [];
 
   const [selectedImage, setSelectedImage] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const comboMeta = useMemo(() => getComboMeta(product.slug), [product.slug]);
+  const activeMediaUrl = selectedVariation
+    ? selectedVariation.imagen
+    : galleryImages[selectedImage] || galleryImages[0] || '/logo-sandra.webp';
+  const isVideoUrl = (url: string) => /\.(mp4|webm)(\?|$)/i.test(url);
 
   // Derived values — no useEffect needed (React best practice)
   const activePrice = selectedVariation?.precio ?? product.precio;
@@ -200,7 +204,7 @@ export default function ProductDetailShell({
   const totalStock = typeof product.stock === 'number' ? product.stock : Infinity;
   const remainingStock = Math.max(0, totalStock - inCartQty);
   const isOutOfStock = !isBajoPedido && totalStock <= 0;
-  const isLowStock = !isBajoPedido && totalStock > 0 && totalStock <= 15;
+  const isLowStock = !isBajoPedido && !comboMeta && totalStock > 0 && totalStock <= 5;
   const isMaxReached = !isBajoPedido && (quantity >= remainingStock || remainingStock <= 0);
 
 
@@ -213,7 +217,6 @@ export default function ProductDetailShell({
       : 0;
 
   const handleBuyNow = () => {
-    clearCart();
     const productForCart = {
       ...product,
       url_imagen: activeImage || product.url_imagen,
@@ -320,15 +323,15 @@ export default function ProductDetailShell({
   const waLink = `https://wa.me/${WA_NUMBER}?text=Hola%20Sandra,%20me%20interesa%20cotizar%20el%20producto:%20${encodeURIComponent(product.nombre)}`;
 
   const stockBadge = isOutOfStock ? (
-    <span className="text-[10px] text-rose-700 bg-rose-100/70 rounded-full px-2 py-0.5 font-medium">Agotado</span>
+    <span className="text-[11px] text-rose-700 bg-rose-100/70 rounded-full px-2.5 py-0.5 font-medium">Agotado</span>
   ) : remainingStock === 0 ? (
-    <span className="text-[10px] text-amber-800 bg-amber-100/80 rounded-full px-2.5 py-0.5 font-medium">
+    <span className="text-[11px] text-amber-800 bg-amber-100/80 rounded-full px-2.5 py-0.5 font-medium">
       Máx. en carrito
     </span>
   ) : isLowStock ? (
-    <span className="text-[10px] text-amber-800 bg-amber-100 rounded-full px-2 py-0.5 font-medium">Últimas {product.stock}</span>
+    <span className="text-[11px] text-amber-800 bg-amber-100 rounded-full px-2.5 py-0.5 font-medium">Últimas {product.stock}</span>
   ) : (
-    <span className="text-[10px] text-emerald-700 bg-emerald-100/60 rounded-full px-2 py-0.5 font-medium">En Stock</span>
+    <span className="text-[11px] text-[#2E4A3B] bg-[#EAF0EC] rounded-full px-2.5 py-0.5 font-semibold">Disponible</span>
   );
 
   return (
@@ -352,10 +355,10 @@ export default function ProductDetailShell({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Gallery */}
-          <div className="lg:col-span-6 space-y-3 sm:space-y-4">
-            <div className="aspect-square bg-white rounded-lg overflow-hidden border border-stone-200/60 shadow-xs relative">
-              {/* Show variation image when selected, otherwise show gallery */}
+          {/* Gallery (sticky on desktop so image stays visible alongside buy box) */}
+          <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-3 sm:space-y-4">
+            <div className="aspect-square bg-white rounded-xl overflow-hidden border border-stone-200/80 relative group/gallery">
+              {/* Show variation image when selected, otherwise show gallery (with MP4/WebM loop support) */}
               {selectedVariation ? (
                 <div className="absolute inset-0 transition-opacity duration-500 ease-in-out" style={{ opacity: 1, zIndex: 10 }}>
                   <SkeletonImage
@@ -374,25 +377,50 @@ export default function ProductDetailShell({
                     className="absolute inset-0 transition-opacity duration-500 ease-in-out"
                     style={{ opacity: selectedImage === idx ? 1 : 0, zIndex: selectedImage === idx ? 10 : 1 }}
                   >
-                    <SkeletonImage
-                      src={imgUrl}
-                      alt={buildProductImageAlt(product, `vista ${idx + 1}`)}
-                      className="w-full h-full object-cover"
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
-                      priority={idx === 0}
-                    />
+                    {isVideoUrl(imgUrl) ? (
+                      <video
+                        src={imgUrl}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <SkeletonImage
+                        src={imgUrl}
+                        alt={buildProductImageAlt(product, `vista ${idx + 1}`)}
+                        className="w-full h-full object-cover"
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
+                        priority={idx === 0}
+                      />
+                    )}
                   </div>
                 ))
               )}
 
-              {/* Badge */}
-              <div className="absolute top-3 left-3 z-20 bg-white/95 backdrop-blur-xs px-3 py-1 rounded-full shadow-xs border border-stone-100 flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-brand-gold shrink-0" />
-                <span className="text-[10px] font-bold text-stone-700 uppercase tracking-widest font-sans">
-                  {isSoap ? 'Jabón Artesanal' : isPebetero ? 'Pebetero Artesanal' : isWaxMelt ? 'Wax Melt Artesanal' : isBajoPedido ? 'Elaboración Bajo Pedido' : 'Hecho a Mano en Bogotá'}
-                </span>
-              </div>
+              {!isVideoUrl(activeMediaUrl) && (
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(true)}
+                  aria-label={`Ampliar imagen de ${displayName}`}
+                  className="absolute bottom-3 right-3 z-20 p-2.5 rounded-full bg-white/90 hover:bg-white text-[#2C2A29] border border-stone-200 shadow-sm cursor-pointer transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E4A3B]"
+                >
+                  <ZoomIn className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+
+              {/* Badge shown ONLY for real status: combo savings, out of stock, or made-to-order */}
+              {(comboMeta || isOutOfStock || isBajoPedido) && (
+                <div className="absolute top-3 left-3 z-20 px-3 py-1 rounded-full shadow-xs text-xs font-semibold font-sans bg-[#2E4A3B] text-white">
+                  {comboMeta
+                    ? `Ahorras $${comboMeta.savingsAmount.toLocaleString('es-CO')}`
+                    : isOutOfStock
+                    ? 'Agotado'
+                    : 'Bajo pedido'}
+                </div>
+              )}
             </div>
 
             {/* Thumbnails */}
@@ -403,7 +431,7 @@ export default function ProductDetailShell({
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImage(idx)}
-                    className={`relative aspect-square rounded-md overflow-hidden bg-white shrink-0 w-20 sm:w-auto snap-start transition-all duration-300 cursor-pointer min-h-[44px] ${
+                    className={`relative aspect-square rounded-lg overflow-hidden bg-white shrink-0 w-20 sm:w-auto snap-start transition-all duration-300 cursor-pointer min-h-[44px] ${
                       selectedImage === idx
                         ? 'ring-2 ring-brand-gold ring-offset-2 border-transparent shadow-md scale-[1.02]'
                         : 'border border-stone-200/50 hover:border-stone-300 hover:shadow-sm'
@@ -427,49 +455,65 @@ export default function ProductDetailShell({
           <div className="lg:col-span-6 space-y-5 sm:space-y-6">
             <div>
               {/* 1. TÍTULO DEL PRODUCTO */}
-              <span className="text-xs uppercase tracking-widest text-brand-gold font-bold font-sans block mb-1">
-                {isSoap ? 'Cosmética Artesanal Natural' : isPebetero ? 'Pebeteros & Difusores' : isWaxMelt ? 'Aromaterapia sin Pabilo' : isBajoPedido ? 'Vela Personalizada · Bajo Pedido' : 'Colección Artesanal Exclusiva'}
-              </span>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif text-stone-900 tracking-tight mb-1">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif text-[#2C2A29] tracking-tight">
                 {displayName}
               </h1>
+              {!isSoap && product.material && (
+                <p className="text-xs text-stone-500 mt-1 mb-2.5">
+                  {product.material} · Hecho a mano en Bogotá
+                </p>
+              )}
 
               {/* 2. PRESENTACIÓN / SUBTÍTULO (si aplica) */}
               {selectedVariation ? (
-                <div className="inline-flex items-center gap-2 mt-1 mb-2 px-3 py-1 bg-[#FAF8F5] border border-[#B88A32]/40 rounded-lg shadow-2xs">
-                  <Sparkles className="w-3.5 h-3.5 text-[#B88A32] shrink-0" />
-                  <span className="text-xs sm:text-sm font-medium text-stone-800 font-sans">
-                    Variación escogida: <strong className="text-[#B88A32] font-semibold">{selectedVariation.nombre}</strong>
+                <div className="inline-flex items-center gap-2 mt-1 mb-2 px-3 py-1 bg-[#FAF8F5] border border-[#B88A32]/40 rounded-lg">
+                  <Sparkles className="w-3.5 h-3.5 text-[#855E16] shrink-0" />
+                  <span className="text-xs sm:text-sm font-medium text-[#2C2A29] font-sans">
+                    Variación escogida: <strong className="text-[#5C4018] font-semibold">{selectedVariation.nombre}</strong>
                   </span>
                 </div>
               ) : hasVariaciones ? (
                 <div className="inline-flex items-center gap-2 mt-1 mb-2 px-3 py-1 bg-stone-50 border border-stone-200/80 rounded-lg">
-                  <span className="text-xs text-stone-500 font-light font-sans">
-                    Presentación: <strong className="text-stone-700 font-medium">Edición Principal / Base</strong>
+                  <span className="text-xs text-stone-500 font-sans">
+                    Presentación: <strong className="text-stone-700 font-medium">{displayName}</strong>
                   </span>
                 </div>
               ) : null}
 
-              {/* 3. BADGE DE MATERIAL */}
-              {!isSoap && product.material && (
-                <div className="mb-2">
-                  <span className="inline-block text-[10px] sm:text-xs uppercase tracking-wider font-medium text-stone-600 bg-stone-100/90 border border-stone-200/60 rounded-full px-3 py-0.5">
-                    {product.material}
-                  </span>
-                </div>
-              )}
-
-              {/* 4. PRECIO (Destacado en su propia línea) */}
-              <div className="mb-3">
+              {/* 4. PRECIO (Destacado en su propia línea, con ahorro real si es combo) */}
+              <div className="mb-3 space-y-2">
                 {isBajoPedido ? (
-                  <div className="inline-flex items-center gap-2 bg-amber-50/80 border border-amber-300/80 px-4 py-2 rounded-full">
-                    <MessageCircle className="w-4 h-4 text-amber-700 shrink-0" />
-                    <span className="text-xs sm:text-sm font-semibold text-amber-900 font-sans">Elaboración Bajo Pedido</span>
+                  <div className="inline-flex items-center gap-2 bg-[#F4EFE6] border border-[#B88A32]/50 px-4 py-2 rounded-full">
+                    <MessageCircle className="w-4 h-4 text-[#5C4018] shrink-0" />
+                    <span className="text-sm font-semibold text-[#2C2A29] font-sans">Elaboración bajo pedido</span>
                   </div>
                 ) : (
-                  <span className="text-2xl sm:text-3xl md:text-4xl font-serif font-light text-stone-900 tracking-tight transition-all duration-300">
-                    ${activePrice?.toLocaleString('es-CO')} COP
-                  </span>
+                  <div className="flex items-baseline flex-wrap gap-3">
+                    <span className="text-3xl sm:text-4xl font-serif font-medium text-[#2C2A29] tracking-tight price-tabular">
+                      ${activePrice?.toLocaleString('es-CO')} COP
+                    </span>
+                    {comboMeta && !selectedVariation && (
+                      <>
+                        <span className="text-lg text-stone-500 line-through price-tabular">
+                          ${comboMeta.compareAtPrice.toLocaleString('es-CO')}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#2E4A3B] text-white text-xs font-semibold">
+                          Ahorras ${comboMeta.savingsAmount.toLocaleString('es-CO')} ({comboMeta.savingsBadge})
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {comboMeta && (
+                  <div className="rounded-xl bg-[#F4EFE6] border border-[#B88A32]/30 p-3.5 text-sm text-[#2C2A29]">
+                    <p className="font-semibold mb-1.5">Este kit incluye:</p>
+                    <ul className="space-y-1 text-stone-700 list-disc pl-5">
+                      {comboMeta.includedItems.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
 
@@ -490,94 +534,9 @@ export default function ProductDetailShell({
               dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
             />
 
-            {/* 6. BOTONES DE ACCIÓN (Comprar / Añadir / WhatsApp) */}
-            {!isBajoPedido && (
-              <div className="lg:hidden flex flex-wrap items-center gap-2 mb-4 font-sans">
-                {stockBadge}
-                {remainingStock === 0 && !isOutOfStock && (
-                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg p-2 font-medium w-full">
-                    Ya tienes el máximo disponible ({totalStock} uds.) en tu carrito.
-                  </p>
-                )}
-              </div>
-            )}
-            <div className="hidden lg:block space-y-3 mb-6 p-4 rounded-2xl bg-stone-50/70 border border-stone-200/60 font-sans">
-              {/* Selector de cantidad y stock */}
-              {!isBajoPedido && (
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider text-stone-500 font-medium">Cantidad</span>
-                  <div className="flex items-center gap-2">
-                    <div className="inline-flex items-center rounded-full border border-stone-300 bg-white px-2 py-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        disabled={isOutOfStock || remainingStock <= 0 || quantity <= 1}
-                        className="p-1 min-w-[28px] text-stone-600 hover:text-stone-900 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                        aria-label="Disminuir cantidad"
-                      >
-                        -
-                      </button>
-                      <span className="px-3 text-xs font-medium text-stone-800">{quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() => setQuantity((q) => Math.min(q + 1, remainingStock))}
-                        disabled={isOutOfStock || isMaxReached || remainingStock <= 0}
-                        className="p-1 min-w-[28px] text-stone-600 hover:text-stone-900 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                        aria-label="Aumentar cantidad"
-                      >
-                        +
-                      </button>
-                    </div>
-                    {stockBadge}
-                  </div>
-                </div>
-              )}
-
-              {/* Aviso discreto cuando ya se tiene el máximo en carrito */}
-              {!isBajoPedido && remainingStock === 0 && !isOutOfStock && (
-                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg p-2 font-medium">
-                  Ya tienes el máximo disponible ({totalStock} uds.) en tu carrito.
-                </p>
-              )}
-
-              {/* Botones principales */}
-              {isBajoPedido ? (
-                <a
-                  href={waLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackWhatsAppClick('product_detail_bajo_pedido', displayName)}
-                  className="w-full rounded-full py-3.5 px-6 font-semibold text-xs sm:text-sm tracking-wider uppercase bg-amber-50/90 border border-amber-300/80 text-amber-950 hover:bg-amber-100 transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-98"
-                >
-                  <MessageCircle className="w-4 h-4 text-amber-800 shrink-0" />
-                  <span>Cotiza por WhatsApp</span>
-                </a>
-              ) : (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <StorefrontAction
-                    type="button"
-                    variant="primary"
-                    onClick={handleBuyNow}
-                    disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
-                    className="w-full rounded-full py-3.5 px-6 font-semibold text-xs sm:text-sm tracking-wider uppercase shadow-sm hover:shadow flex items-center justify-center cursor-pointer active:scale-98"
-                  >
-                    {isOutOfStock ? 'Agotado' : 'Comprar Ahora'}
-                  </StorefrontAction>
-                  <button
-                    type="button"
-                    onClick={handleAddToCart}
-                    disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
-                    className="w-full rounded-full py-3.5 px-6 font-semibold text-xs sm:text-sm tracking-wider uppercase bg-white border border-stone-300 text-stone-800 hover:border-brand-gold hover:text-brand-gold shadow-sm transition-all duration-200 flex items-center justify-center cursor-pointer active:scale-98 disabled:border-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed"
-                  >
-                    {isOutOfStock ? 'Agotado' : !isBajoPedido && remainingStock <= 0 ? 'Sin Stock Disp.' : 'Añadir al Carrito'}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* 7. SELECTOR DE AROMA (Oculto en Jabones Artesanales) */}
+            {/* 6. SELECTOR DE AROMA (Oculto en Jabones Artesanales — ENCIMA de los botones de compra) */}
             {!isSoap && (
-              <div className="mb-6">
+              <div className="mb-5 space-y-1.5">
                 <AromaDropdownSelector
                   aromas={aromasList}
                   selectedAroma={selectedAroma}
@@ -586,38 +545,38 @@ export default function ProductDetailShell({
                   isJabon={isJabon}
                   tipoProducto={product.tipo}
                 />
+                {comboMeta && (
+                  <p className="text-xs text-stone-600 px-1">
+                    El aroma elegido aplica para las piezas aromáticas del kit.
+                  </p>
+                )}
               </div>
             )}
 
-            {/* 8. SELECTOR DE VARIACIÓN (Miniaturas visuales) */}
+            {/* 7. SELECTOR DE VARIACIÓN (Miniaturas visuales — encima de los botones) */}
             {hasVariaciones && !isBajoPedido && (
-              <div className="mb-6 bg-white rounded-xl border border-stone-200/80 p-4 sm:p-5 space-y-3 shadow-xs font-sans">
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-800 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-brand-gold shrink-0" />
-                  <span>Selecciona tu Variación:</span>
-                </label>
+              <div className="mb-5 bg-white rounded-xl border border-stone-200/80 p-4 space-y-3 font-sans">
+                <span className="block text-xs font-semibold uppercase tracking-wider text-[#2C2A29]">
+                  Selecciona tu variación
+                </span>
 
-                <div className="flex flex-wrap gap-3 my-3">
-                  {/* Opción Base */}
+                <div className="flex flex-wrap gap-3">
                   <button
                     type="button"
                     onClick={() => setSelectedVariation(null)}
-                    aria-label={`Seleccionar variación: Edición Base (${product.nombre})`}
-                    title={`Edición Base (${product.nombre})`}
-                    className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 cursor-pointer ${
+                    aria-label={`Seleccionar variación: ${displayName}`}
+                    title={displayName}
+                    className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E4A3B] focus-visible:ring-offset-2 ${
                       !selectedVariation
-                        ? 'border-stone-900 ring-2 ring-stone-900/20 shadow-md scale-105'
-                        : 'border-stone-200/90 hover:border-amber-400 hover:scale-[1.02] opacity-80 hover:opacity-100'
+                        ? 'border-[#2E4A3B] ring-2 ring-[#2E4A3B]/20'
+                        : 'border-stone-200 hover:border-[#B88A32]'
                     }`}
                   >
                     <img
                       src={product.imagenes?.[0] || product.url_imagen || '/logo-sandra.webp'}
-                      alt={`Edición Base ${product.nombre}`}
+                      alt={displayName}
                       className="w-full h-full object-cover"
                     />
-                    {!selectedVariation && (
-                      <div className="absolute inset-0 bg-stone-950/10 pointer-events-none" />
-                    )}
                   </button>
 
                   {variaciones.map((variant) => {
@@ -629,10 +588,10 @@ export default function ProductDetailShell({
                         onClick={() => setSelectedVariation(variant)}
                         aria-label={`Seleccionar variación: ${variant.nombre}`}
                         title={variant.nombre}
-                        className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 cursor-pointer ${
+                        className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E4A3B] focus-visible:ring-offset-2 ${
                           isSelected
-                            ? 'border-stone-900 ring-2 ring-stone-900/20 shadow-md scale-105'
-                            : 'border-stone-200/90 hover:border-amber-400 hover:scale-[1.02] opacity-80 hover:opacity-100'
+                            ? 'border-[#2E4A3B] ring-2 ring-[#2E4A3B]/20'
+                            : 'border-stone-200 hover:border-[#B88A32]'
                         }`}
                       >
                         <img
@@ -640,55 +599,171 @@ export default function ProductDetailShell({
                           alt={variant.nombre}
                           className="w-full h-full object-cover"
                         />
-                        {isSelected && (
-                          <div className="absolute inset-0 bg-stone-950/10 pointer-events-none" />
-                        )}
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Preservar la confirmación textual inferior */}
-                <p className="text-xs text-stone-600 mt-2 flex items-center gap-1.5 font-light">
-                  <span className="text-amber-600 font-medium">✓</span>
-                  <span>Variación seleccionada:</span>
-                  <strong className="font-medium text-stone-900">
-                    {selectedVariation ? selectedVariation.nombre : `Edición Base (${product.nombre})`}
+                <p className="text-xs text-stone-600">
+                  Seleccionada:{' '}
+                  <strong className="font-semibold text-[#2C2A29]">
+                    {selectedVariation ? selectedVariation.nombre : displayName}
                   </strong>
                 </p>
               </div>
             )}
 
-            {/* 9. TARJETA DE DIMENSIONES + NOTA ACLARATORIA */}
-            <div className="mb-6 bg-white p-4 rounded-xl border border-stone-200/80 shadow-xs font-sans">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-amber-50 text-brand-gold shrink-0">
-                  <Ruler className="w-5 h-5" />
+            {/* 8. BLOQUE DE COMPRA (Cantidad + Estado de Stock UNA SOLA VEZ + CTA Oliva gigante + logos pago/envío) */}
+            <div className="space-y-3 mb-6 p-4 sm:p-5 rounded-xl bg-white border border-stone-200/80 font-sans">
+              {!isBajoPedido && (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs uppercase tracking-wider text-stone-600 font-semibold">Cantidad</span>
+                    <div className="inline-flex items-center rounded-full border border-stone-300 bg-[#FAF8F5] px-1.5 py-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        disabled={isOutOfStock || remainingStock <= 0 || quantity <= 1}
+                        className="w-8 h-8 flex items-center justify-center text-stone-700 hover:text-[#2C2A29] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        aria-label="Disminuir cantidad"
+                      >
+                        -
+                      </button>
+                      <span className="px-3 text-sm font-semibold text-[#2C2A29] price-tabular">{quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.min(q + 1, remainingStock))}
+                        disabled={isOutOfStock || isMaxReached || remainingStock <= 0}
+                        className="w-8 h-8 flex items-center justify-center text-stone-700 hover:text-[#2C2A29] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        aria-label="Aumentar cantidad"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                  {stockBadge}
                 </div>
-                <div>
-                  <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
-                    Dimensiones del Producto
-                  </span>
-                  <span className="text-sm font-semibold text-stone-900">
-                    {product.dimensiones || 'Tamaño Estándar Artesanal'}
-                  </span>
+              )}
+
+              {!isBajoPedido && remainingStock === 0 && !isOutOfStock && (
+                <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5 font-medium">
+                  Ya tienes el máximo disponible ({totalStock} uds.) en tu carrito.
+                </p>
+              )}
+
+              {isBajoPedido ? (
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppClick('product_detail_bajo_pedido', displayName)}
+                  className="w-full min-h-[52px] rounded-full px-6 font-semibold text-sm btn-cta-purchase flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span>Cotizar por WhatsApp</span>
+                </a>
+              ) : (
+                <div className="space-y-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
+                    className="w-full min-h-[52px] rounded-full px-6 font-semibold text-base btn-cta-purchase flex items-center justify-center cursor-pointer disabled:bg-stone-300 disabled:text-stone-600 disabled:cursor-not-allowed shadow-sm"
+                  >
+                    {isOutOfStock ? 'Agotado' : remainingStock <= 0 ? 'Máximo en carrito' : 'Agregar al carrito'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBuyNow}
+                    disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
+                    className="w-full min-h-[44px] rounded-full px-6 font-semibold text-sm bg-white border border-stone-300 text-[#2C2A29] hover:border-[#2E4A3B] hover:text-[#2E4A3B] transition-colors flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Comprar ahora
+                  </button>
+                </div>
+              )}
+
+              {/* Tira consolidada de pago, envío y ayuda (única en la columna) */}
+              {!isBajoPedido && (
+                <div className="pt-3 border-t border-stone-200/70 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5" aria-label="Medios de pago y transportadora">
+                    {['Wompi', 'Bancolombia', 'Nequi', 'Daviplata', 'PSE', 'Visa / Mastercard', 'Servientrega'].map((label) => (
+                      <span
+                        key={label}
+                        className="px-2 py-1 rounded border border-stone-200 bg-[#FAF8F5] text-[11px] font-medium text-stone-700"
+                      >
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    <strong>Envío gratis</strong> en Bogotá y Sabana · Entrega en <strong>4 a 6 días hábiles</strong> entre elaboración y envío (varía según temporada) · Tarjeta dedicatoria sin costo al anotarlo en el pedido.
+                  </p>
+                  <a
+                    href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+                      `Hola Sandra, quiero comprar "${displayName}"${
+                        !isSoap && selectedAroma ? ` (aroma: ${selectedAroma})` : ''
+                      }${
+                        activePrice ? ` - $${activePrice.toLocaleString('es-CO')} COP` : ''
+                      }. ¿Me confirmas disponibilidad o envío hoy?`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackWhatsAppClick(
+                        'product_detail_direct_assist',
+                        displayName,
+                        activePrice ?? undefined
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C4018] hover:text-[#2E4A3B] underline underline-offset-4"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>¿Dudas o envío express hoy en Bogotá? Escríbenos por WhatsApp</span>
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* 9. FICHA TÉCNICA (Dimensiones, Peso y Duración solo en piezas individuales) */}
+            <div className="mb-6 bg-white p-4 rounded-xl border border-stone-200/80 font-sans">
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-lg bg-[#F4EFE6] text-[#855E16] shrink-0">
+                  <Ruler className="w-4 h-4" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 w-full text-sm">
+                  <div>
+                    <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider block">
+                      Dimensiones
+                    </span>
+                    <span className="font-medium text-[#2C2A29]">
+                      {product.dimensiones || 'Tamaño artesanal estándar'}
+                    </span>
+                  </div>
+                  {!isSoap && !isPebetero && !comboMeta && (
+                    <div>
+                      <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider block">
+                        Peso / Duración aprox.
+                      </span>
+                      <span className="font-medium text-[#2C2A29]">
+                        {isWaxMelt ? '80–120 g · hasta 30 h' : '150–250 g · 30–45 h de quemado'}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
-              <p className="text-xs text-stone-500/90 font-light mt-2 italic">
-                * Nota: Las dimensiones reales corresponden a las especificadas en esta tarjeta técnica. Por favor, no tome como referencia visual las proporciones de las imágenes ilustrativas.
-              </p>
             </div>
 
             {/* 10. CONSEJOS DE CUIDADO & SEGURIDAD (Solo Velas) */}
             {tipoNorm !== 'jabon' && tipoNorm !== 'pebetero' && tipoNorm !== 'waxmell' && (
-              <div className="mb-6 border border-stone-200 rounded-sm overflow-hidden bg-white font-sans text-sm">
+              <div className="mb-6 border border-stone-200 rounded-xl overflow-hidden bg-white font-sans text-sm">
                 <div>
                   <button
                     type="button"
                     onClick={() => toggleAccordion('care')}
-                    className="w-full px-4 sm:px-5 py-3.5 sm:py-4 min-h-[44px] flex items-center justify-between font-semibold text-stone-800 hover:bg-stone-50/50 transition text-left cursor-pointer"
+                    className="w-full px-4 sm:px-5 py-3.5 sm:py-4 min-h-[44px] flex items-center justify-between font-semibold text-[#2C2A29] hover:bg-stone-50/50 transition text-left cursor-pointer"
                   >
-                    <span className="text-xs sm:text-sm">Consejos de Cuidado & Seguridad</span>
+                    <span className="text-sm">Cuidados y seguridad</span>
                     {activeAccordion === 'care' ? (
                       <ChevronUp className="w-4 h-4 text-stone-500 shrink-0" />
                     ) : (
@@ -697,13 +772,12 @@ export default function ProductDetailShell({
                   </button>
                   {activeAccordion === 'care' && (
                     <div className="px-4 sm:px-5 pb-4 sm:pb-5">
-                      <div className="text-xs text-stone-600 leading-relaxed font-light space-y-2.5">
-                        <p className="font-medium text-stone-800">Para aprovechar al máximo tu producto artesanal:</p>
-                        <ul className="list-disc pl-4 space-y-1.5">
-                          <li><strong>Pabilo Corto:</strong> Recorta el pabilo a 5 mm antes de cada encendido.</li>
-                          <li><strong>Tiempo Máximo:</strong> No dejar la vela encendida por más de 2 horas continuas.</li>
-                          <li><strong>Superficie Segura:</strong> Encender siempre sobre una superficie plana y resistente al calor.</li>
-                          <li><strong>Precaución:</strong> Mantener fuera del alcance de niños, mascotas y materiales inflamables.</li>
+                      <div className="text-sm text-stone-600 leading-relaxed space-y-2">
+                        <ul className="list-disc pl-5 space-y-1.5">
+                          <li><strong>Pabilo a 5 mm:</strong> Recórtalo antes de cada encendido.</li>
+                          <li><strong>Máximo 2 horas continuas:</strong> Deja enfriar antes de volver a encender.</li>
+                          <li><strong>Superficie segura:</strong> Usa siempre una base plana resistente al calor.</li>
+                          <li><strong>Precaución:</strong> Mantén fuera del alcance de niños, mascotas y corrientes de aire.</li>
                         </ul>
                       </div>
                     </div>
@@ -711,77 +785,13 @@ export default function ProductDetailShell({
                 </div>
               </div>
             )}
-
-            {/* Trust badges */}
-            {/* Garantía de Compra Rápida (móvil + escritorio, venta directa) */}
-            {!isBajoPedido && (
-              <div className="mb-5 p-4 rounded-xl bg-[#F4EFE6]/80 border border-[#B88A32]/35 space-y-2.5 font-sans text-xs">
-                <p className="font-serif text-sm font-medium text-[#4A3210]">
-                  Compra rápida y protegida
-                </p>
-                <ul className="space-y-1.5 text-[11px] sm:text-xs text-[#5C4018]">
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#855E16] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span><strong>Envío GRATIS</strong> en Bogotá D.C. y Sabana ($0 COP).</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#855E16] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Entrega 24–48h o <strong>Express el mismo día</strong> en Bogotá.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#855E16] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Pagos protegidos Wompi: <strong>Nequi, Daviplata, PSE y Tarjeta</strong>.</span>
-                  </li>
-                </ul>
-                <a
-                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-                    `Hola Sandra, quiero comprar "${displayName}"${
-                      !isSoap && selectedAroma ? ` (aroma: ${selectedAroma})` : ''
-                    }${
-                      activePrice ? ` - $${activePrice.toLocaleString('es-CO')} COP` : ''
-                    }. ¿Me confirmas disponibilidad o envío hoy?`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() =>
-                    trackWhatsAppClick(
-                      'product_detail_direct_assist',
-                      displayName,
-                      activePrice ?? undefined
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 pt-1 text-[11px] font-semibold text-[#855E16] hover:text-[#4A3210] underline underline-offset-4 decoration-[#B88A32]/60"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>¿Tienes dudas o necesitas envío hoy? Escríbenos por WhatsApp</span>
-                </a>
-              </div>
-            )}
-
-            <div className="space-y-3 pt-4 border-t border-stone-200 font-sans text-xs">
-              <div className="bg-white p-3.5 rounded-sm border border-stone-200/50 flex gap-3 items-start">
-                <CreditCard className="w-4 h-4 text-brand-gold mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-semibold text-stone-800">Transacción 100% Segura</p>
-                  <p className="text-[10px] text-stone-500 leading-relaxed mt-0.5">Procesado por Wompi (Bancolombia). Aceptamos Nequi, PSE y Tarjetas de Crédito.</p>
-                </div>
-              </div>
-              <div className="bg-white p-3.5 rounded-sm border border-stone-200/50 flex gap-3 items-start">
-                <Truck className="w-4 h-4 text-brand-gold mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-semibold text-stone-800">Envíos Seguros con Servientrega</p>
-                  <p className="text-[10px] text-stone-500 leading-relaxed mt-0.5">Despachos locales y nacionales con empaque reforzado contra impactos.</p>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
-        {/* ── REVIEWS SECTION ──────────────────────────────── */}
-        <section className="mt-12 sm:mt-20 pt-8 sm:pt-10 border-t border-stone-200">
-          <div className="text-center mb-8 sm:mb-10">
-            <span className="text-xs uppercase tracking-widest text-brand-gold font-bold font-sans">Opiniones de Clientes</span>
-            <h2 className="text-xl sm:text-2xl font-serif text-stone-900 mt-1">Lo Que Dicen de Este Producto</h2>
+        {/* ── REVIEWS SECTION (sin doble aviso cuando está vacío) ── */}
+        <section className="mt-12 sm:mt-16 pt-8 border-t border-stone-200">
+          <div className="text-center mb-8">
+            <h2 className="text-xl sm:text-2xl font-serif text-[#2C2A29]">Opiniones de clientes</h2>
             {resenas.length > 0 ? (
               <div className="flex items-center justify-center gap-1 mt-2">
                 <StarRatingDisplay rating={avgRating} size="md" />
@@ -790,13 +800,15 @@ export default function ProductDetailShell({
                 </span>
               </div>
             ) : (
-              <p className="text-xs sm:text-sm text-muted mt-2 font-sans">Aún no hay opiniones para este producto.</p>
+              <p className="text-sm text-stone-600 mt-1.5 font-sans">
+                ¿Ya tienes esta vela? Déjanos tu opinión.
+              </p>
             )}
           </div>
 
           {/* Review Form */}
           <div className="max-w-xl mx-auto mb-10 sm:mb-12">
-            <div className="bg-white rounded-lg border border-stone-200/60 p-4 sm:p-6 shadow-xs">
+            <div className="bg-white rounded-xl border border-stone-200/80 p-4 sm:p-6">
               <h3 className="text-sm font-semibold text-stone-800 font-sans mb-4">
                 {resenas.length === 0 ? 'Sé el primero en compartir tu experiencia' : 'Deja tu opinión'}
               </h3>
@@ -823,7 +835,7 @@ export default function ProductDetailShell({
                         }
                       }}
                       placeholder="Ej: María García"
-                      className={`w-full px-3.5 py-3 border rounded-sm text-base sm:text-sm min-h-[44px] font-sans text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-gold/40 focus:border-brand-gold transition bg-white ${
+                      className={`w-full px-3.5 py-3 border rounded-lg text-base sm:text-sm min-h-[44px] font-sans text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#2E4A3B]/25 focus:border-[#2E4A3B] transition bg-white ${
                         reviewFieldErrors.autor ? 'border-red-400' : 'border-stone-300'
                       }`}
                       {...fieldProps}
@@ -865,7 +877,7 @@ export default function ProductDetailShell({
                       }}
                       placeholder="¿Qué te pareció el producto? Cuéntanos tu experiencia..."
                       rows={3}
-                      className={`w-full px-3.5 py-3 border rounded-sm text-base sm:text-sm font-sans text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-gold/40 focus:border-brand-gold transition bg-white resize-none ${
+                      className={`w-full px-3.5 py-3 border rounded-lg text-base sm:text-sm font-sans text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#2E4A3B]/25 focus:border-[#2E4A3B] transition bg-white resize-none ${
                         reviewFieldErrors.comentario ? 'border-red-400' : 'border-stone-300'
                       }`}
                       {...fieldProps}
@@ -875,7 +887,7 @@ export default function ProductDetailShell({
 
                 <LiveRegion role="alert" politeness="assertive">
                   {reviewError ? (
-                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-sm px-3 py-2 font-sans">
+                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 font-sans">
                       {reviewError}
                     </p>
                   ) : null}
@@ -883,7 +895,7 @@ export default function ProductDetailShell({
 
                 <LiveRegion role="status" politeness="polite">
                   {reviewSuccess ? (
-                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-sm px-3 py-2 font-sans font-medium">
+                    <p className="text-xs text-[#2E4A3B] bg-[#EAF0EC] border border-[#2E4A3B]/20 rounded-lg px-3 py-2 font-sans font-medium">
                       ¡Gracias por tu opinión! Tu reseña ha sido publicada.
                     </p>
                   ) : null}
@@ -892,7 +904,7 @@ export default function ProductDetailShell({
                 <button
                   type="submit"
                   disabled={reviewSubmitting}
-                  className="w-full py-3.5 min-h-[44px] bg-brand-brown hover:bg-brand-gold text-white text-xs uppercase tracking-widest font-bold rounded-full shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer disabled:bg-stone-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-98"
+                  className="w-full py-3.5 min-h-[46px] btn-cta-purchase text-sm font-semibold rounded-full shadow-sm cursor-pointer disabled:bg-stone-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
                   {reviewSubmitting ? 'Enviando...' : 'Publicar Opinión'}
@@ -901,32 +913,23 @@ export default function ProductDetailShell({
             </div>
           </div>
 
-          {/* Reviews List */}
-          {resenas.length > 0 ? (
+          {/* Reviews List (only shown when real reviews exist — no duplicate empty message) */}
+          {resenas.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 font-sans">
               {resenas.map((review) => (
-                <div key={review.id} className="bg-white p-4 sm:p-6 rounded-lg border border-stone-200/50 shadow-xs flex flex-col justify-between">
+                <div key={review.id} className="bg-white p-4 sm:p-6 rounded-xl border border-stone-200/70 flex flex-col justify-between">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-semibold text-stone-800">{review.autor}</p>
                       </div>
-                      <span className="text-[10px] text-muted">{formatDate(review.creado_en)}</span>
+                      <span className="text-xs text-muted">{formatDate(review.creado_en)}</span>
                     </div>
                     <StarRatingDisplay rating={review.calificacion} size="sm" />
-                    <p className="text-xs text-stone-600 leading-relaxed font-light italic">&ldquo;{review.comentario}&rdquo;</p>
+                    <p className="text-sm text-stone-700 leading-relaxed">&ldquo;{review.comentario}&rdquo;</p>
                   </div>
                 </div>
               ))}
-            </div>
-          ) : (
-            <div className="text-center py-6 sm:py-8 font-sans">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand-gold/10 flex items-center justify-center mx-auto mb-3">
-                <Star className="w-6 h-6 sm:w-7 sm:h-7 text-brand-gold" />
-              </div>
-              <p className="text-xs sm:text-sm text-stone-500">
-                Este producto aún no tiene opiniones.
-              </p>
             </div>
           )}
         </section>
@@ -940,7 +943,7 @@ export default function ProductDetailShell({
               <div className="w-12 h-[1px] bg-brand-gold mx-auto mt-3 sm:mt-4"></div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {relatedProducts.map((p) => {
                 const soap = isSoapProduct(p);
                 const displayImage = p.imagenes && p.imagenes.length > 0 ? p.imagenes[0] : p.url_imagen;
@@ -948,26 +951,26 @@ export default function ProductDetailShell({
                 return (
                   <div
                     key={p.id}
-                    className="relative group bg-white rounded-lg border border-stone-200/60 overflow-hidden flex flex-col h-full hover:shadow-md transition-all duration-300 focus-within:ring-2 focus-within:ring-brand-gold focus-within:ring-offset-2"
+                    className="relative group bg-white rounded-xl border border-stone-200/80 overflow-hidden flex flex-col h-full hover:shadow-md transition-all focus-within:ring-2 focus-within:ring-[#2E4A3B] focus-within:ring-offset-2"
                   >
-                    <div className="relative aspect-square block overflow-hidden bg-stone-100">
+                    <div className="relative aspect-square block overflow-hidden bg-[#EFECE6]">
                       <SkeletonImage
                         src={displayImage ?? ''}
                         alt={buildProductImageAlt(p)}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 25vw"
                       />
-                      <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-0.5 rounded-full shadow-xs border border-stone-100 pointer-events-none">
-                        <span className="text-[9px] font-bold text-stone-600 uppercase tracking-wider">
+                      <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-stone-200 pointer-events-none">
+                        <span className="text-[11px] font-semibold text-stone-700">
                           {soap ? 'Jabón' : p.tipo?.toLowerCase() === 'pebetero' ? 'Pebetero' : p.tipo?.toLowerCase() === 'waxmell' ? 'Wax Melt' : p.esBajoPedido ? 'Especial' : 'Vela'}
                         </span>
                       </div>
                     </div>
 
-                    <div className="p-4 flex-1 flex flex-col justify-between">
+                    <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
                       <div>
-                        <h3 className="font-serif font-medium text-stone-900 text-sm line-clamp-1">
+                        <h3 className="font-serif font-medium text-[#2C2A29] text-sm sm:text-base line-clamp-2">
                           <Link
                             href={`/productos/${p.slug}`}
                             onClick={() =>
@@ -978,26 +981,25 @@ export default function ProductDetailShell({
                                 price: p.precio ?? 0,
                               })
                             }
-                            className="after:absolute after:inset-0 after:z-10 hover:text-brand-gold group-hover:text-brand-gold transition duration-200 focus-visible:outline-none"
+                            className="after:absolute after:inset-0 after:z-10 group-hover:text-[#2E4A3B] transition-colors focus-visible:outline-none"
                           >
                             {formatProductTitle(p.nombre)}
                           </Link>
                         </h3>
-                        {p.dimensiones && <p className="text-[10px] text-muted mt-1">Medida: {p.dimensiones}</p>}
                       </div>
 
                       <div className="mt-3 pt-2.5 border-t border-stone-100 flex justify-between items-center font-sans">
                         {p.esBajoPedido ? (
-                          <span className="text-[10px] font-bold text-brand-brown uppercase tracking-wider">Bajo Pedido</span>
+                          <span className="text-xs font-semibold text-[#5C4018]">Bajo pedido</span>
                         ) : (
-                          <span className="text-xs font-bold text-brand-brown font-serif">
+                          <span className="text-sm font-semibold text-[#2C2A29] price-tabular">
                             ${p.precio?.toLocaleString('es-CO')} COP
                           </span>
                         )}
 
                         <span
                           aria-hidden="true"
-                          className="text-[10px] uppercase font-bold text-brand-gold group-hover:text-brand-brown transition"
+                          className="text-xs font-semibold text-[#5C4018] group-hover:text-[#2E4A3B] transition"
                         >
                           Ver más →
                         </span>
@@ -1014,65 +1016,64 @@ export default function ProductDetailShell({
 
       <Footer />
 
-      {/* Fixed Mobile Buy Bar */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] font-sans">
+      {/* Fixed Mobile Buy Bar (Price + 1 wide CTA min 48px height) */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] font-sans">
         {isBajoPedido ? (
           <a
             href={waLink}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackWhatsAppClick('product_detail_mobile_bar', displayName)}
-            className="w-full h-11 rounded-full px-6 font-semibold text-xs tracking-wider uppercase bg-amber-50/90 border border-amber-300/80 text-amber-950 hover:bg-amber-100 transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-98"
+            className="w-full min-h-[48px] rounded-full px-6 font-semibold text-sm btn-cta-purchase flex items-center justify-center gap-2 shadow-sm cursor-pointer"
           >
-            <MessageCircle className="w-4 h-4 text-amber-800 shrink-0" />
-            <span>Cotiza por WhatsApp</span>
+            <MessageCircle className="w-4 h-4 shrink-0" />
+            <span>Cotizar por WhatsApp</span>
           </a>
         ) : (
-          <div className="flex items-center gap-2">
-            <div className="inline-flex items-center h-11 rounded-full border border-stone-300 bg-white shrink-0">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                disabled={isOutOfStock || remainingStock <= 0 || quantity <= 1}
-                className="min-w-[36px] h-full flex items-center justify-center text-stone-600 hover:text-stone-900 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                aria-label="Disminuir cantidad"
-              >
-                -
-              </button>
-              <span className="px-2 text-xs font-medium text-stone-800 min-w-[20px] text-center">{quantity}</span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.min(q + 1, remainingStock))}
-                disabled={isOutOfStock || isMaxReached || remainingStock <= 0}
-                className="min-w-[36px] h-full flex items-center justify-center text-stone-600 hover:text-stone-900 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                aria-label="Aumentar cantidad"
-              >
-                +
-              </button>
+          <div className="flex items-center justify-between gap-3">
+            <div className="shrink-0">
+              <span className="text-[11px] text-stone-500 block leading-none">Precio</span>
+              <span className="text-lg font-bold text-[#2C2A29] price-tabular leading-tight">
+                ${activePrice?.toLocaleString('es-CO')}
+              </span>
             </div>
-
-            <div className="flex-1 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
-                className="h-11 rounded-full px-3 text-[11px] font-semibold tracking-wider uppercase bg-white border border-stone-300 text-stone-800 hover:border-brand-gold hover:text-brand-gold shadow-sm transition-all duration-200 flex items-center justify-center cursor-pointer active:scale-98 disabled:border-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed"
-              >
-                {isOutOfStock ? 'Agotado' : !isBajoPedido && remainingStock <= 0 ? 'Sin stock' : 'Añadir'}
-              </button>
-              <StorefrontAction
-                type="button"
-                variant="primary"
-                onClick={handleBuyNow}
-                disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
-                className="h-11 rounded-full px-3 text-[11px] font-semibold tracking-wider uppercase shadow-sm hover:shadow flex items-center justify-center cursor-pointer active:scale-98"
-              >
-                {isOutOfStock ? 'Agotado' : 'Comprar'}
-              </StorefrontAction>
-            </div>
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={isOutOfStock || (!isBajoPedido && remainingStock <= 0)}
+              className="flex-1 min-h-[48px] rounded-full px-5 text-sm font-semibold btn-cta-purchase flex items-center justify-center cursor-pointer disabled:bg-stone-300 disabled:text-stone-600 disabled:cursor-not-allowed shadow-sm"
+            >
+              {isOutOfStock ? 'Agotado' : remainingStock <= 0 ? 'Máximo en carrito' : 'Agregar al carrito'}
+            </button>
           </div>
         )}
       </div>
+
+      {/* Interactive Image Zoom Lightbox */}
+      {zoomOpen && !isVideoUrl(activeMediaUrl) && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Vista ampliada de ${displayName}`}
+          className="fixed inset-0 z-[80] bg-black/85 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setZoomOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setZoomOpen(false)}
+            aria-label="Cerrar imagen ampliada"
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white text-[#2C2A29] hover:bg-stone-100 cursor-pointer"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <img
+            src={activeMediaUrl}
+            alt={buildProductImageAlt(product, 'vista ampliada')}
+            className="max-w-full max-h-[88vh] rounded-xl object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </div>
   );
 }

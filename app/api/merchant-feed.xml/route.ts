@@ -57,7 +57,7 @@ function buildEnrichedDescription(product: {
   }
 
   details.push(
-    'Elaborado a mano en Bogotá, Colombia por Sandra Gil Velas Artesanales. Envíos locales en Bogotá y Sabana y despachos nacionales por Servientrega.'
+    'Elaborado a mano en Bogotá, Colombia por Sandra Gil Velas Artesanales. Entrega estimada: 4 a 6 días hábiles entre elaboración y envío (puede variar según temporada). Envío gratis en Bogotá D.C. y Sabana; despachos nacionales por Servientrega.'
   );
 
   const combined = `${baseDesc} ${details.join(' ')}`.replace(/\s+/g, ' ').trim();

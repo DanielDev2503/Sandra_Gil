@@ -567,7 +567,7 @@ export default function CheckoutPage() {
               </div>
               <p className="text-stone-600 text-[11px] leading-relaxed">
                 <strong>Tiempo total estimado:</strong> {deliveryInfo.totalRangeText} <br />
-                <span className="text-stone-500">(1-2 días elaboración artesanal + {selectedCity.transitDaysText} transporte)</span>
+                <span className="text-stone-600">({deliveryInfo.breakdownText})</span>
               </p>
             </div>
 

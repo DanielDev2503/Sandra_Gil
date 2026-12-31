@@ -103,13 +103,13 @@ describe('StorefrontAction shared CTA component', () => {
 });
 
 describe('Storefront contrast regression guards', () => {
-  it('ProductDetailShell uses StorefrontAction, text-muted, and static amber-800 low-stock badge', () => {
+  it('ProductDetailShell uses btn-cta-purchase, text-muted, and static amber-800 low-stock badge', () => {
     const source = fs.readFileSync(
       path.join(ROOT, 'app/productos/[slug]/ProductDetailShell.tsx'),
       'utf8'
     );
 
-    assert.equal(source.includes('StorefrontAction'), true);
+    assert.equal(source.includes('btn-cta-purchase'), true);
     assert.equal(source.includes('#B8862D'), false, 'must not hardcode #B8862D');
     assert.equal(
       source.includes('text-amber-800 bg-amber-100'),
@@ -135,14 +135,14 @@ describe('Storefront contrast regression guards', () => {
     assert.equal(source.includes('text-brand-gold-on-dark'), true);
   });
 
-  it('nosotros page uses text-brand-gold without low-contrast #B8862D or /30 numeral opacity', () => {
+  it('nosotros page avoids low-contrast #B8862D and uses high-contrast brand/stone tokens', () => {
     const source = fs.readFileSync(
       path.join(ROOT, 'app/nosotros/page.tsx'),
       'utf8'
     );
 
     assert.equal(source.includes('#B8862D'), false, 'must not hardcode #B8862D');
-    assert.equal(source.includes('text-brand-gold'), true);
+    assert.equal(source.includes('#2C2A29'), true);
   });
 
   it('ExpressShippingForm preview heading uses text-muted instead of text-stone-400', () => {

@@ -70,13 +70,13 @@ export default function TerminosCondicionesPage() {
       <section className="space-y-3">
         <h3 className="text-lg font-semibold text-stone-800">5. Envío y Entrega</h3>
         <p className="text-sm leading-relaxed">
-          El envío es <strong>GRATUITO</strong> para todos los pedidos con destino a Bogotá D.C. y municipios aledaños 
-          (Chía, Cajicá, Cota, La Calera, Sopó, Soacha, Zipaquirá). 
-          Los tiempos de entrega estimados son de 1 a 3 días hábiles desde la confirmación del pago.
+          El envío es <strong>GRATUITO ($0 COP)</strong> para todos los pedidos con destino a Bogotá D.C. y 15 municipios de la Sabana 
+          (Chía, Cajicá, Cota, Zipaquirá, Sopó, La Calera, Soacha, Funza, Mosquera, Madrid, Facatativá, Tabio, Tenjo, Tocancipá y Sibaté). 
+          El tiempo estimado de entrega es de <strong>4 a 6 días hábiles</strong> entre elaboración artesanal y envío (puede variar según temporada y volumen de pedidos).
         </p>
         <p className="text-sm leading-relaxed">
           Los productos se despachan con empaque reforzado para garantizar la entrega en perfecto estado. 
-          En caso de daño durante el transporte, el Comprador debe notificarlo dentro de las 24 horas siguientes a la recepción.
+          En caso de daño durante el transporte, el Comprador debe notificarlo dentro de las <strong>48 horas</strong> siguientes a la recepción.
         </p>
       </section>
 

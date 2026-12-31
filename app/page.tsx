@@ -69,6 +69,7 @@ export default async function Home() {
     rawPebeteros,
     rawWaxMelts,
     rawVelasEsculpidas,
+    rawCombos,
     jsonLdProducts,
     resenas,
     rawColecciones,
@@ -80,7 +81,12 @@ export default async function Home() {
       take: CAROUSEL_QUERY_TAKE,
     }),
     prisma.producto.findMany({
-      where: { activo: true, esBajoPedido: false, tipo: 'VELA_ENVASE' },
+      where: {
+        activo: true,
+        esBajoPedido: false,
+        tipo: 'VELA_ENVASE',
+        NOT: { slug: { startsWith: 'combo-' } },
+      },
       select: CAROUSEL_PRODUCT_SELECT,
       orderBy: { nombre: 'asc' },
       take: CAROUSEL_QUERY_TAKE,
@@ -89,6 +95,7 @@ export default async function Home() {
       where: {
         activo: true,
         esBajoPedido: false,
+        NOT: { slug: { startsWith: 'combo-' } },
         OR: [
           { tipo: 'JABON' },
           { nombre: { contains: 'jabon', mode: 'insensitive' } },
@@ -119,6 +126,15 @@ export default async function Home() {
       select: CAROUSEL_PRODUCT_SELECT,
       orderBy: { nombre: 'asc' },
       take: CAROUSEL_QUERY_TAKE,
+    }),
+    prisma.producto.findMany({
+      where: {
+        activo: true,
+        esBajoPedido: false,
+        slug: { in: ['combo-ritual-hogar', 'combo-duo-regalo-bogota', 'combo-spa-botanico'] },
+      },
+      select: CAROUSEL_PRODUCT_SELECT,
+      orderBy: { precio: 'desc' },
     }),
     prisma.producto.findMany({
       where: {
@@ -279,6 +295,7 @@ export default async function Home() {
       <StoreShell
         groupedProducts={groupedProducts}
         masVendidos={masVendidos}
+        combos={rawCombos}
         hasQuizProducts={hasQuizProducts}
         colecciones={coleccionesCuradas}
         categoryOrder={[...categoryOrder]}

@@ -8,7 +8,6 @@ import DisclosureSection from '@/components/ui/DisclosureSection';
 import LiveRegion from '@/components/ui/LiveRegion';
 import { useCartActions } from '@/context/CartContext';
 import {
-  Sparkles,
   Eye,
   X,
   SlidersHorizontal,
@@ -30,6 +29,7 @@ import {
   getCategoryByDbTipo,
   type CategoryConfig,
 } from '@/lib/catalog-config';
+import { getComboMeta } from '@/lib/combos';
 import type { CatalogFacets, CatalogPageResult } from '@/lib/catalog-query';
 
 export type TipoProducto = 'VELA' | 'VELA_ENVASE' | 'VELA_ESCULPIDA' | 'JABON' | 'pebetero' | 'waxmell';
@@ -179,240 +179,131 @@ export const CatalogProductCard = React.memo(function CatalogProductCard({
   product,
   priority = false,
 }: CatalogProductCardProps) {
-  const { addToCart, clearCart } = useCartActions();
-  const router = useRouter();
+  const { addToCart } = useCartActions();
   const [hovered, setHovered] = useState(false);
 
-  // Inicializar aroma: buscar coincidencia con los 28 aromas oficiales o usar el primero recomendado
   const soap = isSoapProduct(product);
   const displayName = formatProductTitle(product.nombre);
-
-  const initialAroma = useMemo(() => {
-    if (soap) return '';
-    if (product.aroma) {
-      const trimmed = product.aroma.trim();
-      const match = AROMAS.find((a) => a.toLowerCase() === trimmed.toLowerCase());
-      if (match) return match;
-      return trimmed;
-    }
-    return AROMAS[0];
-  }, [product.aroma, soap]);
-
-  const [selectedAroma, setSelectedAroma] = useState<string>(initialAroma);
-  const [showOptions, setShowOptions] = useState(false);
+  const combo = getComboMeta(product.slug);
 
   const isOutOfStock = !product.esBajoPedido && typeof product.stock === 'number' && product.stock <= 0;
-  const isLowStock = product.stock > 0 && product.stock <= 10;
+  const isLowStock = !combo && product.stock > 0 && product.stock <= 5;
   const displayImage =
     product.imagenes && product.imagenes.length > 0 ? product.imagenes[0] : product.url_imagen;
 
-  // Añadir al carrito con el aroma seleccionado (en jabones no se exige aroma)
   const handleAddToCart = () => {
-    const effectiveAroma = soap ? '' : selectedAroma || AROMAS[0];
-    if (!soap && !selectedAroma) {
-      setSelectedAroma(effectiveAroma);
-    }
     addToCart(
       {
         ...product,
         nombre: displayName,
         url_imagen: displayImage,
-        aroma: effectiveAroma || null,
+        aroma: soap ? null : product.aroma || AROMAS[0],
       },
       1,
-      effectiveAroma || undefined
+      soap ? undefined : product.aroma || AROMAS[0]
     );
-  };
-
-  // Compra rápida directa
-  const handleBuyNow = () => {
-    clearCart();
-    const effectiveAroma = soap ? '' : selectedAroma || AROMAS[0];
-    if (!soap && !selectedAroma) {
-      setSelectedAroma(effectiveAroma);
-    }
-    addToCart(
-      {
-        ...product,
-        nombre: displayName,
-        url_imagen: displayImage,
-        aroma: effectiveAroma || null,
-      },
-      1,
-      effectiveAroma || undefined
-    );
-    router.push('/checkout');
   };
 
   return (
-    <div
-      className="group bg-white rounded-xl border border-stone-200/70 overflow-hidden flex flex-col justify-between hover:shadow-lg hover:border-brand-gold/40 transition-all duration-300"
+    <article
+      className="group bg-white rounded-xl border border-stone-200/80 overflow-hidden flex flex-col justify-between hover:shadow-md transition-all duration-200"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <div>
-        {/* 1. Imagen con relación aspect-[4/3] y badge de tipo/stock */}
+        {/* 1. Foto limpia (máx. 1 badge discreto en esquina) */}
         <Link
           href={`/productos/${product.slug}`}
           prefetch={false}
-          className="relative aspect-[4/3] w-full block overflow-hidden bg-stone-100 rounded-t-xl"
+          className="relative aspect-square w-full block overflow-hidden bg-[#EFECE6]"
         >
           <SkeletonImage
             src={displayImage ?? ''}
             alt={buildProductImageAlt(product)}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             fill
-            sizes="(max-width: 640px) 18vw, (max-width: 1024px) 16vw, 180px"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             priority={priority}
           />
 
-          {/* Badge de estado / tipo */}
-          <div className="absolute top-2 left-2 z-10 pointer-events-none">
-            {isOutOfStock ? (
-              <span className="bg-rose-700/90 backdrop-blur-xs text-white px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-xs">
-                Agotado
-              </span>
-            ) : isLowStock ? (
-              <span className="bg-amber-700 backdrop-blur-xs text-white px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                Últimas {product.stock}
-              </span>
-            ) : (
-              <span className="bg-white/95 backdrop-blur-xs text-brand-brown border border-brand-gold/30 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
-                <Sparkles className="w-2.5 h-2.5 text-brand-gold shrink-0" />
-                {product.tipo === 'VELA_ENVASE'
-                  ? 'Vela en Envase'
-                  : product.tipo === 'VELA_ESCULPIDA' || product.tipo === 'VELA'
-                    ? 'Vela Esculpida'
-                    : product.tipo?.toLowerCase() === 'pebetero'
-                      ? 'Pebetero'
-                      : product.tipo?.toLowerCase() === 'waxmell'
-                        ? 'Wax Melt'
-                        : soap
-                          ? 'Jabón Artesanal'
-                          : 'Vela Artesanal'}
-              </span>
-            )}
-          </div>
-
-          {/* Chip sutil de temporada */}
-          {product.temporada && (
-            <span className="absolute top-2 right-2 z-10 pointer-events-none text-[9px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-xs text-stone-800 shadow-2xs border border-stone-200/50">
-              {product.temporada === 'navidad' && 'Navidad'}
-              {product.temporada === 'otono' && 'Otoño'}
-              {product.temporada === 'amor_amistad' && 'Amor & Amistad'}
-              {product.temporada === 'primavera' && 'Primavera'}
+          {(isOutOfStock || combo || isLowStock) && (
+            <span
+              className={`absolute top-2.5 left-2.5 z-10 pointer-events-none px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                isOutOfStock
+                  ? 'bg-stone-800 text-white'
+                  : combo
+                  ? 'bg-[#2E4A3B] text-white'
+                  : 'bg-[#F4EFE6]/95 text-[#5C4018] border border-[#B88A32]/40'
+              }`}
+            >
+              {isOutOfStock ? 'Agotado' : combo ? combo.savingsBadge : `Últimas ${product.stock}`}
             </span>
           )}
 
-          {/* Overlay sutil de hover */}
           {hovered && (
-            <div className="absolute inset-0 bg-stone-950/20 backdrop-blur-[1px] hidden sm:flex items-center justify-center">
-              <span className="bg-white text-stone-900 text-xs font-semibold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
-                <Eye className="w-3.5 h-3.5 text-stone-700" /> Ver Detalles
+            <div className="absolute inset-0 bg-stone-950/15 hidden sm:flex items-center justify-center">
+              <span className="bg-white/95 text-[#2C2A29] text-xs font-semibold px-3.5 py-2 rounded-full shadow-sm inline-flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5" /> Ver producto
               </span>
             </div>
           )}
         </Link>
 
-        {/* 2. Cuerpo: Título y Selector de Aroma Inline */}
-        <div className="p-2 sm:p-2.5 pb-1">
+        {/* 2. Título + 3. Precio limpio */}
+        <div className="p-3.5 sm:p-4 space-y-1.5">
           <Link href={`/productos/${product.slug}`} prefetch={false} className="block group/title">
-            <h3 className="font-serif text-xs sm:text-sm font-normal text-stone-900 truncate mb-1 sm:mb-1.5 group-hover/title:text-brand-brown transition duration-200">
+            <h3 className="font-serif text-base text-[#2C2A29] leading-snug line-clamp-2 group-hover/title:text-[#2E4A3B] transition-colors">
               {displayName}
             </h3>
           </Link>
 
-          {/* Selector de Aroma Inline Compacto (Oculto en Jabones Artesanales) */}
-          {soap ? (
-            <p className="text-[10px] sm:text-[11px] text-stone-500 font-light mb-1.5 truncate">
-              Glicerina vegetal · Uso diario
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <p className="font-sans text-base font-semibold text-[#2C2A29] price-tabular">
+              ${(product.precio ?? 0).toLocaleString('es-CO')} COP
             </p>
-          ) : (
-            <div className="mb-1">
-              <label htmlFor={`aroma-${product.id}`} className="sr-only">
-                Selecciona Aroma
-              </label>
-              <select
-                id={`aroma-${product.id}`}
-                aria-label={`Seleccionar aroma para ${displayName}`}
-                value={selectedAroma}
-                onFocus={() => setShowOptions(true)}
-                onMouseEnter={() => setShowOptions(true)}
-                onTouchStart={() => setShowOptions(true)}
-                onChange={(e) => setSelectedAroma(e.target.value)}
-                className="w-full text-[10px] sm:text-xs rounded-full border border-stone-200/90 bg-[#FAF8F5] py-1 px-2 text-stone-700 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors cursor-pointer truncate"
-              >
-                {showOptions ? (
-                  <>
-                    {initialAroma && !AROMAS.some((a) => a.toLowerCase() === initialAroma.toLowerCase()) && (
-                      <option value={initialAroma}>{formatAromaLabel(initialAroma)}</option>
-                    )}
-                    {GROUPED_AROMAS.map(({ family, items }) => (
-                      <optgroup key={family.id} label={family.label}>
-                        {items.map((aroma) => (
-                          <option key={aroma} value={aroma}>
-                            {formatAromaLabel(aroma)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </>
-                ) : (
-                  <option value={selectedAroma}>
-                    {formatAromaLabel(selectedAroma)}
-                  </option>
-                )}
-              </select>
-            </div>
+            {combo && (
+              <span className="text-xs text-stone-500 line-through price-tabular">
+                ${combo.compareAtPrice.toLocaleString('es-CO')}
+              </span>
+            )}
+          </div>
+          {combo && (
+            <p className="text-xs text-[#2E4A3B] font-medium">
+              Ahorras ${combo.savingsAmount.toLocaleString('es-CO')} · {combo.includedItems.length} beneficios
+            </p>
           )}
         </div>
       </div>
 
-      {/* 3. Fila de Precio y Botones de Compra */}
-      <div className="p-2 sm:p-2.5 pt-0 font-sans">
-        <div className="pt-1.5 border-t border-stone-100 flex justify-between items-center mb-1.5">
-          <span className="font-serif text-sm sm:text-base font-semibold tracking-tight text-[#855E16]">
-            ${product.precio?.toLocaleString('es-CO')} COP
-          </span>
-
-          {isOutOfStock ? (
-            <span className="text-[9px] text-red-700 font-bold uppercase tracking-wider">
-              Agotado
-            </span>
-          ) : isLowStock ? (
-            <span className="text-[9px] text-amber-800 font-medium uppercase tracking-wider">
-              Últimas {product.stock}
-            </span>
-          ) : (
-            <span className="text-[9px] text-stone-600 font-medium uppercase tracking-wider">
-              Stock
-            </span>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 gap-1.5">
+      {/* 4. Un único botón claro (Agregar o Elegir aroma) */}
+      <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+        {isOutOfStock ? (
+          <Link
+            href={`/productos/${product.slug}`}
+            prefetch={false}
+            className="w-full min-h-[42px] rounded-full border border-stone-300 text-stone-600 text-sm font-medium inline-flex items-center justify-center"
+          >
+            Agotado
+          </Link>
+        ) : soap ? (
           <button
             type="button"
             onClick={handleAddToCart}
-            disabled={isOutOfStock}
-            className={`rounded-full py-1 px-2 font-semibold text-[9px] sm:text-xs tracking-wider uppercase bg-white border border-stone-300 text-stone-800 hover:border-[#855E16] hover:text-[#855E16] shadow-2xs transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-98 ${isOutOfStock ? 'border-stone-200 text-stone-600 cursor-not-allowed opacity-50' : ''
-              }`}
+            className="w-full min-h-[42px] rounded-full text-sm font-semibold btn-cta-purchase cursor-pointer inline-flex items-center justify-center"
           >
-            Añadir
+            Agregar
           </button>
-          <button
-            type="button"
-            onClick={handleBuyNow}
-            disabled={isOutOfStock}
-            className={`rounded-full py-1 px-2 font-semibold text-[9px] sm:text-xs tracking-wider uppercase text-white bg-[#855E16] hover:bg-[#704E11] active:bg-[#5E420E] shadow-2xs hover:shadow-xs transition-all duration-200 cursor-pointer flex items-center justify-center active:scale-98 ${isOutOfStock ? 'bg-stone-200 text-stone-600 cursor-not-allowed opacity-50' : ''
-              }`}
+        ) : (
+          <Link
+            href={`/productos/${product.slug}`}
+            prefetch={false}
+            className="w-full min-h-[42px] rounded-full text-sm font-semibold btn-cta-purchase inline-flex items-center justify-center"
           >
-            Comprar
-          </button>
-        </div>
+            Elegir aroma
+          </Link>
+        )}
       </div>
-    </div>
+    </article>
   );
 });
 
@@ -423,6 +314,7 @@ interface CatalogUrlParamsSnapshot {
   temporada: string;
   aroma: string;
   material: string;
+  q: string;
   queryString: string;
 }
 
@@ -441,6 +333,7 @@ function CatalogSearchParamsSync({
       temporada: params.get('temporada') || '',
       aroma: params.get('aroma') || '',
       material: params.get('material') || '',
+      q: params.get('q') || '',
       queryString,
     });
   }, [queryString, onSyncParams]);
@@ -461,7 +354,7 @@ export default function CatalogShell({
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(8);
+  const [visibleCount, setVisibleCount] = useState(12);
   const [hasInteracted, setHasInteracted] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
@@ -657,7 +550,7 @@ export default function CatalogShell({
   const lastWrittenQueryRef = useRef<string | null>(null);
 
   const handleSyncFromSearchParams = useCallback(
-    ({ tipo, temporada, aroma, material, queryString }: CatalogUrlParamsSnapshot) => {
+    ({ tipo, temporada, aroma, material, q, queryString }: CatalogUrlParamsSnapshot) => {
       if (lastWrittenQueryRef.current !== null && queryString === lastWrittenQueryRef.current) {
         return;
       }
@@ -671,6 +564,9 @@ export default function CatalogShell({
 
       setSelectedTypes(nextTypes);
       setSelectedTemporada(nextTemp);
+      if (q !== undefined) {
+        setSearchQuery(q);
+      }
       setSelectedAromas(nextAromas);
       setSelectedMaterials(nextMaterials);
       setPriceRange([minPriceAbsolute, maxPriceAbsolute]);
@@ -1146,7 +1042,7 @@ export default function CatalogShell({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Buscar vela o jabón..."
-          className="w-full pl-9 pr-8 py-2 text-xs bg-stone-50 border border-stone-200 rounded-full text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold transition"
+          className="w-full pl-9 pr-8 py-2 text-xs bg-stone-50 border border-stone-200 rounded-lg text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#2E4A3B]/20 focus:border-[#2E4A3B] transition"
         />
         {searchQuery && (
           <button
@@ -1213,11 +1109,13 @@ export default function CatalogShell({
       >
         {[
           { id: 'TODAS', label: 'Todas las Temporadas' },
-          { id: 'navidad', label: 'Navideña ' },
-          { id: 'otono', label: 'Otoño ' },
-          { id: 'amor_amistad', label: 'Amor & Amistad ' },
-          { id: 'primavera', label: 'Primavera ' },
-        ].map((temp) => {
+          { id: 'navidad', label: 'Navideña' },
+          { id: 'otono', label: 'Otoño' },
+          { id: 'amor_amistad', label: 'Amor & Amistad' },
+          { id: 'primavera', label: 'Primavera' },
+        ]
+          .filter((temp) => temp.id === 'TODAS' || (temporadaCounts[temp.id as keyof typeof temporadaCounts] || 0) > 0)
+          .map((temp) => {
           const isSelected = selectedTemporada === temp.id;
           const count = temporadaCounts[temp.id as keyof typeof temporadaCounts] || 0;
           return (
@@ -1227,13 +1125,13 @@ export default function CatalogShell({
               onClick={() => handleSelectTemporada(temp.id)}
               aria-pressed={isSelected}
               className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${isSelected
-                  ? 'bg-amber-50 text-amber-950 font-medium border border-amber-200/80 shadow-2xs'
+                  ? 'bg-[#F4EFE6] text-[#2C2A29] font-semibold border border-[#B88A32]/50'
                   : 'text-stone-600 hover:bg-stone-50 border border-transparent'
                 }`}
             >
               <span className="truncate">{temp.label}</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-amber-200/60 text-amber-900 font-medium' : 'bg-stone-100 text-stone-600'
+                className={`text-[11px] px-1.5 py-0.5 rounded-full price-tabular ${isSelected ? 'bg-[#2E4A3B] text-white font-medium' : 'bg-stone-100 text-stone-600'
                   }`}
               >
                 {count}
@@ -1272,7 +1170,7 @@ export default function CatalogShell({
           step={1000}
           value={priceRange[1]}
           onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
-          className="w-full h-1.5 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600"
+          className="w-full h-1.5 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-[#2E4A3B]"
           aria-label="Precio máximo"
         />
 
@@ -1292,7 +1190,7 @@ export default function CatalogShell({
         )}
       </DisclosureSection>
 
-      {/* ACORDEÓN 3: AROMA */}
+      {/* ACORDEÓN 3: AROMA (Agrupado en 4 familias olfativas) */}
       {aromaList.length > 0 && (
         <DisclosureSection
           title="Aroma"
@@ -1300,42 +1198,58 @@ export default function CatalogShell({
           onToggle={() => toggleSection('aroma')}
           badge={
             selectedAromas.length > 0 ? (
-              <span className="text-[10px] bg-amber-100 text-amber-900 font-bold px-1.5 py-0.2 rounded-full">
+              <span className="text-[11px] bg-[#2E4A3B] text-white font-semibold px-1.5 py-0.5 rounded-full">
                 {selectedAromas.length}
               </span>
             ) : undefined
           }
-          panelClassName="mt-3 space-y-2 max-h-48 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-stone-200 pt-1"
+          panelClassName="mt-3 space-y-3 max-h-64 overflow-y-auto pr-1 pt-1"
         >
-          {aromaList.map(({ name, count }) => {
-            const isChecked = selectedAromas.includes(name);
+          {GROUPED_AROMAS.map(({ family, items }) => {
+            const familyItemsWithCount = items
+              .map((name) => {
+                const match = aromaList.find((a) => normalize(a.name) === normalize(name));
+                return match ? { name: match.name, count: match.count } : null;
+              })
+              .filter((x): x is { name: string; count: number } => Boolean(x && x.count > 0));
+            if (familyItemsWithCount.length === 0) return null;
             return (
-              <label
-                key={name}
-                className="flex items-center justify-between gap-2.5 text-xs text-stone-700 hover:text-stone-950 cursor-pointer group"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => handleToggleAroma(name)}
-                    className="w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500/30 cursor-pointer accent-brand-gold shrink-0"
-                  />
-                  <span className={`truncate ${isChecked ? 'font-semibold text-stone-900' : ''}`}>
-                    {formatAromaLabel(name)}
-                  </span>
-                </div>
-                <span className="text-[11px] font-mono text-stone-600 group-hover:text-stone-800 shrink-0">
-                  ({count})
-                </span>
-              </label>
+              <div key={family.id} className="space-y-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#855E16]">
+                  {family.label}
+                </p>
+                {familyItemsWithCount.map(({ name, count }) => {
+                  const isChecked = selectedAromas.includes(name);
+                  return (
+                    <label
+                      key={name}
+                      className="flex items-center justify-between gap-2 text-xs text-stone-700 hover:text-[#2C2A29] cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleToggleAroma(name)}
+                          className="w-4 h-4 rounded border-stone-300 cursor-pointer accent-[#2E4A3B] shrink-0"
+                        />
+                        <span className={`truncate ${isChecked ? 'font-semibold text-[#2C2A29]' : ''}`}>
+                          {formatAromaLabel(name)}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-stone-500 price-tabular shrink-0">
+                        ({count})
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
             );
           })}
         </DisclosureSection>
       )}
 
-      {/* ACORDEÓN 4: MATERIAL */}
-      {materialList.length > 0 && (
+      {/* ACORDEÓN 4: MATERIAL (Solo mostrar si hay más de 1 material real con productos) */}
+      {materialList.length > 1 && (
         <DisclosureSection
           title="Material"
           open={openSections.material}
@@ -1428,9 +1342,10 @@ export default function CatalogShell({
       <Header />
 
       {/* ── CONTENEDOR PRINCIPAL: TOOLBAR + SIDEBAR + PRODUCTOS ─────────── */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex-1 w-full">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex-1 w-full">
+        <main id="main-content" tabIndex={-1} className="space-y-5">
         {/* Encabezado editorial compacto del catálogo */}
-        <div className="mb-3 pb-2 sm:mb-5 sm:pb-4 border-b border-stone-200/70 space-y-2">
+        <div className="mb-3 pb-2 sm:mb-4 sm:pb-4 border-b border-stone-200/70 space-y-2">
           {lockedCategory && (
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] sm:text-xs text-stone-500 font-sans pb-1">
               <Link href="/" className="hover:text-[#855E16] transition">Inicio</Link>
@@ -1440,59 +1355,58 @@ export default function CatalogShell({
               <span className="text-[#4A3210] font-medium">{lockedCategory.label}</span>
             </nav>
           )}
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#855E16] font-semibold bg-white border border-amber-200/70 rounded-full px-3 py-0.5 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#855E16] shrink-0" aria-hidden="true" />
-            <span>{lockedCategory ? `${lockedCategory.label} · 100% Artesanal Bogotá` : 'Colección Artesanal 100% Cera de Soya'}</span>
-          </span>
-          <h1 className="text-xl sm:text-3xl lg:text-4xl font-serif text-stone-900 leading-tight">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-[#2C2A29] leading-tight">
             {lockedCategory ? (
               lockedCategory.h1
             ) : (
-              <>
-                Catálogo de <span className="italic font-normal text-[#855E16]">Velas Artesanales</span>
-              </>
+              'Catálogo de Velas Artesanales'
             )}
           </h1>
-          <p className="text-xs sm:text-sm lg:text-base text-stone-600 font-light leading-relaxed max-w-3xl">
+          <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl">
             {lockedCategory
               ? lockedCategory.intro
-              : 'Explora nuestra colección de velas aromáticas en envase, velas esculpidas, jabones artesanales, pebeteros y wax melts elaborados a mano en Bogotá con cera de soya 100% natural, flores artesanales y 28 aromas exclusivos.'}
+              : 'Velas aromáticas en envase, velas esculpidas, wax melts, pebeteros y jabones hechos a mano en Bogotá.'}
           </p>
         </div>
 
         {/* Barra superior limpia: Contador General y Botón de Filtros Móvil */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-stone-200/60 mb-5 gap-4">
-          <LiveRegion politeness="polite" role="status" className="flex items-center gap-3">
-            <span className="text-xs sm:text-sm text-stone-500 font-light">
-              Mostrando <strong className="font-semibold text-stone-900">{announcedTotalCount}</strong> de {catalogTotalCount} piezas
+        <div className="flex items-center justify-between pb-3.5 border-b border-stone-200/60 gap-4">
+          <div className="flex items-center gap-3">
+            <span className="text-xs sm:text-sm text-stone-600">
+              Mostrando <strong className="font-semibold text-[#2C2A29] price-tabular">{displayedTotalCount}</strong> de {catalogTotalCount} piezas
             </span>
-          </LiveRegion>
+            <LiveRegion politeness="polite" role="status">
+              <span className="sr-only">
+                Mostrando {announcedTotalCount} de {catalogTotalCount} piezas
+              </span>
+            </LiveRegion>
+          </div>
 
           {/* Botón trigger para Drawer en Móvil (< lg) */}
           <button
             type="button"
             onClick={() => setIsMobileFilterOpen(true)}
-            className="lg:hidden rounded-full bg-stone-900 text-white px-4 py-2 text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 hover:bg-stone-800 transition active:scale-95 shadow-sm cursor-pointer"
+            className="lg:hidden rounded-full bg-[#2C2A29] text-white px-4 py-2 text-xs font-semibold inline-flex items-center gap-2 hover:bg-stone-800 transition cursor-pointer"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#F3D9A4]" />
             <span>Filtros</span>
             {activeFiltersCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-amber-400 text-stone-950 text-[10px] font-bold flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-[#F3D9A4] text-[#2C2A29] text-[10px] font-bold flex items-center justify-center">
                 {activeFiltersCount}
               </span>
             )}
           </button>
         </div>
 
-        {/* Layout en 2 Columnas (Sidebar + Grilla) */}
-        <div className="lg:grid lg:grid-cols-4 lg:gap-7 xl:gap-8 items-start">
+        {/* Layout en 2 Columnas (Sidebar 260px + Grilla) */}
+        <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-7 xl:gap-8 items-start">
           {/* ── SIDEBAR DESKTOP FIJO (STICKY) ───────────────────────────── */}
-          <aside className="hidden lg:block lg:col-span-1 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-3 bg-white/70 backdrop-blur-xs p-5 rounded-2xl border border-stone-200/70 shadow-2xs [scrollbar-width:thin]">
+          <aside className="hidden lg:block sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-3 bg-white/80 backdrop-blur-xs p-5 rounded-xl border border-stone-200/80 [scrollbar-width:thin]">
             {renderFilterContent(desktopSearchId, 'desktop')}
           </aside>
 
-          {/* ── GRILLA PRINCIPAL DE PRODUCTOS A 4 COLUMNAS EN DESKTOP ───── */}
-          <main id="main-content" tabIndex={-1} className="lg:col-span-3 space-y-6">
+          {/* ── GRILLA PRINCIPAL DE PRODUCTOS ───── */}
+          <section className="space-y-6">
             <h2 className="sr-only">Productos del Catálogo</h2>
             {/* Chips de Filtros Activos para remoción rápida */}
             {activeFiltersCount > 0 && (
@@ -1620,7 +1534,7 @@ export default function CatalogShell({
 
             {/* Listado de Productos o Estado Vacío */}
             {filteredAndSortedProducts.length === 0 ? (
-              <div className="text-center py-16 bg-white rounded-2xl border border-stone-200/70 p-8 shadow-xs">
+              <div className="text-center py-16 bg-white rounded-xl border border-stone-200/80 p-8">
                 <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 flex items-center justify-center mx-auto mb-4">
                   <SlidersHorizontal className="w-6 h-6" />
                 </div>
@@ -1633,7 +1547,7 @@ export default function CatalogShell({
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="rounded-full bg-amber-50/90 border border-amber-300/80 text-amber-950 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider hover:bg-amber-100 hover:border-amber-400 hover:shadow-md transition-all active:scale-98 cursor-pointer inline-flex items-center gap-2"
+                  className="rounded-full btn-cta-purchase px-6 py-2.5 text-sm font-semibold cursor-pointer inline-flex items-center gap-2"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-amber-800" />
                   <span>Restablecer todos los filtros</span>
@@ -1643,7 +1557,7 @@ export default function CatalogShell({
               <>
                 {/* Cuadrícula de 4 Columnas en Desktop (`lg:grid-cols-4` o `lg:grid-cols-3 xl:grid-cols-4`) y 2 en Móvil (`grid-cols-2`) */}
                 <div
-                  className={`grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-3.5 xl:gap-4 transition-opacity duration-150 ${isLoadingFilter ? 'opacity-60' : 'opacity-100'}`}
+                  className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5 transition-opacity duration-150 ${isLoadingFilter ? 'opacity-60' : 'opacity-100'}`}
                 >
                   {filteredAndSortedProducts.slice(0, visibleCount).map((product, index) => (
                     <CatalogProductCard
@@ -1686,8 +1600,9 @@ export default function CatalogShell({
                 </div>
               </section>
             )}
-          </main>
+          </section>
         </div>
+        </main>
       </div>
 
       {/* ── 6. DRAWER LATERAL / SLIDE-OVER EN MÓVIL (< lg) ──────────────── */}

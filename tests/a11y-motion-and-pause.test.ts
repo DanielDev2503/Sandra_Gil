@@ -95,25 +95,24 @@ describe('useAutoplayRotation pause state precedence (WCAG 2.2 SC 2.2.2 & 2.3.3)
   });
 });
 
-describe('AnnouncementBar accessible rotation and pause control (WCAG 2.2 SC 2.2.2, 4.1.2, 4.1.3)', () => {
+describe('AnnouncementBar static accessible region (no distracting rotation)', () => {
   const source = fs.readFileSync(path.join(root, 'components/AnnouncementBar.tsx'), 'utf8');
 
-  it('uses useAutoplayRotation and omits aria-live="polite" from the rotating region', () => {
-    assert.equal(source.includes('useAutoplayRotation'), true);
+  it('renders a static role="region" without aria-live="polite" or autoplay timers', () => {
     const regionMatch = source.match(/<div\s+role="region"[\s\S]*?>/);
     assert.ok(regionMatch, 'AnnouncementBar must render role="region" container');
     assert.equal(
       regionMatch[0].includes('aria-live='),
       false,
-      'rotating region must not set aria-live="polite"'
+      'announcement region must not set aria-live="polite"'
     );
+    assert.equal(source.includes('setInterval'), false);
   });
 
-  it('renders a visible keyboard-focusable Pause/Play button with Spanish labels and aria-pressed', () => {
-    assert.equal(source.includes('Pausar avisos'), true);
-    assert.equal(source.includes('Reanudar avisos'), true);
-    assert.equal(source.includes('aria-pressed={isManuallyPaused}'), true);
-    assert.equal(source.includes('min-w-[28px] min-h-[28px]'), true);
+  it('links directly to /envio-express with free shipping and 4–6 days timeline', () => {
+    assert.equal(source.includes('/envio-express'), true);
+    assert.equal(source.includes('FREE_SHIPPING_SHORT_TEXT'), true);
+    assert.equal(source.includes('DELIVERY_TIMELINE_SHORT'), true);
   });
 });
 
@@ -138,9 +137,9 @@ describe('HeroBannerCarousel accessible controls and valid ARIA roles (WCAG 2.2 
   });
 
   it('preserves slide group semantics, non-focusable inactive slide links, and LCP delay', () => {
-    assert.equal(source.includes("role: 'group'"), true);
-    assert.equal(source.includes("'aria-roledescription': 'slide'"), true);
-    assert.equal(source.includes("'aria-hidden': !isActive"), true);
+    assert.equal(source.includes('role="group"'), true);
+    assert.equal(source.includes('aria-roledescription="slide"'), true);
+    assert.equal(source.includes('aria-hidden={!isActive}'), true);
     assert.equal(source.includes('tabIndex={isActive ? 0 : -1}'), true);
     assert.equal(source.includes('INITIAL_AUTOPLAY_DELAY = 25000'), true);
   });

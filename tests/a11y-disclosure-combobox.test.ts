@@ -63,24 +63,15 @@ describe('Header desktop disclosure navigation (WCAG 2.1.1 & 4.1.2)', () => {
     assert.equal(headerSource.includes('role="button"'), false, 'Header must use native <button>, not div role="button"');
   });
 
-  it('uses native disclosure buttons with aria-expanded, aria-controls, and keyboard handlers for Catalogo and Velas', () => {
+  it('uses native disclosure button with aria-expanded, aria-controls, and keyboard handlers for Catalogo', () => {
     assert.match(headerSource, /id="catalog-disclosure-button"/);
     assert.match(headerSource, /aria-controls="catalog-disclosure-panel"/);
     assert.match(headerSource, /aria-expanded=\{catalogDropdownOpen\}/);
-    assert.match(headerSource, /id="velas-disclosure-button"/);
-    assert.match(headerSource, /aria-controls="velas-disclosure-panel"/);
-    assert.match(headerSource, /aria-expanded=\{velasFlyoutOpen\}/);
-    assert.match(headerSource, /velasToggleRef\.current\?\.focus\(\)/);
     assert.match(headerSource, /catalogToggleRef\.current\?\.focus\(\)/);
     assert.equal(
       headerSource.includes('group-focus-within:visible'),
       false,
       'Catalogo visibility must be synchronized with React state, not CSS group-focus-within'
-    );
-    assert.equal(
-      headerSource.includes('group-focus-within/sub:visible'),
-      false,
-      'Velas flyout visibility must be synchronized with React state, not CSS group-focus-within'
     );
   });
 });
@@ -134,8 +125,9 @@ describe('Global focus-visible tokens and control focus indicators (WCAG 2.4.7)'
     const carouselSource = fs.readFileSync(path.join(root, 'components/HomeTypeCarousels.tsx'), 'utf8');
     const detailSource = fs.readFileSync(path.join(root, 'app/productos/[slug]/ProductDetailShell.tsx'), 'utf8');
 
-    const ringClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2';
-    assert.equal(carouselSource.split(ringClass).length - 1 >= 2, true, 'Both carousel arrows must have focus-visible ring');
-    assert.equal(detailSource.split(ringClass).length - 1 >= 2, true, 'Base and variation thumbnail buttons must have focus-visible ring');
+    const carouselRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2';
+    const detailRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E4A3B] focus-visible:ring-offset-2';
+    assert.equal(carouselSource.split(carouselRing).length - 1 >= 2, true, 'Both carousel arrows must have focus-visible ring');
+    assert.equal(detailSource.split(detailRing).length - 1 >= 2, true, 'Base and variation thumbnail buttons must have focus-visible ring');
   });
 });

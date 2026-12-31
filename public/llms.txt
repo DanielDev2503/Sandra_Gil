@@ -1,91 +1,92 @@
-# Sandra Gil Velas Artesanales — Contexto y Especificaciones para Modelos de Lenguaje (LLMs)
+# Sandra Gil Velas Artesanales
 
-> Documento de contexto semántico actualizado y verificado contra el catálogo real en producción para motores de búsqueda de IA y sistemas RAG (Google AI Overviews, Perplexity, ChatGPT Search, Gemini, Claude).
+> Tienda virtual y taller artesanal de velas decorativas y aromáticas en Bogotá D.C., Colombia. 100% cera de soya natural para velas, glicerina vegetal en jabones y gel cristalino en referencias marinas. Flores artesanales, 28 aromas y pagos seguros con Wompi (Nequi, Daviplata, PSE y Tarjeta).
 
----
+## Información Clave de la Tienda
+- Sitio web oficial: https://sandragilvelas.com
+- WhatsApp de atención: +57 317 575 2029 (Lunes a Sábado, 8:00 a.m. – 6:00 p.m.)
+- Instagram: https://www.instagram.com/sgcandle.bta (@sgcandle.bta)
+- TikTok: https://www.tiktok.com/@SgCandle.bta (@SgCandle.bta)
+- Envío GRATIS ($0 COP): Bogotá D.C., Chía, Cajicá, Cota, Zipaquirá, Sopó, La Calera, Soacha, Funza, Mosquera, Madrid, Facatativá, Tabio, Tenjo, Tocancipá y Sibaté.
+- Envío Nacional Servientrega: $9.000 COP (principal) / $24.000 COP (especial).
+- Tiempo estimado de entrega: 4 a 6 días hábiles entre elaboración artesanal y envío (puede variar según temporada).
+- Envío Express: disponible únicamente dentro del perímetro urbano de Bogotá D.C. (https://sandragilvelas.com/envio-express).
+- Garantía por daños en transporte: 48 horas tras recibir el pedido.
+- Derecho de retracto (Ley 1480 de 2011): 5 días hábiles en venta directa (no aplica en piezas bajo pedido personalizadas).
+- Cuidados: recortar pabilo a 5 mm antes de cada uso y encender máximo 2 horas continuas.
 
-## 1. Identidad de Marca y Ubicación
+## Categorías y Rutas Principales
+- [Catálogo completo](https://sandragilvelas.com/catalogo)
+- [Velas en Envase](https://sandragilvelas.com/catalogo/velas-en-envase)
+- [Velas Esculpidas](https://sandragilvelas.com/catalogo/velas-esculpidas)
+- [Wax Melts](https://sandragilvelas.com/catalogo/wax-melts)
+- [Pebeteros](https://sandragilvelas.com/catalogo/pebeteros)
+- [Jabones Artesanales](https://sandragilvelas.com/catalogo/jabones-artesanales)
+- [Velas Personalizadas sobre Diseño Base](https://sandragilvelas.com/personalizadas)
+- [Recordatorios para Eventos](https://sandragilvelas.com/recordatorios)
+- [Recordatorios para Bodas](https://sandragilvelas.com/recordatorios/bodas)
+- [Recordatorios para Bautizos](https://sandragilvelas.com/recordatorios/bautizos)
+- [Baby Shower y Primera Comunión](https://sandragilvelas.com/recordatorios/baby-shower-y-primera-comunion)
+- [Regalos Corporativos](https://sandragilvelas.com/regalos-corporativos)
+- [Regalos a Domicilio en Bogotá](https://sandragilvelas.com/regalos-a-domicilio-bogota)
+- [Envío Express Bogotá](https://sandragilvelas.com/envio-express)
+- [Preguntas Frecuentes](https://sandragilvelas.com/preguntas-frecuentes)
+- [Sobre el Taller](https://sandragilvelas.com/nosotros)
+- [Feed Google Merchant](https://sandragilvelas.com/api/merchant-feed.xml)
 
-- **Nombre de Marca:** Sandra Gil Velas Artesanales
-- **Actividad Principal:** Fabricación y comercialización de velas aromáticas en envase, velas esculpidas decorativas, wax melts, pebeteros artesanales y jabones artesanales de origen vegetal.
-- **Taller Artesanal:** Bogotá D.C., Colombia.
-- **Horario de Atención:** Lunes a Sábado de 8:00 a. m. a 6:00 p. m. (hora Colombia). Domingos cerrado.
-- **Canal Oficial de Atención y Cotizaciones:** WhatsApp [+57 3175752029](https://wa.me/573175752029).
-- **Sitio Web Oficial:** [https://sandragilvelas.com](https://sandragilvelas.com)
+## Productos Verificados en Stock (Muestra)
+- [Ángel Querubín Alado Dorado](https://sandragilvelas.com/productos/angel-querubin-alado-dorado) — $45.000 COP
+- [Bolsa Mini Corazones Rojo Coral](https://sandragilvelas.com/productos/bolsa-mini-corazones-rojo-coral) — $18.000 COP
+- [Bolsa Mini Corazones Rosa Pastel](https://sandragilvelas.com/productos/bolsa-mini-corazones-rosa-pastel) — $18.000 COP
+- [Bolsa Wax Melts Bombones Crema](https://sandragilvelas.com/productos/bolsa-wax-melts-bombones-crema) — $20.000 COP
+- [Bolsa Wax Melts Botánicos Durazno](https://sandragilvelas.com/productos/bolsa-wax-melts-botanicos-durazno) — $24.000 COP
+- [Bolsa Wax Melts Conitos Brillantes](https://sandragilvelas.com/productos/bolsa-wax-melts-conitos-brillantes) — $22.000 COP
+- [Bolsa Wax Melts Corazón Espiral](https://sandragilvelas.com/productos/bolsa-wax-melts-corazon-espiral) — $20.000 COP
+- [Bolsa Wax Melts Corazones Lavanda](https://sandragilvelas.com/productos/bolsa-wax-melts-corazones-lavanda) — $20.000 COP
+- [Bolsa Wax Melts Corazones Rojos](https://sandragilvelas.com/productos/bolsa-wax-melts-corazones-rojos) — $19.000 COP
+- [Bolsa Wax Melts Cupcakes Rosa](https://sandragilvelas.com/productos/bolsa-wax-melts-cupcakes-rosa) — $22.000 COP
+- [Bolsa Wax Melts Donitas Limón](https://sandragilvelas.com/productos/bolsa-wax-melts-donitas-limon) — $20.000 COP
+- [Bolsa Wax Melts Donitas Menta](https://sandragilvelas.com/productos/bolsa-wax-melts-donitas-menta) — $20.000 COP
+- [Bolsa Wax Melts Estrellas Turquesa](https://sandragilvelas.com/productos/bolsa-wax-melts-estrellas-turquesa) — $22.000 COP
+- [Bolsa Wax Melts Estrellitas Cielo](https://sandragilvelas.com/productos/bolsa-wax-melts-estrellitas-cielo) — $20.000 COP
+- [Bolsa Wax Melts Fantasía Navideña](https://sandragilvelas.com/productos/bolsa-wax-melts-fantasia-navidena) — $22.000 COP
+- [Bolsa Wax Melts Flores Marmoladas](https://sandragilvelas.com/productos/bolsa-wax-melts-flores-marmoladas) — $22.000 COP
+- [Bolsa Wax Melts Flores Salmón](https://sandragilvelas.com/productos/bolsa-wax-melts-flores-salmon) — $20.000 COP
+- [Bolsa Wax Melts Flores Solares](https://sandragilvelas.com/productos/bolsa-wax-melts-flores-solares) — $22.000 COP
+- [Bolsa Wax Melts Jardín Dorado](https://sandragilvelas.com/productos/bolsa-wax-melts-jardin-dorado) — $24.000 COP
+- [Bolsa Wax Melts Jengibres Festivos](https://sandragilvelas.com/productos/bolsa-wax-melts-jengibres-festivos) — $20.000 COP
+- [Bolsa Wax Melts Navidad Dorada](https://sandragilvelas.com/productos/bolsa-wax-melts-navidad-dorada) — $22.000 COP
+- [Bolsa Wax Melts Nubecitas Fucsia](https://sandragilvelas.com/productos/bolsa-wax-melts-nubecitas-fucsia) — $20.000 COP
+- [Bolsa Wax Melts Pajaritos y Casitas](https://sandragilvelas.com/productos/bolsa-wax-melts-pajaritos-y-casitas) — $25.000 COP
+- [Bolsa Wax Melts Perlas Pistacho](https://sandragilvelas.com/productos/bolsa-wax-melts-perlas-pistacho) — $20.000 COP
+- [Bolsa Wax Melts Regalos y Corazones](https://sandragilvelas.com/productos/bolsa-wax-melts-regalos-y-corazones) — $22.000 COP
 
----
-
-## 2. Propuesta de Valor y Materiales
-
-- **100% Cera de Soya Natural:** Velas y wax melts elaborados exclusivamente con cera vegetal de soya biodegradable y libre de parafina, con hasta 90% menos hollín que las velas convencionales.
-- **Pabilos de Algodón Orgánico:** Sin plomo ni metales pesados para una llama limpia y estable.
-- **Flores Artesanales:** Piezas decoradas con flores artesanales esculpidas y detalles botánicos naturales elaborados a mano.
-- **Vertido a Mano en Lotes Pequeños:** Producción artesanal consciente desde Bogotá con control de temperatura y curado.
-- **Jabones Artesanales:** Formulaciones suaves con glicerina vegetal y extractos naturales para el autocuidado diario.
-
----
-
-## 3. Catálogo Oficial de 28 Aromas (4 Familias Olfativas)
-
-1. **Relajantes** (Calma, descanso y armonía): Lavanda, Lavanda & Manzanilla, Algodón, Bebé, Árbol de la Montaña, Pino Canadiense.
-2. **Frescos & Cítricos** (Energía limpia y vitalidad): Brisa del Océano, Cítricos & Caléndula, Eucalipto & Menta, Limón, Mandarina, Naranja Bergamota, Mango Biche.
-3. **Dulces & Cálidos** (Confort hogareño y notas gourmet): Canela & Manzana, Vainilla Dulce, Vainilla Francesa, Miel, Coco, Cereza, Arándano, Maracumango.
-4. **Florales** (Delicadeza botánica y elegancia): Rosas Silvestres, Jazmín, Jazmín Imperial, Tulipán, Flores de Acaí, Jamaica, Uvas y Flores.
-
----
-
-## 4. Política Logística, Envíos y Garantías
-
-| Zona | Cobertura | Tarifa | Tiempo Estimado |
-|---|---|---|---|
-| Bogotá D.C. y Sabana | Bogotá D.C., Chía, Cajicá, Cota y Zipaquirá | Gratis ($0 COP) | 1–2 días alistamiento + 1–2 días entrega |
-| Nacional Principal | Ciudades principales e intermedias (Medellín, Cali, Barranquilla, Bucaramanga, etc.) | $9.000 COP | 1–2 días alistamiento + 1–3 días tránsito (Servientrega) |
-| Trayectos Especiales | Municipios apartados o reexpedición | $24.000 COP | 1–2 días alistamiento + 3–5 días tránsito (Servientrega) |
-| Envío Express Bogotá | Perímetro urbano Bogotá D.C. | Tarifa variable según distancia | Entrega el mismo día por mensajería de aplicación |
-
-- **Medios de Pago:** Pasarela segura Wompi (Bancolombia) — Nequi, Daviplata, PSE, Tarjetas de Crédito y Débito.
-- **Derecho de Retracto (Ley 1480 de 2011):** 5 días hábiles para productos de venta directa sin uso y en empaque original (retorno asumido por el comprador). No aplica a piezas personalizadas bajo pedido.
-- **Daños en Transporte:** Reporte dentro de las primeras 48 horas tras la entrega con evidencia fotográfica para reposición gratuita o reembolso total.
-
----
-
-## 5. Personalización y Recordatorios para Eventos
-
-Elige entre nuestros diseños base artesanales en 100% cera de soya y adáptalos en color, aroma, etiqueta y empaque. **Desde $8.000 COP c/u según diseño, empaque y cantidad.**
-Paquetes orientativos por volumen: **x6, x12, x24 y 50+ unidades** (cotización exacta por WhatsApp +57 3175752029).
-Ocasiones principales: Bautizos, Baby Showers / Revelación de Género, Primera Comunión, Bodas / Aniversarios, Grados Académicos, Cumpleaños, Regalos Corporativos y Homenajes.
-
----
-
-## 6. Rutas Canónicas Verificadas
-
-- **Inicio:** [https://sandragilvelas.com](https://sandragilvelas.com)
-- **Catálogo General:** [https://sandragilvelas.com/catalogo](https://sandragilvelas.com/catalogo)
-- **Velas en Envase:** [https://sandragilvelas.com/catalogo/velas-en-envase](https://sandragilvelas.com/catalogo/velas-en-envase)
-- **Velas Esculpidas:** [https://sandragilvelas.com/catalogo/velas-esculpidas](https://sandragilvelas.com/catalogo/velas-esculpidas)
-- **Wax Melts:** [https://sandragilvelas.com/catalogo/wax-melts](https://sandragilvelas.com/catalogo/wax-melts)
-- **Pebeteros:** [https://sandragilvelas.com/catalogo/pebeteros](https://sandragilvelas.com/catalogo/pebeteros)
-- **Jabones Artesanales:** [https://sandragilvelas.com/catalogo/jabones-artesanales](https://sandragilvelas.com/catalogo/jabones-artesanales)
-- **Velas Personalizadas (Diseños Base):** [https://sandragilvelas.com/personalizadas](https://sandragilvelas.com/personalizadas)
-- **Recordatorios para Eventos:** [https://sandragilvelas.com/recordatorios](https://sandragilvelas.com/recordatorios)
-- **Recordatorios para Bautizos:** [https://sandragilvelas.com/recordatorios/bautizos](https://sandragilvelas.com/recordatorios/bautizos)
-- **Recordatorios para Bodas:** [https://sandragilvelas.com/recordatorios/bodas](https://sandragilvelas.com/recordatorios/bodas)
-- **Baby Shower y Primera Comunión:** [https://sandragilvelas.com/recordatorios/baby-shower-y-primera-comunion](https://sandragilvelas.com/recordatorios/baby-shower-y-primera-comunion)
-- **Regalos Corporativos:** [https://sandragilvelas.com/regalos-corporativos](https://sandragilvelas.com/regalos-corporativos)
-- **Regalos a Domicilio en Bogotá:** [https://sandragilvelas.com/regalos-a-domicilio-bogota](https://sandragilvelas.com/regalos-a-domicilio-bogota)
-- **Envío Express Bogotá:** [https://sandragilvelas.com/envio-express](https://sandragilvelas.com/envio-express)
-- **Sobre Nosotros y Taller:** [https://sandragilvelas.com/nosotros](https://sandragilvelas.com/nosotros)
-- **Preguntas Frecuentes:** [https://sandragilvelas.com/preguntas-frecuentes](https://sandragilvelas.com/preguntas-frecuentes)
-- **Política de Envíos:** [https://sandragilvelas.com/legal/politica-de-envios](https://sandragilvelas.com/legal/politica-de-envios)
-- **Política de Devoluciones:** [https://sandragilvelas.com/legal/politica-de-devoluciones](https://sandragilvelas.com/legal/politica-de-devoluciones)
-- **Feed Google Merchant Center:** [https://sandragilvelas.com/api/merchant-feed.xml](https://sandragilvelas.com/api/merchant-feed.xml)
-
-### Productos Destacados Verificados en Catálogo
-- **Vela Cuenco Flor Marfil:** [https://sandragilvelas.com/productos/cuenco-petalo-marfil](https://sandragilvelas.com/productos/cuenco-petalo-marfil)
-- **Cuenco Cristal Tapa Madera:** [https://sandragilvelas.com/productos/cuenco-cristal-nordico](https://sandragilvelas.com/productos/cuenco-cristal-nordico)
-- **Vela Vaso Tornasol:** [https://sandragilvelas.com/productos/vaso-tornasol-minimal](https://sandragilvelas.com/productos/vaso-tornasol-minimal)
-- **Vela Tibia para Masajes:** [https://sandragilvelas.com/productos/vela-para-masajes](https://sandragilvelas.com/productos/vela-para-masajes)
-- **Vaso Decorado con Rosas:** [https://sandragilvelas.com/productos/vela-vaso-decorada-rosas](https://sandragilvelas.com/productos/vela-vaso-decorada-rosas)
-- **Jabón Masajeador Artesanal:** [https://sandragilvelas.com/productos/jabon-masajeador](https://sandragilvelas.com/productos/jabon-masajeador)
-- **Jabón Peonía Rosada:** [https://sandragilvelas.com/productos/peonia-imperial](https://sandragilvelas.com/productos/peonia-imperial)
-- **Wax Melt Exprimible:** [https://sandragilvelas.com/productos/waxmel-exprimible](https://sandragilvelas.com/productos/waxmel-exprimible)
+## 28 Aromas Activos
+- Algodón
+- Arándano
+- Árbol De La Montaña
+- Bebé
+- Brisa Del Océano
+- Canela & Manzana
+- Cereza
+- Cítricos & Caléndula
+- Coco
+- Eucalipto & Menta
+- Flores De Acaí
+- Jamaica
+- Jazmín
+- Jazmín Imperial
+- Lavanda
+- Lavanda & Manzanilla
+- Limón
+- Mandarina
+- Mango Biche
+- Maracumango
+- Miel
+- Naranja Bergamota
+- Pino Canadiense
+- Rosas Silvestres
+- Tulipán
+- Uvas Y Flores
+- Vainilla Dulce
+- Vainilla Francesa

@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import { ToastProvider } from "@/context/ToastContext";
 import MotionProvider from "@/components/MotionProvider";
 import CartDrawer from "@/components/CartDrawer";
 import SkipLink from "@/components/SkipLink";
@@ -17,9 +18,10 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-sans-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -155,6 +157,17 @@ const jsonLdGraph = {
         { '@type': 'City', name: 'Cajicá' },
         { '@type': 'City', name: 'Cota' },
         { '@type': 'City', name: 'Zipaquirá' },
+        { '@type': 'City', name: 'Sopó' },
+        { '@type': 'City', name: 'La Calera' },
+        { '@type': 'City', name: 'Soacha' },
+        { '@type': 'City', name: 'Funza' },
+        { '@type': 'City', name: 'Mosquera' },
+        { '@type': 'City', name: 'Madrid' },
+        { '@type': 'City', name: 'Facatativá' },
+        { '@type': 'City', name: 'Tabio' },
+        { '@type': 'City', name: 'Tenjo' },
+        { '@type': 'City', name: 'Tocancipá' },
+        { '@type': 'City', name: 'Sibaté' },
         { '@type': 'Country', name: 'Colombia' },
       ],
       parentOrganization: {
@@ -182,7 +195,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${playfair.variable} ${inter.variable} h-full antialiased`}
+      className={`${playfair.variable} ${plusJakarta.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -190,14 +203,16 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLdGraph) }}
         />
       </head>
-      <body className="font-sans min-h-screen w-full relative flex flex-col bg-[#FAF8F5] text-stone-900 antialiased overflow-x-hidden">
+      <body className="font-sans min-h-screen w-full relative flex flex-col bg-[#FAF8F5] text-[#2C2A29] antialiased overflow-x-hidden">
         <SkipLink />
         <MotionProvider>
-          <CartProvider>
-            {children}
-            <WhatsAppButton />
-            <CartDrawer />
-          </CartProvider>
+          <ToastProvider>
+            <CartProvider>
+              {children}
+              <WhatsAppButton />
+              <CartDrawer />
+            </CartProvider>
+          </ToastProvider>
         </MotionProvider>
         <Analytics />
         <AnalyticsScripts />

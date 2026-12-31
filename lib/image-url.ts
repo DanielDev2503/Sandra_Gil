@@ -19,6 +19,7 @@ export function formatSupabaseUrl(url?: string | null): string {
     cleanUrl.startsWith('https://') ||
     cleanUrl.startsWith('data:') ||
     cleanUrl.startsWith('/logo') ||
+    cleanUrl.startsWith('/images/') ||
     cleanUrl.startsWith('/favicon') ||
     cleanUrl.startsWith('/icon')
   ) {

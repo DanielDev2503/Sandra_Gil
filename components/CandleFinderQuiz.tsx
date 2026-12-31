@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import SkeletonImage from '@/components/SkeletonImage';
 import { useCartActions } from '@/context/CartContext';
 import {
@@ -88,21 +88,17 @@ export default function CandleFinderQuiz() {
   return (
     <section
       aria-labelledby="candle-finder-heading"
-      className="bg-[#F4EFE6]/70 border-y border-[#B88A32]/25 py-10 sm:py-12"
+      className="bg-white border-b border-stone-200/70 py-10 sm:py-12"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border border-[#B88A32]/30 shadow-xs p-5 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-200/70 mb-5">
+        <div className="bg-[#FAF8F5] rounded-2xl border border-stone-200/90 p-5 sm:p-7">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-200/80 mb-5">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] font-semibold text-[#855E16]">
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Buscador Guiado · 3 pasos</span>
-              </span>
               <h2
                 id="candle-finder-heading"
-                className="text-xl sm:text-2xl font-serif text-[#4A3210] mt-0.5"
+                className="text-xl sm:text-2xl font-serif text-[#2C2A29]"
               >
-                Encuentra tu vela o aroma ideal
+                ¿Indeciso? Te ayudamos en 3 pasos
               </h2>
             </div>
 
@@ -363,9 +359,9 @@ export default function CandleFinderQuiz() {
                               soap ? undefined : p.aroma || undefined
                             )
                           }
-                          className="rounded-full py-2 px-2 text-[10px] font-semibold uppercase tracking-wider bg-[#855E16] hover:bg-[#5C4018] text-white cursor-pointer"
+                          className="rounded-full py-2 px-2 text-xs font-semibold btn-cta-purchase cursor-pointer"
                         >
-                          Añadir
+                          Agregar
                         </button>
                       </div>
                     </div>

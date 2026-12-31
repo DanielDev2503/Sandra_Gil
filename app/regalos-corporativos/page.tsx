@@ -45,14 +45,20 @@ export default async function RegalosCorporativosPage() {
     take: 16,
   });
 
+  const validPrices = products
+    .map((p) => p.precio)
+    .filter((pr): pr is number => typeof pr === 'number' && pr > 0);
+  const minPrice = validPrices.length > 0 ? Math.min(...validPrices) : 8000;
+  const formattedMinPrice = `$${minPrice.toLocaleString('es-CO')} COP`;
+
   return (
     <OccasionLanding
       slugPath="/regalos-corporativos"
       breadcrumbLabel="Regalos Corporativos"
       kicker="Empresas · Marcas · Eventos Corporativos"
       h1="Regalos Corporativos con Velas Artesanales en Bogotá"
-      intro="Sorprende a clientes, aliados y colaboradores con detalles sensoriales memorables en 100% cera de soya natural. Personalizamos nuestros diseños base con el logotipo, paleta de colores y aroma insignia de tu marca."
-      badgeText="Desde $8.000 COP c/u según diseño, empaque y cantidad · Cotización empresarial por WhatsApp"
+      intro="Sorprende a clientes, aliados y colaboradores con detalles sensoriales en 100% cera de soya natural. Personalizamos nuestros diseños base con el logotipo, paleta de colores y aroma de tu marca."
+      badgeText={`Desde ${formattedMinPrice} c/u según diseño, empaque y cantidad · Cotización empresarial por WhatsApp`}
       whatsappContext="Hola Sandra, quiero cotizar regalos corporativos en velas artesanales para mi empresa."
       benefits={[
         {

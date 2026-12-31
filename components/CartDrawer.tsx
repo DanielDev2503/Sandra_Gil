@@ -116,7 +116,7 @@ export default function CartDrawer() {
                 <Link
                   href="/catalogo"
                   onClick={() => closeCart()}
-                  className="rounded-full bg-stone-900 text-white px-6 py-2.5 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-stone-800 transition-all inline-flex items-center justify-center gap-2 shadow-sm"
+                  className="rounded-full btn-cta-purchase px-6 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm"
                 >
                   Explorar Catálogo &rarr;
                 </Link>
@@ -181,7 +181,7 @@ export default function CartDrawer() {
 
                       {/* Price and delete button */}
                       <div className="flex items-center gap-3">
-                        <span className="text-sm font-semibold text-brand-brown font-serif">
+                        <span className="text-sm font-semibold text-[#2C2A29] font-sans price-tabular">
                           ${(item.precio * item.cantidad).toLocaleString('es-CO')} COP
                         </span>
                         <button
@@ -244,7 +244,7 @@ export default function CartDrawer() {
                               u.aroma || undefined
                             );
                           }}
-                          className="shrink-0 px-3 py-1.5 rounded-full bg-[#F4EFE6] hover:bg-[#855E16] hover:text-white border border-[#B88A32]/40 text-[#4A3210] text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
+                          className="shrink-0 px-3 py-1.5 rounded-full bg-[#2E4A3B] hover:bg-[#233A2E] text-white text-xs font-semibold transition cursor-pointer"
                         >
                           + Añadir
                         </button>
@@ -267,21 +267,33 @@ export default function CartDrawer() {
               </div>
 
               {/* Shipping info */}
-              <div className="flex items-center gap-2 text-[11px] text-[#4A3210] font-sans bg-[#F4EFE6] p-2.5 rounded-lg border border-[#B88A32]/30">
-                <Truck className="w-4 h-4 text-[#855E16] shrink-0" />
-                <span>
-                  <strong>Envío GRATIS ($0 COP)</strong> en Bogotá y Sabana · Nacional $9.000 COP.
-                </span>
+              <div className="flex items-start gap-2 text-xs text-[#2C2A29] font-sans bg-[#F4EFE6] p-3 rounded-lg border border-[#B88A32]/30">
+                <Truck className="w-4 h-4 text-[#855E16] shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <p>
+                    <strong>Envío GRATIS ($0 COP)</strong> en Bogotá y Sabana · Nacional desde $9.000 COP.
+                  </p>
+                  <p className="text-[11px] text-stone-600">
+                    Entrega: 4 a 6 días hábiles entre elaboración y envío (según temporada).{' '}
+                    <Link
+                      href="/envio-express"
+                      onClick={() => closeCart()}
+                      className="underline font-semibold text-[#5C4018] hover:text-[#2E4A3B]"
+                    >
+                      ¿Lo necesitas hoy en Bogotá?
+                    </Link>
+                  </p>
+                </div>
               </div>
 
               {/* Trust Badges */}
-              <div className="grid grid-cols-2 gap-2 text-[10px] text-stone-600 font-sans">
-                <div className="flex items-center gap-1.5 bg-amber-50/60 border border-brand-gold/20 p-2 rounded-sm">
-                  <Lock className="w-3.5 h-3.5 text-brand-gold shrink-0" />
+              <div className="grid grid-cols-2 gap-2 text-[11px] text-stone-700 font-sans">
+                <div className="flex items-center gap-1.5 bg-[#FAF8F5] border border-stone-200 p-2 rounded-lg">
+                  <Lock className="w-3.5 h-3.5 text-[#855E16] shrink-0" />
                   <span className="font-medium">Pago Seguro Wompi</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-amber-50/60 border border-brand-gold/20 p-2 rounded-sm">
-                  <ShieldCheck className="w-3.5 h-3.5 text-brand-gold shrink-0" />
+                <div className="flex items-center gap-1.5 bg-[#FAF8F5] border border-stone-200 p-2 rounded-lg">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#855E16] shrink-0" />
                   <span className="font-medium">Empaque Protegido</span>
                 </div>
               </div>
@@ -293,9 +305,9 @@ export default function CartDrawer() {
                     trackCtaIntent('cart_proceed_checkout', '/checkout');
                     closeCart();
                   }}
-                  className="w-full block text-center py-3.5 bg-brand-brown hover:bg-brand-gold text-white font-semibold text-xs uppercase tracking-widest transition-all duration-300 shadow-md hover:shadow-lg font-sans rounded-full cursor-pointer active:scale-98"
+                  className="w-full block text-center py-3.5 min-h-[48px] text-sm font-semibold btn-cta-purchase shadow-sm font-sans rounded-full cursor-pointer"
                 >
-                  Proceder al Checkout
+                  Ir a pagar ahora
                 </Link>
                 <a
                   href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(

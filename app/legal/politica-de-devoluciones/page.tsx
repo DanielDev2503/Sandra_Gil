@@ -259,7 +259,7 @@ export default function PoliticaDevolucionesPage() {
             <ul className="space-y-1.5 list-disc pl-5">
               <li>Deterioro o derretimiento provocado por exposición a fuentes externas de calor o luz solar directa.</li>
               <li>Accidentes caseros, golpes, caídas o manipulación inadecuada posterior a la entrega.</li>
-              <li>Hollín o quemado irregular derivado de no recortar la mecha a 5 mm antes de encender, dejar la vela expuesta a corrientes de aire fuertes o exceder el tiempo continuo de quemado sugerido (máximo 3-4 horas continuas).</li>
+              <li>Hollín o quemado irregular derivado de no recortar la mecha a 5 mm antes de encender, dejar la vela expuesta a corrientes de aire fuertes o exceder el tiempo continuo de quemado sugerido (máximo 2 horas continuas).</li>
             </ul>
           </div>
         </section>

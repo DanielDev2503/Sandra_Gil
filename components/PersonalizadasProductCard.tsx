@@ -103,9 +103,9 @@ export default function PersonalizadasProductCard({
           />
         </ProductCardMedia>
 
-        {/* Título limpio */}
+        {/* Título limpio en hasta 2 líneas (sin corte brusco) */}
         <Link href={`/productos/${product.slug}`} prefetch={false} className="block group/title">
-          <h3 className="font-serif text-xs sm:text-sm text-stone-900 truncate mb-1.5 group-hover/title:text-brand-brown transition-colors">
+          <h3 className="font-serif text-sm sm:text-[0.95rem] text-[#2C2A29] leading-snug line-clamp-2 min-h-[2.45rem] mb-1.5 group-hover/title:text-[#2E4A3B] transition-colors">
             {displayName}
           </h3>
         </Link>
@@ -168,12 +168,13 @@ export default function PersonalizadasProductCard({
         </select>
       </div>
 
-      {/* Botón de Acción Cotiza por WhatsApp */}
+      {/* Botón de Acción Cotizar (texto corto sin truncado en móvil) */}
       <div className="pt-1 border-t border-stone-100">
         <WhatsAppQuoteLink
           href={waLink}
-          label={isRecordatorioMode ? 'Cotizar por WhatsApp' : 'Cotizar'}
+          label="Cotizar"
           productName={displayName}
+          iconClassName="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0"
           onClick={() => {
             const qtyNum = parseInt(estimatedQty.replace(/\D/g, ''), 10) || 12;
             trackWhatsAppClick(
@@ -182,7 +183,7 @@ export default function PersonalizadasProductCard({
               qtyNum * 8000
             );
           }}
-          className="w-full rounded-full py-1.5 px-2 text-[10px] sm:text-xs font-medium text-amber-950 bg-amber-50/90 border border-amber-300 hover:bg-amber-100 flex items-center justify-center gap-1 transition-colors cursor-pointer active:scale-98 shadow-2xs"
+          className="w-full rounded-full py-2 px-3 min-h-[40px] text-xs sm:text-sm font-semibold btn-cta-purchase flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
         />
       </div>
     </div>
@@ -216,9 +217,9 @@ export function PersonalizadasProductGrid({
   }, [visibleCount, products.length]);
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-3.5 lg:gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
       {products.slice(0, visibleCount).map((product, idx) => (
-        <PersonalizadasProductCard key={product.id} product={product} priority={idx === 0} />
+        <PersonalizadasProductCard key={product.id} product={product} priority={idx < 4} />
       ))}
     </div>
   );

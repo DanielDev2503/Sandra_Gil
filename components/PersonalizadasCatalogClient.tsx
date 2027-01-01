@@ -82,10 +82,10 @@ export default function PersonalizadasCatalogClient({
     : '#';
 
   return (
-    <div className="space-y-6">
-      {/* Search + Occasion filter bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-stone-200/80">
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
+    <div className="space-y-3.5">
+      {/* Search + Occasion filter bar (compact single row on desktop) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 pb-3 border-b border-stone-200/80">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none py-0.5">
           {OCCASION_FILTERS.map((f) => {
             const active = occasion === f.id;
             return (
@@ -93,7 +93,7 @@ export default function PersonalizadasCatalogClient({
                 key={f.id}
                 type="button"
                 onClick={() => setOccasion(f.id)}
-                className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#2E4A3B] text-white'
                     : 'bg-white border border-stone-200 text-[#2C2A29] hover:border-[#2E4A3B]'
@@ -105,30 +105,35 @@ export default function PersonalizadasCatalogClient({
           })}
         </div>
 
-        <div className="relative w-full md:w-72 shrink-0">
-          <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar diseño base..."
-            aria-label="Buscar diseño base"
-            className="w-full h-10 pl-10 pr-8 rounded-full bg-white border border-stone-300 text-sm text-[#2C2A29] placeholder:text-stone-500 focus:outline-none focus:border-[#2E4A3B]"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              aria-label="Limpiar búsqueda"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-500 hover:text-[#2C2A29] cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          )}
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="hidden lg:inline text-xs text-stone-500 whitespace-nowrap price-tabular">
+            <strong className="text-[#2C2A29]">{filtered.length}</strong> / {products.length} modelos
+          </span>
+          <div className="relative w-full md:w-64 shrink-0">
+            <Search className="w-4 h-4 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar diseño base..."
+              aria-label="Buscar diseño base"
+              className="w-full h-9 pl-9 pr-8 rounded-full bg-white border border-stone-300 text-xs sm:text-sm text-[#2C2A29] placeholder:text-stone-500 focus:outline-none focus:border-[#2E4A3B]"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-500 hover:text-[#2C2A29] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      <p className="text-sm text-stone-600">
+      <p className="lg:hidden text-xs text-stone-500">
         Mostrando <strong className="text-[#2C2A29]">{filtered.length}</strong> de {products.length} diseños base
       </p>
 
@@ -147,7 +152,7 @@ export default function PersonalizadasCatalogClient({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {filtered.map((product, idx) => {
             const title = formatProductTitle(product.nombre);
             const img = product.imagenes?.[0] || product.url_imagen;
@@ -165,33 +170,33 @@ export default function PersonalizadasCatalogClient({
                     <SkeletonImage
                       src={img}
                       alt={buildProductImageAlt(product, 'diseño base personalizable')}
-                      priority={idx < 2}
+                      priority={idx < 4}
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </Link>
-                  <div className="p-3.5 sm:p-4">
+                  <div className="p-2.5 sm:p-3.5">
                     <Link href={`/productos/${product.slug}`} prefetch={false}>
-                      <h3 className="font-serif text-base text-[#2C2A29] leading-snug line-clamp-2 group-hover:text-[#2E4A3B] transition-colors">
+                      <h3 className="font-serif text-sm sm:text-base text-[#2C2A29] leading-snug line-clamp-2 group-hover:text-[#2E4A3B] transition-colors">
                         {title}
                       </h3>
                     </Link>
                     {typeof product.precio === 'number' && product.precio > 0 && (
-                      <p className="text-sm font-semibold text-[#5C4018] mt-1 price-tabular">
+                      <p className="text-xs sm:text-sm font-semibold text-[#5C4018] mt-1 price-tabular">
                         Desde ${product.precio.toLocaleString('es-CO')} COP
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+                <div className="px-2.5 pb-2.5 sm:px-3.5 sm:pb-3.5">
                   <button
                     type="button"
                     onClick={() => openQuoteModal(product)}
-                    className="w-full min-h-[42px] rounded-full btn-cta-purchase text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full min-h-[40px] rounded-full btn-cta-purchase text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Cotizar diseño</span>
+                    <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+                    <span>Cotizar</span>
                   </button>
                 </div>
               </article>

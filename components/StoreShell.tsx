@@ -180,9 +180,9 @@ export default function StoreShell({
 
         {/* 2. Más Vendidos y Listos para Regalar (visible desde la 1ra pantalla) */}
         {featuredProducts.length > 0 && (
-          <section aria-labelledby="home-bestsellers-heading" className="py-6 sm:py-9 bg-[#FAF8F5] border-b border-stone-200/70">
+          <section aria-labelledby="home-bestsellers-heading" className="py-4 sm:py-7 bg-[#FAF8F5] border-b border-stone-200/70">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex items-end justify-between gap-3 mb-4 sm:mb-6">
+              <div className="flex items-end justify-between gap-3 mb-3 sm:mb-5">
                 <div>
                   <h2 id="home-bestsellers-heading" className="font-serif text-xl sm:text-3xl text-[#2C2A29] leading-tight">
                     Más vendidos y listos para regalar

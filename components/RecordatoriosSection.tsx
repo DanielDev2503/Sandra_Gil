@@ -124,14 +124,14 @@ export default function RecordatoriosSection({
     <section
       id="recordatorios"
       aria-label="Recordatorios y detalles para tus eventos"
-      className="py-5 sm:py-7 overflow-x-hidden"
+      className="py-3 sm:py-5 overflow-x-hidden"
     >
       <Suspense fallback={null}>
         <RecordatoriosSearchParamsSync onSyncEvento={handleSyncEvento} />
       </Suspense>
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Barra de Filtros Limpia (Sin Iconos) con Flechas Horizontales */}
-        <div className="relative flex items-center mt-2 sm:mt-4 mb-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Barra única de Filtros Limpia con swipe nativo en móvil y flechas solo en escritorio */}
+        <div className="relative flex items-center mt-0 mb-4">
           {canScrollLeft && (
             <button
               type="button"
@@ -139,7 +139,7 @@ export default function RecordatoriosSection({
                 filterBarRef.current?.scrollBy({ left: -240, behavior: 'smooth' })
               }
               aria-label="Desplazar celebraciones a la izquierda"
-              className="absolute left-0 z-20 w-8 h-8 rounded-full bg-white/95 text-stone-700 shadow-md border border-stone-200/80 flex items-center justify-center hover:bg-stone-50 hover:text-[#B8862D] transition-all cursor-pointer"
+              className="hidden md:flex absolute left-0 z-20 w-8 h-8 rounded-full bg-white/95 text-stone-700 shadow-md border border-stone-200/80 items-center justify-center hover:bg-stone-50 hover:text-[#2E4A3B] transition-all cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -149,16 +149,16 @@ export default function RecordatoriosSection({
             ref={filterBarRef}
             role="group"
             aria-label="Filtrar recordatorios por celebración"
-            className="flex items-center gap-2 overflow-x-auto scroll-smooth scrollbar-none py-1 px-1 w-full"
+            className="flex items-center gap-2 overflow-x-auto scroll-smooth scrollbar-none py-1 pr-2 md:px-1 w-full"
           >
             <button
               type="button"
               aria-pressed={selectedEvento === 'TODOS'}
               onClick={() => handleSelectEvento('TODOS')}
-              className={`px-4 py-2 rounded-xl border text-xs whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+              className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 selectedEvento === 'TODOS'
-                  ? 'bg-stone-900 text-white border-stone-900 font-medium shadow-2xs'
-                  : 'bg-white text-stone-700 border-stone-200/80 hover:border-[#B8862D]/60 hover:bg-[#FAF8F5]'
+                  ? 'bg-[#2E4A3B] text-white border-[#2E4A3B]'
+                  : 'bg-white text-[#2C2A29] border-stone-200 hover:border-[#2E4A3B]'
               }`}
             >
               Todos los diseños
@@ -174,10 +174,10 @@ export default function RecordatoriosSection({
                   onClick={() =>
                     handleSelectEvento(isActive ? 'TODOS' : evento.slug)
                   }
-                  className={`px-4 py-2 rounded-xl border text-xs font-serif whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                     isActive
-                      ? 'bg-amber-50/90 text-amber-950 border-[#B8862D] font-semibold shadow-2xs'
-                      : 'bg-white text-stone-800 border-stone-200/80 hover:border-[#B8862D]/60 hover:bg-[#FAF8F5]'
+                      ? 'bg-[#2E4A3B] text-white border-[#2E4A3B]'
+                      : 'bg-white text-[#2C2A29] border-stone-200 hover:border-[#2E4A3B]'
                   }`}
                 >
                   {evento.nombre}
@@ -193,16 +193,16 @@ export default function RecordatoriosSection({
                 filterBarRef.current?.scrollBy({ left: 240, behavior: 'smooth' })
               }
               aria-label="Desplazar celebraciones a la derecha"
-              className="absolute right-0 z-20 w-8 h-8 rounded-full bg-white/95 text-stone-700 shadow-md border border-stone-200/80 flex items-center justify-center hover:bg-stone-50 hover:text-[#B8862D] transition-all cursor-pointer"
+              className="hidden md:flex absolute right-0 z-20 w-8 h-8 rounded-full bg-white/95 text-stone-700 shadow-md border border-stone-200/80 items-center justify-center hover:bg-stone-50 hover:text-[#2E4A3B] transition-all cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        {/* Cuadrícula de Productos Estilo Velas Personalizadas o Estado Vacío */}
+        {/* Cuadrícula equilibrada de 4 columnas en escritorio y 2 en móvil */}
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-3.5 lg:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {filteredProducts.map((product, idx) => (
               <PersonalizadasProductCard
                 key={product.id}
@@ -213,7 +213,7 @@ export default function RecordatoriosSection({
                   aroma: product.aroma,
                   url_imagen: product.imagen,
                 }}
-                priority={idx < 2}
+                priority={idx < 4}
                 aromasList={aromas}
                 eventoLabel={activeEvento ? activeEvento.nombre : null}
               />

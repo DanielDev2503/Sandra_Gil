@@ -8,11 +8,15 @@ import StorefrontAction from '@/components/StorefrontAction';
 export default function WhatsAppButton() {
   const pathname = usePathname();
   const isProductPage = pathname?.startsWith('/productos/');
-  const isHomePage = pathname === '/';
-  const [showOnMobile, setShowOnMobile] = useState(false);
+  const isListingPage =
+    pathname === '/' ||
+    pathname?.startsWith('/catalogo') ||
+    pathname?.startsWith('/personalizadas') ||
+    pathname?.startsWith('/recordatorios');
+  const [hasScrolled, setHasScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setShowOnMobile(window.scrollY > 260);
+    const onScroll = () => setHasScrolled(window.scrollY > 320);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -24,15 +28,16 @@ export default function WhatsAppButton() {
   );
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
 
+  // Hide on mobile PDPs (sticky buy bar occupies bottom edge); on listing/home pages reveal after scrolling past the 1st screen so it never covers cards/CTAs
   const visibilityClass = isProductPage
     ? 'hidden lg:block'
-    : isHomePage && !showOnMobile
-    ? 'opacity-0 pointer-events-none translate-y-2 lg:opacity-100 lg:pointer-events-auto lg:translate-y-0'
+    : isListingPage && !hasScrolled
+    ? 'opacity-0 pointer-events-none translate-y-2'
     : 'opacity-100 translate-y-0';
 
   return (
     <div
-      className={`fixed right-3 sm:right-5 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] sm:bottom-5 z-50 transition-all duration-200 ${visibilityClass}`}
+      className={`fixed right-3 sm:right-4 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] sm:bottom-4 z-50 transition-all duration-200 ${visibilityClass}`}
     >
       <StorefrontAction
         href={whatsappUrl}
@@ -40,7 +45,7 @@ export default function WhatsAppButton() {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackWhatsAppClick('floating_button')}
-        className="flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
+        className="flex items-center justify-center w-12 h-12 rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
         style={{ boxShadow: '0 6px 20px rgba(15, 122, 56, 0.35)' }}
         aria-label="Contactar por WhatsApp"
       >

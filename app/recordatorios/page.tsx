@@ -162,58 +162,44 @@ export default async function RecordatoriosPage() {
       <Header />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
-        {/* Cabecera editorial compacta */}
-        <section className="bg-[#FAF8F5] border-b border-stone-200/70 py-4 sm:py-6">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-end">
-              <div className="lg:col-span-8 space-y-1.5">
-                <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#855E16]">
-                  Recordatorios Artesanales · 100% Cera de Soya
-                </p>
+        {/* Cabecera ultra-compacta sin doble fila de ocasiones */}
+        <section className="bg-white border-b border-stone-200/80 py-3.5 sm:py-5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-3xl font-serif text-[#2C2A29] leading-tight">
+                Recordatorios para eventos en Bogotá
+              </h1>
+              <p className="text-xs sm:text-sm text-stone-600 mt-0.5 leading-snug">
+                <strong className="text-[#2C2A29]">Desde $8.000 COP c/u</strong> · Personaliza color, aroma y etiqueta para tu celebración.
+              </p>
+            </div>
 
-                <h1 className="text-2xl sm:text-3xl font-serif text-[#4A3210] leading-tight">
-                  Recordatorios Artesanales para Eventos en Bogotá
-                </h1>
+            <div className="flex items-center gap-4 shrink-0 text-xs sm:text-sm font-semibold">
+              <Link
+                href="/personalizadas"
+                prefetch={false}
+                className="inline-flex items-center gap-1 text-[#5C4018] hover:text-[#2E4A3B] transition-colors whitespace-nowrap"
+              >
+                <span>Ver diseños base</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
 
-                <p className="text-xs sm:text-sm text-[#5C4018] font-light leading-relaxed max-w-2xl">
-                  <strong>Desde $8.000 COP c/u según diseño, empaque y cantidad.</strong> Elige uno de nuestros diseños base artesanales en 100% cera de soya y personaliza color, aroma y etiqueta para tu celebración.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-2 pt-1.5">
-                  <Link href="/recordatorios/bautizos" prefetch={false} className="text-[11px] px-3 py-1 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Bautizos</Link>
-                  <Link href="/recordatorios/bodas" prefetch={false} className="text-[11px] px-3 py-1 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Bodas</Link>
-                  <Link href="/recordatorios/baby-shower-y-primera-comunion" prefetch={false} className="text-[11px] px-3 py-1 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Baby Shower y Comunión</Link>
-                  <Link href="/regalos-corporativos" prefetch={false} className="text-[11px] px-3 py-1 rounded-full bg-white border border-[#B88A32]/35 text-[#4A3210] hover:bg-[#F4EFE6] transition">Regalos Corporativos</Link>
-                </div>
-              </div>
-
-              <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-4 pt-1 lg:pt-0">
-                <Link
-                  href="/personalizadas"
-                  prefetch={false}
-                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-[#855E16] hover:text-[#4A3210] transition-colors"
-                >
-                  <span>Ver diseños base</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
-
-                <a
-                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-                    '¡Hola Sandra! Quisiera consultar opciones de recordatorios para un evento.'
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A3210] hover:text-[#855E16] border-b border-stone-300 hover:border-[#855E16] pb-0.5 transition-colors"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#855E16]" aria-hidden="true" />
-                  <span>Asesoría WhatsApp</span>
-                </a>
-              </div>
+              <a
+                href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+                  '¡Hola Sandra! Quisiera consultar opciones de recordatorios para un evento.'
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-stone-700 hover:text-[#2E4A3B] border-b border-stone-300 hover:border-[#2E4A3B] pb-0.5 transition-colors whitespace-nowrap"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-[#2E4A3B]" aria-hidden="true" />
+                <span>Asesoría</span>
+              </a>
             </div>
           </div>
         </section>
 
-        {/* Índice compacto en una línea + grilla de productos + banner de cotización */}
+        {/* Índice compacto en una línea + grilla de 4 columnas + banner de cotización */}
         <RecordatoriosSection
           productos={productos.map((p) => ({
             id: p.id,
@@ -229,6 +215,20 @@ export default async function RecordatoriosPage() {
           }))}
           aromas={aromas}
         />
+
+        {/* Enlaces SEO por ocasión movidos debajo de la grilla (sin duplicar los filtros superiores) */}
+        <section
+          aria-label="Guías de recordatorios por celebración"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10"
+        >
+          <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-stone-200/70">
+            <span className="text-xs font-semibold text-stone-500 mr-1">Explora por ocasión:</span>
+            <Link href="/recordatorios/bautizos" prefetch={false} className="text-xs px-3 py-1.5 rounded-full bg-white border border-stone-200 text-[#2C2A29] hover:border-[#2E4A3B] transition">Bautizos</Link>
+            <Link href="/recordatorios/bodas" prefetch={false} className="text-xs px-3 py-1.5 rounded-full bg-white border border-stone-200 text-[#2C2A29] hover:border-[#2E4A3B] transition">Bodas</Link>
+            <Link href="/recordatorios/baby-shower-y-primera-comunion" prefetch={false} className="text-xs px-3 py-1.5 rounded-full bg-white border border-stone-200 text-[#2C2A29] hover:border-[#2E4A3B] transition">Baby Shower y Comunión</Link>
+            <Link href="/regalos-corporativos" prefetch={false} className="text-xs px-3 py-1.5 rounded-full bg-white border border-stone-200 text-[#2C2A29] hover:border-[#2E4A3B] transition">Regalos Corporativos</Link>
+          </div>
+        </section>
       </main>
 
       <Footer />

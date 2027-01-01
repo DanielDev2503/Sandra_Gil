@@ -98,7 +98,7 @@ export function ResponsiveBannerImage({
   isFirst?: boolean;
 }) {
   return (
-    <div className="relative w-full h-[300px] sm:h-[340px] lg:h-[365px] overflow-hidden bg-[#EFECE6]">
+    <div className="relative w-full h-[255px] sm:h-[320px] lg:h-[340px] overflow-hidden bg-[#EFECE6]">
       <Image
         src={slide.desktopSrc}
         alt={slide.alt}
@@ -245,14 +245,14 @@ export default function HeroBannerCarousel() {
             <ResponsiveBannerImage slide={slide} isFirst={isFirst} />
           ) : (
             <div
-              className="w-full h-[300px] sm:h-[340px] lg:h-[365px] bg-[#EFECE6]"
+              className="w-full h-[255px] sm:h-[320px] lg:h-[340px] bg-[#EFECE6]"
               aria-hidden="true"
             />
           )}
           {/* Refined dark-warm bottom scrim on mobile for crisp white text contrast */}
           <div
             aria-hidden="true"
-            className="sm:hidden absolute inset-0 bg-gradient-to-t from-[#1C1815]/88 via-[#1C1815]/48 to-transparent pointer-events-none"
+            className="sm:hidden absolute inset-0 bg-gradient-to-t from-[#1A1613]/92 via-[#1A1613]/58 to-[#1A1613]/15 pointer-events-none"
           />
           {/* Subtle editorial ivory scrim on desktop left side */}
           <div
@@ -262,16 +262,16 @@ export default function HeroBannerCarousel() {
         </Link>
 
         {/* Compact overlaid copy on both mobile (bottom-aligned) and desktop (left-aligned with arrow clearance) */}
-        <div className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-end sm:justify-center px-4 pb-12 pt-4 sm:py-6 sm:px-16 md:px-20 lg:pl-20 lg:pr-16">
-          <div className="max-w-lg space-y-2 sm:space-y-3">
+        <div className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-end sm:justify-center px-4 pb-11 pt-3 sm:py-6 sm:px-16 md:px-20 lg:pl-20 lg:pr-16">
+          <div className="max-w-[300px] sm:max-w-lg space-y-1.5 sm:space-y-3">
             <HeadingTag
-              className={`font-serif text-[1.45rem] leading-[1.12] sm:text-3xl lg:text-[2.5rem] text-white sm:text-[#2C2A29] tracking-tight drop-shadow-xs sm:drop-shadow-none ${
+              className={`font-serif text-[1.4rem] leading-[1.12] sm:text-3xl lg:text-[2.45rem] text-white sm:text-[#2C2A29] tracking-tight drop-shadow-xs sm:drop-shadow-none text-balance ${
                 isActive ? 'banner-title-in' : 'max-sm:opacity-100'
               }`}
             >
               {slide.titulo}
             </HeadingTag>
-            <p className="text-[13px] sm:text-base text-stone-100/95 sm:text-[#4E463F] font-normal leading-snug max-w-md line-clamp-1 sm:line-clamp-2">
+            <p className="text-[12.5px] sm:text-base text-stone-100/95 sm:text-[#4E463F] font-normal leading-snug max-w-md line-clamp-1 sm:line-clamp-2">
               {slide.subtitulo}
             </p>
             <div className="pt-1 sm:pt-1.5 pointer-events-auto">
@@ -285,7 +285,7 @@ export default function HeroBannerCarousel() {
                     slide.enlace
                   )
                 }
-                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 min-h-[42px] sm:min-h-[44px] text-sm font-semibold btn-cta-purchase shadow-sm"
+                className="inline-flex items-center gap-2 rounded-full px-5 py-2 min-h-[40px] sm:min-h-[44px] text-xs sm:text-sm font-semibold btn-cta-purchase shadow-sm"
               >
                 <span>{slide.ctaText}</span>
                 <span aria-hidden="true">&rarr;</span>

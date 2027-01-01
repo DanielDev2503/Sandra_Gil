@@ -131,80 +131,92 @@ export default async function PersonalizadasPage() {
       <Header />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
-        {/* Cabecera limpia con UNA sola lista de 3 pasos */}
-        <section className="bg-white border-b border-stone-200/80 py-10 sm:py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="max-w-3xl space-y-3">
-              <h1 className="text-3xl sm:text-4xl font-serif text-[#2C2A29] leading-tight">
+        {/* Cabecera ultra-compacta: los diseños aparecen en la 1ra pantalla (móvil y escritorio) */}
+        <section className="bg-white border-b border-stone-200/80 py-3.5 sm:py-5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-3xl font-serif text-[#2C2A29] leading-tight">
                 Velas personalizadas sobre diseño base
               </h1>
-              <p className="text-base text-stone-600 leading-relaxed">
-                Elige uno de nuestros {products.length} modelos artesanales y define color, aroma, etiqueta y cantidad. <strong>Desde $8.000 COP c/u</strong> según diseño y cantidad. Envío gratis en Bogotá D.C. y Sabana · Envíos a toda Colombia (desde $9.000 COP).
+              <p className="text-xs sm:text-sm text-stone-600 mt-0.5 leading-snug">
+                <strong className="text-[#2C2A29]">Desde $8.000 COP c/u</strong> · Personaliza color, aroma y etiqueta en {products.length} modelos.
               </p>
             </div>
+            <div className="flex items-center gap-4 shrink-0 text-xs sm:text-sm font-semibold">
+              <a
+                href="#como-funciona"
+                className="text-stone-600 hover:text-[#2E4A3B] underline underline-offset-4 transition-colors"
+              >
+                ¿Cómo funciona?
+              </a>
+              <Link
+                href="/recordatorios"
+                prefetch={false}
+                className="inline-flex items-center gap-1 text-[#5C4018] hover:text-[#2E4A3B] transition-colors whitespace-nowrap"
+              >
+                <span>Ver recordatorios</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
 
-            <ol className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-stone-200/80 pt-6">
+        {/* Catálogo filtrable inmediatamente visible */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-10">
+          <PersonalizadasCatalogClient products={products} />
+
+          {/* Guía de 3 pasos movida debajo del catálogo para priorizar conversión visual */}
+          <section
+            id="como-funciona"
+            aria-labelledby="como-funciona-heading"
+            className="bg-white rounded-xl border border-stone-200/80 p-5 sm:p-8 space-y-6"
+          >
+            <h2 id="como-funciona-heading" className="text-2xl font-serif text-[#2C2A29]">
+              ¿Cómo funciona la personalización?
+            </h2>
+            <ol className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <li className="flex items-start gap-3">
                 <span className="font-serif text-xl font-semibold text-[#855E16] shrink-0">1.</span>
                 <div>
-                  <h2 className="font-serif text-base text-[#2C2A29]">Escoge tu diseño base</h2>
+                  <h3 className="font-serif text-base text-[#2C2A29]">Escoge tu diseño base</h3>
                   <p className="text-sm text-stone-600">Filtra por ocasión o busca tu modelo favorito.</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="font-serif text-xl font-semibold text-[#855E16] shrink-0">2.</span>
                 <div>
-                  <h2 className="font-serif text-base text-[#2C2A29]">Define tus detalles</h2>
+                  <h3 className="font-serif text-base text-[#2C2A29]">Define tus detalles</h3>
                   <p className="text-sm text-stone-600">Aroma, color y rango de unidades.</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <span className="font-serif text-xl font-semibold text-[#855E16] shrink-0">3.</span>
                 <div>
-                  <h2 className="font-serif text-base text-[#2C2A29]">Cotiza por WhatsApp</h2>
+                  <h3 className="font-serif text-base text-[#2C2A29]">Cotiza por WhatsApp</h3>
                   <p className="text-sm text-stone-600">Te confirmamos presupuesto y fecha de entrega.</p>
                 </div>
               </li>
             </ol>
-          </div>
-        </section>
 
-        {/* Catálogo filtrable de diseños base */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl bg-[#F4EFE6] border border-stone-200 px-5 py-3.5">
-            <p className="text-sm text-[#2C2A29]">
-              ¿Buscas ideas por tipo de celebración? Explora la galería de recordatorios.
-            </p>
-            <Link
-              href="/recordatorios"
-              prefetch={false}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5C4018] hover:text-[#2E4A3B] shrink-0"
-            >
-              <span>Ver recordatorios</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <PersonalizadasCatalogClient products={products} />
-
-          {/* Tabla/Guía única de volumen (reemplaza 148 chips repetidos) */}
-          <section className="bg-white rounded-xl border border-stone-200/80 p-6 sm:p-8 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-              <h2 className="text-2xl font-serif text-[#2C2A29]">
-                Cantidades disponibles para tu evento
-              </h2>
-              <span className="text-sm font-medium text-[#5C4018]">
-                Etiqueta personalizada disponible en todos los paquetes
-              </span>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {VOLUME_PACKS.map((pack) => (
-                <div key={pack.qty} className="rounded-xl bg-[#FAF8F5] border border-stone-200/70 p-4 space-y-1">
-                  <p className="font-serif text-lg text-[#2C2A29]">{pack.qty}</p>
-                  <p className="text-xs font-semibold text-[#855E16]">{pack.label}</p>
-                  <p className="text-sm text-stone-600">{pack.desc}</p>
-                </div>
-              ))}
+            {/* Tabla/Guía única de volumen (reemplaza 148 chips repetidos) */}
+            <div className="pt-5 border-t border-stone-200/80 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                <h3 className="text-xl font-serif text-[#2C2A29]">
+                  Cantidades disponibles para tu evento
+                </h3>
+                <span className="text-xs sm:text-sm font-medium text-[#5C4018]">
+                  Etiqueta personalizada disponible en todos los paquetes · Envíos a toda Colombia
+                </span>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                {VOLUME_PACKS.map((pack) => (
+                  <div key={pack.qty} className="rounded-xl bg-[#FAF8F5] border border-stone-200/70 p-4 space-y-1">
+                    <p className="font-serif text-lg text-[#2C2A29]">{pack.qty}</p>
+                    <p className="text-xs font-semibold text-[#855E16]">{pack.label}</p>
+                    <p className="text-sm text-stone-600">{pack.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
 

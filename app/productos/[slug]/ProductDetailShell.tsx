@@ -341,10 +341,10 @@ export default function ProductDetailShell({
       <main
         id="main-content"
         tabIndex={-1}
-        className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-12 flex-1"
+        className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-3 sm:py-6 flex-1"
       >
         {/* Breadcrumb */}
-        <div className="mb-6 sm:mb-8 flex items-center gap-2 text-xs text-muted font-sans overflow-x-auto whitespace-nowrap scrollbar-none">
+        <div className="mb-3 sm:mb-5 flex items-center gap-2 text-xs text-muted font-sans overflow-x-auto whitespace-nowrap scrollbar-none">
           <Link href="/" className="hover:text-brand-brown transition">Inicio</Link>
           <span>/</span>
           <Link href="/catalogo" className="hover:text-brand-brown transition">Catálogo</Link>
@@ -354,10 +354,10 @@ export default function ProductDetailShell({
           <span className="text-stone-600 truncate max-w-[180px] sm:max-w-[250px]">{displayName}</span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-start">
           {/* Gallery (sticky on desktop so image stays visible alongside buy box) */}
-          <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-3 sm:space-y-4">
-            <div className="aspect-square bg-white rounded-xl overflow-hidden border border-stone-200/80 relative group/gallery">
+          <div className="lg:col-span-6 lg:sticky lg:top-20 space-y-2.5 sm:space-y-3">
+            <div className="aspect-[4/3] sm:aspect-square bg-white rounded-xl overflow-hidden border border-stone-200/80 relative group/gallery">
               {/* Show variation image when selected, otherwise show gallery (with MP4/WebM loop support) */}
               {selectedVariation ? (
                 <div className="absolute inset-0 transition-opacity duration-500 ease-in-out" style={{ opacity: 1, zIndex: 10 }}>
@@ -425,13 +425,13 @@ export default function ProductDetailShell({
 
             {/* Thumbnails */}
             {galleryImages.length > 1 && (
-              <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 snap-x snap-mandatory scrollbar-none">
+              <div className="flex sm:grid sm:grid-cols-3 gap-2.5 overflow-x-auto sm:overflow-x-visible pb-1 sm:pb-0 snap-x snap-mandatory scrollbar-none">
                 {galleryImages.map((imgUrl, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImage(idx)}
-                    className={`relative aspect-square rounded-lg overflow-hidden bg-white shrink-0 w-20 sm:w-auto snap-start transition-all duration-300 cursor-pointer min-h-[44px] ${
+                    className={`relative aspect-square rounded-lg overflow-hidden bg-white shrink-0 w-16 h-16 sm:w-auto sm:h-auto snap-start transition-all duration-300 cursor-pointer min-h-[44px] ${
                       selectedImage === idx
                         ? 'ring-2 ring-brand-gold ring-offset-2 border-transparent shadow-md scale-[1.02]'
                         : 'border border-stone-200/50 hover:border-stone-300 hover:shadow-sm'

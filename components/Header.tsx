@@ -152,24 +152,25 @@ export default function Header() {
       <AnnouncementBar />
 
       <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-[72px] flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-3">
           {/* Left: Clean Logo (no duplicate brand text next to logo mark) */}
           <Link
             href="/"
             prefetch={false}
-            className="flex items-center gap-2.5 shrink-0 group"
+            className="flex items-center gap-2 shrink-0 group"
             aria-label={`${BRAND_NAME} - Inicio`}
           >
             <Image
               src="/logo-sandra.webp"
               alt={BRAND_NAME}
-              width={48}
-              height={48}
+              width={40}
+              height={40}
               unoptimized
-              className="object-contain w-10 h-10 md:w-12 md:h-12 shrink-0"
+              priority
+              className="object-contain w-9 h-9 md:w-10 md:h-10 shrink-0"
             />
             <span
-              className="font-serif font-medium text-lg md:text-xl text-[#2C2A29] tracking-wide whitespace-nowrap"
+              className="font-serif font-medium text-[1.08rem] md:text-xl text-[#2C2A29] tracking-wide whitespace-nowrap"
               aria-hidden="true"
             >
               Sandra Gil
